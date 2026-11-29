@@ -216,6 +216,7 @@ void main() {
     expect(service.results, isEmpty);
     expect(service.mistakeIds, isEmpty);
     expect(storage.results, isEmpty);
+    expect(storage.mistakeIds, isEmpty);
   });
 
   test('T57 invalid: reset without confirmation keeps all progress (R8)', () async {
@@ -226,6 +227,7 @@ void main() {
     expect(service.results, hasLength(1));
     expect(service.mistakeIds, ['q1']);
     expect(storage.results, hasLength(1));
+    expect(storage.mistakeIds, ['q1']);
   });
 
   test('T58 special case: loading twice does not duplicate progress', () async {

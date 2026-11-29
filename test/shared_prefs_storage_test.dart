@@ -41,8 +41,12 @@ void main() {
   test('T66 normal: every saved result is kept, with all its fields', () async {
     SharedPreferences.setMockInitialValues({});
     final storage = SharedPrefsProgressStorage();
-    await storage.saveResult(makeResult('speed', correct: const ['sp01'], wrong: const ['sp02']));
-    await storage.saveResult(makeResult('parking', wrong: const ['pk01']));
+    final first = DateTime(2026, 11, 20);
+    final second = DateTime(2026, 11, 21);
+    await storage.saveResult(
+      makeResult('speed', correct: const ['sp01'], wrong: const ['sp02'], date: first),
+    );
+    await storage.saveResult(makeResult('parking', wrong: const ['pk01'], date: second));
 
     final results = await storage.loadResults();
 
@@ -51,6 +55,12 @@ void main() {
     expect(results[0].total, 2);
     expect(results[0].correctQuestionIds, ['sp01']);
     expect(results[0].wrongQuestionIds, ['sp02']);
+    expect(results[0].date, first);
+    expect(results[1].score, 0);
+    expect(results[1].total, 1);
+    expect(results[1].correctQuestionIds, isEmpty);
+    expect(results[1].wrongQuestionIds, ['pk01']);
+    expect(results[1].date, second);
   });
 
   test('T67 normal: reset removes saved results too', () async {
