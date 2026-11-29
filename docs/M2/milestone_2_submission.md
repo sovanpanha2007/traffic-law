@@ -21,7 +21,7 @@ Milestone 1 described the business goal, the users, the use cases and the functi
 | Business operations | 3 | 15 | §4 |
 | Operations that use several entities | 1 | `QuizService.finish`, `ProgressService.saveResult` | §4.1, §4.2 |
 | Business rules or validations | 1 | 9 rules, plus preconditions | §4.5, §4.6 |
-| Test cases | 5 | 46 | §6 |
+| Test cases | 5 | 67 | §6 |
 | Test types | Normal, invalid, boundary | All three, plus special cases | §6 |
 
 ## 2. Architecture
@@ -60,7 +60,7 @@ assets/data/
 - **`model/`** holds the classes that represent the business domain. Every class that is read from a file has a `fromJson` factory. `Quiz` has none, because it is only built in memory.
 - **`service/`** holds the business operations and rules.
 - **`data/`** loads the content files and saves progress. The services never touch the files or the phone directly.
-- **`test/`** holds the tests. Service tests use a fake storage class instead of the phone. The phone storage itself is tested with a mock of `SharedPreferences` (T33, T34).
+- **`test/`** holds the tests. Service tests use a fake storage class instead of the phone. The phone storage itself is tested with a mock of `SharedPreferences` (T33, T34, T66, T67).
 
 ## 3. Model layer
 
@@ -137,13 +137,13 @@ The service layer has four services. Each table below lists one service's operat
 | # | Rule | Enforced by | Tested by |
 |---|---|---|---|
 | R1 | A quiz cannot be started on a topic with no questions. | `QuizService.startTopicQuiz` | T5 |
-| R2 | A question answered wrong is added to the mistake list. | `ProgressService.saveResult` | T12, T13 |
+| R2 | A question answered wrong is added to the mistake list. | `ProgressService.saveResult` | T12, T13, T53, T54 |
 | R3 | A mistake is removed after the user answers that question correctly once, in any quiz. | `ProgressService.saveResult` | T12 |
 | R4 | A topic is "weak" when its latest score is below 70%. A topic with no result yet is not weak. | `ProgressService.isWeak` | T11, T15, T39, T40 |
 | R5 | A quiz quit midway is not saved. | `QuizService.finish` returns `null` | T7 |
 | R6 | A practice quiz needs at least one mistake. | `QuizService.startPracticeQuiz` | T9 |
-| R7 | A saved result must have at least one question, its correct and wrong IDs must add up to the total, and its score must equal the number of correct IDs. | `ProgressService.saveResult` | T16, T17, T44 |
-| R8 | Progress is only reset after the user confirms. | `ProgressService.resetAll` | T18, T19 |
+| R7 | A saved result must have at least one question, its correct and wrong IDs must add up to the total, and its score must equal the number of correct IDs. | `ProgressService.saveResult` | T16, T17, T44, T56 |
+| R8 | Progress is only reset after the user confirms. | `ProgressService.resetAll` | T18, T19, T57 |
 | R9 | A sign can only be placed in its own category. | `SignCategory` constructor | T32 |
 
 The 70% limit is our own choice, because we don't know the real test's pass mark. It is one named constant, `ProgressService.weakThreshold`, so changing it is a one-line edit.
@@ -194,6 +194,12 @@ Tests T1, T2, T8 and T13 cover operations that use several entities at once.
 | T9 | A practice quiz with no mistakes is rejected (R6). | Invalid |
 | T10 | A practice quiz whose mistakes are not in the content is rejected. | Invalid |
 | T43 | Calling `addAnswer` on the quiz after the last question is rejected. | Invalid |
+| T47 | A topic quiz holds only the questions of that topic. | Normal |
+| T48 | An all-wrong quiz scores 0 and lists every question as wrong. | Boundary |
+| T49 | A question needs 2 to 4 options. | Boundary |
+| T50 | `correctIndex` must point to one of the options. | Boundary |
+| T51 | An answer of -1 is rejected, and the last option is accepted. | Boundary |
+| T52 | A practice quiz skips mistakes that are no longer in the content. | Special case |
 
 ### 6.2 Progress (`progress_service_test.dart`)
 
@@ -211,6 +217,12 @@ Tests T1, T2, T8 and T13 cover operations that use several entities at once.
 | T39 | A score just under 70% is weak (R4). | Boundary |
 | T40 | A topic with no result yet is not weak (R4). | Special case |
 | T44 | A result whose score does not match its correct IDs is rejected (R7). | Invalid |
+| T53 | Mistakes from different quizzes are all kept (R2). | Normal |
+| T54 | A question answered wrong twice is listed once (R2). | Special case |
+| T55 | The latest score uses the newest date, not the save order. | Special case |
+| T56 | A rejected result changes nothing (R7). | Invalid |
+| T57 | Reset without confirmation keeps all progress (R8). | Invalid |
+| T58 | Loading twice does not duplicate progress. | Special case |
 
 ### 6.3 Content loading (`content_repository_test.dart`)
 
@@ -227,6 +239,12 @@ Tests T1, T2, T8 and T13 cover operations that use several entities at once.
 | T38 | A sign whose category is not listed is rejected. | Invalid |
 | T45 | A sign with a missing field shows an error, not a crash. | Invalid |
 | T46 | A question with an unknown topic is rejected. | Invalid |
+| T59 | Duplicate chapter IDs are rejected. | Invalid |
+| T60 | Duplicate sign IDs are rejected. | Invalid |
+| T61 | A field with the wrong type shows an error, not a crash. | Invalid |
+| T62 | A file with the wrong shape shows an error. | Invalid |
+| T63 | An explanation with only spaces is rejected. | Boundary |
+| T64 | The real content files load without errors. | Normal |
 
 ### 6.4 Law and signs (`law_and_sign_service_test.dart`)
 
@@ -242,6 +260,7 @@ Tests T1, T2, T8 and T13 cover operations that use several entities at once.
 | T36 | A chapter with no quiz topic is allowed, and no topic finds it. | Boundary |
 | T41 | A sign is found by ID in any category. | Normal |
 | T42 | An unknown sign is rejected. | Invalid |
+| T65 | An empty category returns no signs, not an error. | Boundary |
 
 ### 6.5 Phone storage (`shared_prefs_storage_test.dart`)
 
@@ -249,6 +268,8 @@ Tests T1, T2, T8 and T13 cover operations that use several entities at once.
 |---|---|---|
 | T33 | Results and mistakes survive save and load on phone storage. | Normal |
 | T34 | Reset removes all saved progress from phone storage. | Normal |
+| T66 | Every saved result is kept, with all its fields. | Normal |
+| T67 | Reset removes saved results too. | Normal |
 
 ## 7. How to run
 
@@ -260,9 +281,9 @@ flutter test
 
 ## 8. Results
 
-Checked on 20 November 2026.
+Checked on 29 November 2026.
 
 | Check | Result |
 |---|---|
 | `flutter analyze` | No issues found |
-| `flutter test` | All 46 tests passed |
+| `flutter test` | All 67 tests passed |

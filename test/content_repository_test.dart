@@ -115,4 +115,59 @@ void main() {
       throwsArgumentError,
     );
   });
+
+  test('T59 invalid: duplicate chapter IDs are rejected', () async {
+    final repo = ContentRepository(
+      loader: (_) async => '[{"id":1,"title":"General","startPage":1},'
+          '{"id":1,"title":"Speed","startPage":21}]',
+    );
+
+    expect(repo.loadChapters(), throwsA(isA<ContentException>()));
+  });
+
+  test('T60 invalid: duplicate sign IDs are rejected', () async {
+    final repo = ContentRepository(
+      loader: (_) async => '{"categories":[{"id":"warning","title":"Warning"}],'
+          '"signs":['
+          '{"id":"w01","category":"warning","name":"a","meaning":"a","image":"a.png"},'
+          '{"id":"w01","category":"warning","name":"b","meaning":"b","image":"b.png"}]}',
+    );
+
+    expect(repo.loadSigns(), throwsA(isA<ContentException>()));
+  });
+
+  test('T61 invalid: a field with the wrong type shows an error, not a crash', () async {
+    final repo = ContentRepository(
+      loader: (_) async => '[{"id":1,"title":"General","startPage":"1"}]',
+    );
+
+    expect(repo.loadChapters(), throwsA(isA<ContentException>()));
+  });
+
+  test('T62 invalid: a file with the wrong shape shows an error', () async {
+    final chapters = ContentRepository(loader: (_) async => '{}');
+    final questions = ContentRepository(loader: (_) async => '[]');
+
+    expect(chapters.loadChapters(), throwsA(isA<ContentException>()));
+    expect(questions.loadQuestions(), throwsA(isA<ContentException>()));
+  });
+
+  test('T63 boundary: an explanation with only spaces is rejected', () async {
+    final repo = ContentRepository(
+      loader: (_) async => '{"topics":[{"id":"speed","title":"Speed"}],'
+          '"questions":[{"id":"sp01","topicId":"speed","text":"a",'
+          '"options":["x","y"],"correctIndex":0,"explanation":"   "}]}',
+    );
+
+    expect(repo.loadQuestions(), throwsA(isA<ContentException>()));
+  });
+
+  test('T64 normal: the real content files load without errors', () async {
+    TestWidgetsFlutterBinding.ensureInitialized();
+    final repo = ContentRepository();
+
+    expect(await repo.loadChapters(), isNotEmpty);
+    expect(await repo.loadSignCategories(), isNotEmpty);
+    expect(await repo.loadQuestions(), isNotEmpty);
+  });
 }

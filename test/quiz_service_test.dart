@@ -106,4 +106,52 @@ void main() {
     expect(() => quiz.addAnswer(0), throwsStateError);
     expect(quiz.isFinished, isTrue);
   });
+
+  test('T47 normal: a topic quiz holds only the questions of that topic', () {
+    final all = [...makeQuestions('speed', 2), ...makeQuestions('parking', 2)];
+    final quiz = service.startTopicQuiz('speed', all);
+
+    expect(quiz.questions.map((q) => q.id), ['speed1', 'speed2']);
+  });
+
+  test('T48 boundary: an all-wrong quiz scores 0 and lists every question as wrong', () {
+    final quiz = service.startTopicQuiz('speed', makeQuestions('speed', 2));
+    service.answer(quiz, 1);
+    service.answer(quiz, 1);
+    final result = service.finish(quiz)!.single;
+
+    expect(result.score, 0);
+    expect(result.percent, 0);
+    expect(result.wrongQuestionIds, ['speed1', 'speed2']);
+  });
+
+  test('T49 boundary: a question needs 2 to 4 options', () {
+    expect(() => makeQuestion('q1', options: const ['A']), throwsArgumentError);
+    expect(
+      () => makeQuestion('q1', options: const ['A', 'B', 'C', 'D', 'E']),
+      throwsArgumentError,
+    );
+    expect(makeQuestion('q1', options: const ['A', 'B']).options, hasLength(2));
+    expect(makeQuestion('q1', options: const ['A', 'B', 'C', 'D']).options, hasLength(4));
+  });
+
+  test('T50 boundary: correctIndex must point to one of the options', () {
+    expect(() => makeQuestion('q1', correctIndex: -1), throwsArgumentError);
+    expect(() => makeQuestion('q1', correctIndex: 3), throwsArgumentError);
+    expect(makeQuestion('q1', correctIndex: 2).correctIndex, 2);
+  });
+
+  test('T51 boundary: an answer of -1 is rejected, and the last option is accepted', () {
+    final quiz = service.startTopicQuiz('speed', makeQuestions('speed', 1));
+
+    expect(() => service.answer(quiz, -1), throwsRangeError);
+    service.answer(quiz, 2);
+    expect(quiz.answers, [2]);
+  });
+
+  test('T52 special case: a practice quiz skips mistakes that are no longer in the content', () {
+    final quiz = service.startPracticeQuiz(makeQuestions('speed', 2), ['speed2', 'removed']);
+
+    expect(quiz.questions.map((q) => q.id), ['speed2']);
+  });
 }

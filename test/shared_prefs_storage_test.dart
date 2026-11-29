@@ -3,6 +3,8 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'package:traffic_law/data/progress_storage.dart';
 import 'package:traffic_law/model/quiz_result.dart';
 
+import 'test_data.dart';
+
 void main() {
   test('T33 normal: results and mistakes survive a save and load on the phone storage', () async {
     SharedPreferences.setMockInitialValues({});
@@ -33,6 +35,31 @@ void main() {
     await storage.resetAll();
 
     expect(await storage.loadMistakeIds(), isEmpty);
+    expect(await storage.loadResults(), isEmpty);
+  });
+
+  test('T66 normal: every saved result is kept, with all its fields', () async {
+    SharedPreferences.setMockInitialValues({});
+    final storage = SharedPrefsProgressStorage();
+    await storage.saveResult(makeResult('speed', correct: const ['sp01'], wrong: const ['sp02']));
+    await storage.saveResult(makeResult('parking', wrong: const ['pk01']));
+
+    final results = await storage.loadResults();
+
+    expect(results.map((r) => r.topicId), ['speed', 'parking']);
+    expect(results[0].score, 1);
+    expect(results[0].total, 2);
+    expect(results[0].correctQuestionIds, ['sp01']);
+    expect(results[0].wrongQuestionIds, ['sp02']);
+  });
+
+  test('T67 normal: reset removes saved results too', () async {
+    SharedPreferences.setMockInitialValues({});
+    final storage = SharedPrefsProgressStorage();
+    await storage.saveResult(makeResult('speed', wrong: const ['sp02']));
+
+    await storage.resetAll();
+
     expect(await storage.loadResults(), isEmpty);
   });
 }

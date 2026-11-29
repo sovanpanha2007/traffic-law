@@ -86,4 +86,10 @@ void main() {
 
     expect(() => service.findSign('x'), throwsArgumentError);
   });
+
+  test('T65 boundary: an empty category returns no signs, not an error', () {
+    final service = SignService([SignCategory(id: 'warning', title: 'Warning', signs: const [])]);
+
+    expect(service.signsIn('warning'), isEmpty);
+  });
 }

@@ -160,12 +160,14 @@ We use **`shared_preferences`** (saves small key–value data on the phone). Two
 | `quiz_results` | JSON text: list of `QuizResult` | After each finished quiz |
 | `mistake_ids` | List of question IDs | Add wrong IDs after a quiz. Remove an ID when it is answered correctly. |
 
-Methods:
-- `saveResult(QuizResult r)` adds the result and updates `mistake_ids`
+Methods (storage only saves and loads):
+- `saveResult(QuizResult r)` adds the result to `quiz_results`
 - `loadResults()` → `List<QuizResult>`
-- `latestScoreByTopic()` → `Map<topicId, percent>` (topic score = latest quiz in that topic)
 - `loadMistakeIds()` → `List<String>`
-- `resetAll()` (with a confirm dialog in the UI)
+- `saveMistakeIds(List<String> ids)` replaces `mistake_ids`
+- `resetAll()` removes both keys (with a confirm dialog in the UI)
+
+The rules live in `ProgressService`: it updates the mistake list and works out `latestScoreByTopic()` → `Map<topicId, percent>` (topic score = latest quiz in that topic).
 
 A quiz quit in the middle is never saved.
 

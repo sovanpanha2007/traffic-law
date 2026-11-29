@@ -174,4 +174,68 @@ void main() {
       throwsArgumentError,
     );
   });
+
+  test('T53 normal: mistakes from different quizzes are all kept (R2)', () async {
+    await service.saveResult(makeResult('speed', wrong: const ['q1']));
+    await service.saveResult(makeResult('parking', wrong: const ['p1']));
+
+    expect(service.mistakeIds, ['q1', 'p1']);
+    expect(storage.mistakeIds, ['q1', 'p1']);
+  });
+
+  test('T54 special case: a question answered wrong twice is listed once (R2)', () async {
+    await service.saveResult(makeResult('speed', wrong: const ['q1']));
+    await service.saveResult(makeResult('speed', wrong: const ['q1']));
+
+    expect(service.mistakeIds, ['q1']);
+  });
+
+  test('T55 special case: the latest score uses the newest date, not the save order', () async {
+    await service.saveResult(
+      makeResult('speed', correct: const ['q1'], date: DateTime(2026, 11, 10)),
+    );
+    await service.saveResult(
+      makeResult('speed', wrong: const ['q1'], date: DateTime(2026, 11, 1)),
+    );
+
+    expect(service.latestScoreByTopic()['speed'], 100);
+  });
+
+  test('T56 invalid: a rejected result changes nothing (R7)', () async {
+    await expectLater(
+      service.saveResult(QuizResult(
+        topicId: 'speed',
+        score: 1,
+        total: 3,
+        wrongQuestionIds: const ['q2'],
+        correctQuestionIds: const ['q1'],
+      )),
+      throwsArgumentError,
+    );
+
+    expect(service.results, isEmpty);
+    expect(service.mistakeIds, isEmpty);
+    expect(storage.results, isEmpty);
+  });
+
+  test('T57 invalid: reset without confirmation keeps all progress (R8)', () async {
+    await service.saveResult(makeResult('speed', wrong: const ['q1']));
+
+    await expectLater(service.resetAll(confirmed: false), throwsStateError);
+
+    expect(service.results, hasLength(1));
+    expect(service.mistakeIds, ['q1']);
+    expect(storage.results, hasLength(1));
+  });
+
+  test('T58 special case: loading twice does not duplicate progress', () async {
+    await service.saveResult(makeResult('speed', wrong: const ['q1']));
+
+    final restarted = ProgressService(storage);
+    await restarted.load();
+    await restarted.load();
+
+    expect(restarted.results, hasLength(1));
+    expect(restarted.mistakeIds, ['q1']);
+  });
 }
