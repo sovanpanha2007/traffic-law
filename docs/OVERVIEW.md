@@ -35,7 +35,7 @@ Example: a user reads the chapter about speed, takes the "Speed" quiz, gets 6/10
 
 | # | Screen | Feature |
 |---|---|---|
-| 1 | Home: 3 big cards (Law, Road Signs, Quiz) | – |
+| 1 | Home: 3 big cards (Law, Road Signs, 3rz Quiz) | – |
 | 2 | Chapter list | Law |
 | 3 | PDF reader | Law |
 | 4 | Sign categories + sign grid | Road signs |
