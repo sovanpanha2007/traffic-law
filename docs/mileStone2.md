@@ -34,8 +34,23 @@ Your test cases must cover:
 
 ## what we have
 
-### Quiz 
-**user story**: When user on the quiz screen, they can select quiz based on the category, when user is in the category quiz screen they see the dash board and the start quiz btn, start quiz show the question screen QCM, when  select answer it show the result and the correct answer immedeatly, if there is no questions left it will take us to the dashboard and show the results.
+### Model (`lib/model/`)
+
+12 classes using OOP inheritance (abstract base + Sign/Law subclasses, no enum).
+
+Composition relationships:
+- `Topic` → `List<Lesson>` (`SignTopic` → `List<SignLesson>`, `LawTopic` → `List<LawLesson>`)
+- `Quiz` → `List<Question>` (`SignQuiz` → `List<SignQuestion>`, `LawQuiz` → `List<LawQuestion>`)
+- `Quiz` → `List<QuizResult>`
+
+| Base (abstract) | Sign | Law |
+|---|---|---|
+| `Topic` | `SignTopic` (lessons) | `LawTopic` (lessons) |
+| `Lesson` | `SignLesson` (imgPath, content) | `LawLesson` (question, answer) |
+| `Question` | `SignQuestion` (imgPath) | `LawQuestion` |
+| `Quiz` | `SignQuiz` | `LawQuiz` |
+
+Extra: `PdfTopic` (pdfPath, no quiz) and `QuizResult` (score, totalQuestions, date). All fields are `final`, constructors are `const`.
 
 ### Service (`lib/service/quiz_service.dart`)
 
@@ -51,5 +66,24 @@ Your test cases must cover:
 | 6 | `latestResult(Quiz)` → `QuizResult?` | most recent attempt (dashboard) | – |
 | 7 | `topicScorePercent(Quiz)` → `int` | latest score as whole-number percent | – |
 | 8 | `shuffleQuestions(List<Question>)` → `List<Question>` | new list in random order | – |
+
+**Operation preconditions:**
+
+| Operation | Precondition |
+|---|---|
+| `gradeQuiz` | every question id must have an answer; the index must be in range — else `ArgumentError` |
+| `recordResult` | `quiz` must be `SignQuiz` or `LawQuiz` — else `ArgumentError` |
+| others | none — they handle empty / edge inputs gracefully (return `null` or `0`) |
+
+
+### Test (`test/quiz_service_test.dart`)
+
+17 test cases, all passing.
+
+| Category | Cases |
+|---|---|
+| Normal | `isCorrect`; `gradeQuiz` all correct; `gradeQuiz` all wrong; `recordResult` adds + keeps original; `recordResult` appends; `combineQuestions`; `latestResult`; `topicScorePercent` rounding; `shuffleQuestions` |
+| Invalid | `gradeQuiz` missing answer → throws; `gradeQuiz` out-of-range index → throws |
+| Boundary | `gradeQuiz` empty list; `isWeak` at 0 total; `isWeak` at exactly 70%; `latestResult` no history → null; `topicScorePercent` no history → 0 |
 
 ## 
