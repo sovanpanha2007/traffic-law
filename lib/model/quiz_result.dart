@@ -1,8 +1,8 @@
 class QuizResult {
   final int id;
   final int score;
-  final int totalQuestions; 
-  final DateTime date; 
+  final int totalQuestions;
+  final DateTime date;
 
   const QuizResult({
     required this.id,

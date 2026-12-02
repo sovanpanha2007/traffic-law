@@ -1,4 +1,3 @@
-// question.dart
 abstract class Question {
   final int id;
   final String text;
