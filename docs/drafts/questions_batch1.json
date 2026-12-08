@@ -1,0 +1,436 @@
+{
+  "status": "draft, not yet reviewed",
+  "source": "github.com/rinn7e/cambodia-law-dataset, Law on Road Traffic (2017)",
+  "questions": [
+    {
+      "id": "law-001",
+      "article": "6",
+      "text": {
+        "km": "តើសញ្ញាមួយណាមានសិទ្ធិអាទិភាពខ្ពស់ជាងគេ?",
+        "en": "Which signal has the highest priority?"
+      },
+      "options": [
+        {
+          "id": "a",
+          "text": {
+            "km": "ភ្លើងសញ្ញាចរាចរណ៍",
+            "en": "Traffic lights"
+          }
+        },
+        {
+          "id": "b",
+          "text": {
+            "km": "ផ្លាកសញ្ញាចរាចរណ៍",
+            "en": "Traffic signboards"
+          }
+        },
+        {
+          "id": "c",
+          "text": {
+            "km": "សញ្ញាបញ្ជារបស់ភ្នាក់ងារចរាចរណ៍",
+            "en": "Command signals of traffic agents"
+          }
+        },
+        {
+          "id": "d",
+          "text": {
+            "km": "គំនូសសញ្ញាចរាចរណ៍នៅលើផ្លូវ",
+            "en": "Road markings"
+          }
+        }
+      ],
+      "correctOptionId": "c",
+      "explanation": {
+        "km": "សញ្ញាបញ្ជារបស់ភ្នាក់ងារចរាចរណ៍មានសិទ្ធិអាទិភាពលើភ្លើងសញ្ញាចរាចរណ៍ គំនូសសញ្ញាចរាចរណ៍នៅលើទ្រូងផ្លូវ ផ្លាកសញ្ញាចរាចរណ៍នៅតាមដងផ្លូវ និងបទប្បញ្ញត្តិចរាចរណ៍ទាំងឡាយ។",
+        "en": "Command signals of traffic agents have priority over traffic lights, road markings, road traffic signboards, and all traffic regulations."
+      }
+    },
+    {
+      "id": "law-002",
+      "article": "7",
+      "text": {
+        "km": "នៅព្រះរាជាណាចក្រកម្ពុជា តើត្រូវបើកបរប្រកាន់ខាងណា?",
+        "en": "In Cambodia, which side must you drive on?"
+      },
+      "options": [
+        {
+          "id": "a",
+          "text": {
+            "km": "ខាងស្តាំ",
+            "en": "The right side"
+          }
+        },
+        {
+          "id": "b",
+          "text": {
+            "km": "ខាងឆ្វេង",
+            "en": "The left side"
+          }
+        },
+        {
+          "id": "c",
+          "text": {
+            "km": "កណ្តាលផ្លូវ",
+            "en": "The middle of the road"
+          }
+        },
+        {
+          "id": "d",
+          "text": {
+            "km": "ខាងណាក៏បាន",
+            "en": "Either side"
+          }
+        }
+      ],
+      "correctOptionId": "a",
+      "explanation": {
+        "km": "ការបើកបរយានជំនិះគ្រប់ប្រភេទក្នុងព្រះរាជាណាចក្រកម្ពុជា ត្រូវប្រកាន់ស្តាំជានិច្ច។ គ្រប់យានជំនិះដែលមានចលនានៅលើផ្លូវថ្នល់ ត្រូវតែមានអ្នកបើកបរ។",
+        "en": "Driving all types of vehicles in the Kingdom of Cambodia must always keep to the right. Every moving vehicle on the road must have a driver."
+      }
+    },
+    {
+      "id": "law-003",
+      "article": "8 (new)",
+      "text": {
+        "km": "អ្នកបើកបរយានយន្តដែលមានស៊ីឡាំងត្រឹម ១២៥ សង់ទីម៉ែត្រគូបចុះក្រោម ត្រូវមានអាយុយ៉ាងតិចប៉ុន្មាន?",
+        "en": "What is the minimum age to drive a motor vehicle of up to 125 cc?"
+      },
+      "options": [
+        {
+          "id": "a",
+          "text": {
+            "km": "១២ ឆ្នាំ",
+            "en": "12 years"
+          }
+        },
+        {
+          "id": "b",
+          "text": {
+            "km": "១៥ ឆ្នាំ",
+            "en": "15 years"
+          }
+        },
+        {
+          "id": "c",
+          "text": {
+            "km": "១៦ ឆ្នាំ",
+            "en": "16 years"
+          }
+        },
+        {
+          "id": "d",
+          "text": {
+            "km": "១៨ ឆ្នាំ",
+            "en": "18 years"
+          }
+        }
+      ],
+      "correctOptionId": "b",
+      "explanation": {
+        "km": "យានយន្តដែលមានទំហំស៊ីឡាំងលើសពី១២៥ (មួយរយម្ភៃប្រាំ) សង់ទីម៉ែត្រគូបឡើងទៅ ឬមានថាមពលអគ្គិសនីលើសពី១១ (ដប់មួយ) គីឡូវ៉ាត់។ ចំពោះយានយន្តដែលមានទំហំស៊ីឡាំងត្រឹម១២៥ (មួយរយម្ភៃប្រាំ) សង់ទីម៉ែត្រគូបចុះក្រោម ឬមានថាមពលអគ្គិសនីត្រឹម១១ (ដប់មួយ) គីឡូវ៉ាត់ចុះក្រោម អ្នកបើកបរមិនតម្រូវឲ្យមានប័ណ្ណបើកបរឡើយ ប៉ុន្តែត្រូវមានអាយុយ៉ាងតិច១៥ (ដប់ប្រាំ) ឆ្នាំឡើងទៅដោយមានអត្តសញ្ញាណប័ណ្ណសញ្ជាតិខ្មែរ ឬឯកសារបញ្ជាក់អត្តសញ្ញាណណាមួយ។",
+        "en": "Motor vehicles with cylinder capacity exceeding 125 (one hundred twenty-five) cubic centimeters or electric power exceeding 11 (eleven) kilowatts. For motor vehicles with cylinder capacity up to 125 (one hundred twenty-five) cubic centimeters or electric power up to 11 (eleven) kilowatts, drivers are not required to hold a driving license, but must be at least 15 (fifteen) years of age or older, holding a Khmer Nationality Identification Card or any identification document."
+      }
+    },
+    {
+      "id": "law-004",
+      "article": "8 (new)",
+      "text": {
+        "km": "ហាមបើកបរ នៅពេលអត្រាជាតិអាល់កុលក្នុងមួយលីត្រខ្យល់ចាប់ពីប៉ុន្មានឡើងទៅ?",
+        "en": "Driving is prohibited from what alcohol level per litre of breath?"
+      },
+      "options": [
+        {
+          "id": "a",
+          "text": {
+            "km": "០,២៥ មីលីក្រាម",
+            "en": "0.25 mg"
+          }
+        },
+        {
+          "id": "b",
+          "text": {
+            "km": "០,៤០ មីលីក្រាម",
+            "en": "0.40 mg"
+          }
+        },
+        {
+          "id": "c",
+          "text": {
+            "km": "០,៥០ មីលីក្រាម",
+            "en": "0.50 mg"
+          }
+        },
+        {
+          "id": "d",
+          "text": {
+            "km": "០,៨០ មីលីក្រាម",
+            "en": "0.80 mg"
+          }
+        }
+      ],
+      "correctOptionId": "a",
+      "explanation": {
+        "km": "ហាមពិសាគ្រឿងស្រវឹង ដែលបណ្តាលឲ្យមានអត្រាជាតិអាល់កុលចាប់ពី០,២៥ (សូន្យក្បៀសម្ភៃប្រាំ) មីលីក្រាមក្នុងមួយលីត្រខ្យល់ ឬចាប់ពី០,៥០ (សូន្យក្បៀសហាសិប) ក្រាមក្នុងមួយលីត្រឈាមឡើងទៅ។",
+        "en": "It is prohibited to drink alcohol that leads to an alcohol rate starting from 0.25 (zero point two five) milligrams per liter of air, or starting from 0.50 (zero point five zero) grams per liter of blood and above."
+      }
+    },
+    {
+      "id": "law-005",
+      "article": "8 (new)",
+      "text": {
+        "km": "តើអ្នកបើកបរអាចប្រើទូរស័ព្ទពេលកំពុងបើកបរបានដែរឬទេ?",
+        "en": "May a driver use a telephone while driving?"
+      },
+      "options": [
+        {
+          "id": "a",
+          "text": {
+            "km": "បាន ពេលបើកបរយឺត",
+            "en": "Yes, when driving slowly"
+          }
+        },
+        {
+          "id": "b",
+          "text": {
+            "km": "បាន ពេលនៅក្រៅទីប្រជុំជន",
+            "en": "Yes, outside built-up areas"
+          }
+        },
+        {
+          "id": "c",
+          "text": {
+            "km": "បាន ប្រសិនបើកាន់ដោយដៃម្ខាង",
+            "en": "Yes, if held in one hand"
+          }
+        },
+        {
+          "id": "d",
+          "text": {
+            "km": "បានតែពេលមានឧបករណ៍សំឡេងភ្ជាប់ទំនាក់ទំនង",
+            "en": "Only with a hands-free device"
+          }
+        }
+      ],
+      "correctOptionId": "d",
+      "explanation": {
+        "km": "ហាមប្រើទូរស័ព្ទនៅពេលកំពុងបើកបរយានជំនិះ ដោយគ្មានឧបករណ៍សំឡេងភ្ជាប់ទំនាក់ទំនង។",
+        "en": "It is prohibited to use a telephone while driving a vehicle without a hands-free device."
+      }
+    },
+    {
+      "id": "law-006",
+      "article": "8 (new)",
+      "text": {
+        "km": "កុមារជិះទោចក្រយានយន្ត ត្រូវពាក់មួកសុវត្ថិភាពចាប់ពីអាយុប៉ុន្មាន?",
+        "en": "From what age must a child on a motorcycle wear a helmet?"
+      },
+      "options": [
+        {
+          "id": "a",
+          "text": {
+            "km": "១ ឆ្នាំ",
+            "en": "1 year"
+          }
+        },
+        {
+          "id": "b",
+          "text": {
+            "km": "៣ ឆ្នាំ",
+            "en": "3 years"
+          }
+        },
+        {
+          "id": "c",
+          "text": {
+            "km": "៧ ឆ្នាំ",
+            "en": "7 years"
+          }
+        },
+        {
+          "id": "d",
+          "text": {
+            "km": "១០ ឆ្នាំ",
+            "en": "10 years"
+          }
+        }
+      ],
+      "correctOptionId": "b",
+      "explanation": {
+        "km": "ទោចក្រយានយន្តអាចផ្ទុកមនុស្សពីរនាក់និងអាចបន្ថែមបានកុមារម្នាក់។ អ្នកបើកបរទោចក្រយានយន្តនិងអ្នករួមដំណើរ ព្រមទាំងកុមារដែលមានអាយុចាប់ពី៣ (បី) ឆ្នាំឡើងទៅ ត្រូវពាក់មួកសុវត្ថិភាពឲ្យបានត្រឹមត្រូវ។ អ្នកបើកបរត្រីចក្រយានយន្តនិងអ្នកបើកបរទោចក្រយានយន្តសណ្ដោងរ៉ឺម៉ក ត្រូវពាក់មួកសុវត្ថិភាពឲ្យបានត្រឹមត្រូវ។",
+        "en": "Motorcycles may carry two people and can add one child. Drivers of motorcycles and passengers, as well as children aged 3 (three) years and above, must wear safety helmets properly. Drivers of tricycles and drivers of motorcycles with trailers must wear safety helmets properly."
+      }
+    },
+    {
+      "id": "law-007",
+      "article": "8 (new)",
+      "text": {
+        "km": "កុមារអាយុក្រោមប៉ុន្មាន ត្រូវហាមអង្គុយនៅកៅអីមុខនៃរថយន្ត?",
+        "en": "Children under what age may not sit in the front seat of a car?"
+      },
+      "options": [
+        {
+          "id": "a",
+          "text": {
+            "km": "៥ ឆ្នាំ",
+            "en": "5 years"
+          }
+        },
+        {
+          "id": "b",
+          "text": {
+            "km": "៧ ឆ្នាំ",
+            "en": "7 years"
+          }
+        },
+        {
+          "id": "c",
+          "text": {
+            "km": "១០ ឆ្នាំ",
+            "en": "10 years"
+          }
+        },
+        {
+          "id": "d",
+          "text": {
+            "km": "១៥ ឆ្នាំ",
+            "en": "15 years"
+          }
+        }
+      ],
+      "correctOptionId": "c",
+      "explanation": {
+        "km": "ហាមកុមារអាយុក្រោម១០ (ដប់) ឆ្នាំ អង្គុយនៅកៅអីមុខនៃរថយន្ត។",
+        "en": "Children under 10 (ten) years of age are prohibited from sitting in the front seat of a car."
+      }
+    },
+    {
+      "id": "law-008",
+      "article": "11",
+      "text": {
+        "km": "ភ្លើងសញ្ញាចរាចរណ៍ពណ៌លឿង មានន័យដូចម្តេច?",
+        "en": "What does a yellow traffic light mean?"
+      },
+      "options": [
+        {
+          "id": "a",
+          "text": {
+            "km": "បង្កើនល្បឿនឲ្យទាន់",
+            "en": "Speed up to get through"
+          }
+        },
+        {
+          "id": "b",
+          "text": {
+            "km": "អនុញ្ញាតឲ្យយានជំនិះចេញដំណើរ",
+            "en": "Vehicles may proceed"
+          }
+        },
+        {
+          "id": "c",
+          "text": {
+            "km": "ប្រុងប្រយ័ត្ន ត្រូវឈប់",
+            "en": "Caution, you must stop"
+          }
+        },
+        {
+          "id": "d",
+          "text": {
+            "km": "បត់ស្តាំតែប៉ុណ្ណោះ",
+            "en": "Turn right only"
+          }
+        }
+      ],
+      "correctOptionId": "c",
+      "explanation": {
+        "km": "ភ្លើងសញ្ញាចរាចរណ៍បញ្ចេញពន្លឺពណ៌លឿង ជាសញ្ញាឲ្យប្រុងប្រយ័ត្ន ត្រូវឈប់ ពន្លឺពណ៌បៃតងជាសញ្ញាអនុញ្ញាតឲ្យយានជំនិះចេញដំណើរ ពន្លឺពណ៌ក្រហមជាសញ្ញាហាមដាច់ខាតមិនឲ្យទៅ។",
+        "en": "A yellow traffic light indicates caution and the requirement to stop; a green light indicates permission for vehicles to proceed; a red light indicates an absolute prohibition to proceed."
+      }
+    },
+    {
+      "id": "law-009",
+      "article": "11",
+      "text": {
+        "km": "ពេលភ្លើងក្រហម តើយានជំនិះខាងស្តាំបំផុតអាចបត់ស្តាំបានឬទេ បើគ្មានភ្លើងសញ្ញាព្រួញក្រហមហាម?",
+        "en": "At a red light with no red arrow, may the rightmost vehicle turn right?"
+      },
+      "options": [
+        {
+          "id": "a",
+          "text": {
+            "km": "បាន ដោយប្រុងប្រយ័ត្ន បើគ្មានឧបសគ្គខាងមុខ",
+            "en": "Yes, with caution if nothing is in the way"
+          }
+        },
+        {
+          "id": "b",
+          "text": {
+            "km": "មិនបានទេ ក្នុងគ្រប់ករណី",
+            "en": "No, never"
+          }
+        },
+        {
+          "id": "c",
+          "text": {
+            "km": "បាន ដោយមិនចាំបាច់ប្រុងប្រយ័ត្ន",
+            "en": "Yes, without needing caution"
+          }
+        },
+        {
+          "id": "d",
+          "text": {
+            "km": "បានតែពេលយប់",
+            "en": "Only at night"
+          }
+        }
+      ],
+      "correctOptionId": "a",
+      "explanation": {
+        "km": "ភ្លើងសញ្ញាចរាចរណ៍បញ្ចេញពន្លឺពណ៌ក្រហមគឺជាសញ្ញាហាមឃាត់ឲ្យឈប់ អ្នកបើកបរត្រូវឈប់នៅមុខខ្សែបន្ទាត់គំនូសសញ្ញាជាប់កាត់ទទឹងទ្រូងផ្លូវឬមុខគំនូសសញ្ញាសម្រាប់ថ្មើរជើងឆ្លងកាត់។ បើគ្មានឧបសគ្គនៅខាងមុខ យានជំនិះខាងស្តាំបំផុតអាចបត់ស្តាំបានដោយប្រុងប្រយ័ត្ន លើកលែងតែមានភ្លើងសញ្ញាព្រួញក្រហមហាមបត់ស្តាំ។",
+        "en": "A red traffic light is a prohibition to proceed; drivers must stop in front of the solid stop line across the roadway or in front of the pedestrian crossing markings. If there is no obstacle ahead, the rightmost vehicle may turn right with caution, except when there is a red arrow signal prohibiting right turns."
+      }
+    },
+    {
+      "id": "law-010",
+      "article": "12",
+      "text": {
+        "km": "នៅរង្វង់មូល បើគ្មានការកំណត់ផ្សេង អ្នកបើកបរត្រូវវាងតាមខាងណា?",
+        "en": "At a roundabout, unless marked otherwise, which way must you go round?"
+      },
+      "options": [
+        {
+          "id": "a",
+          "text": {
+            "km": "តាមស្តាំដៃ",
+            "en": "Keeping to the right"
+          }
+        },
+        {
+          "id": "b",
+          "text": {
+            "km": "តាមឆ្វេងដៃ",
+            "en": "Keeping to the left"
+          }
+        },
+        {
+          "id": "c",
+          "text": {
+            "km": "ខាងណាក៏បាន",
+            "en": "Either way"
+          }
+        },
+        {
+          "id": "d",
+          "text": {
+            "km": "ខាងណាដែលជិតជាង",
+            "en": "Whichever is shorter"
+          }
+        }
+      ],
+      "correctOptionId": "a",
+      "explanation": {
+        "km": "អ្នកបើកបរត្រូវវាងតាមស្តាំដៃ នៅគ្រប់រង្វង់មូលឬខឿនបែងចែកទ្រូងផ្លូវ ដែលជាឧបសគ្គនៃចលនាត្រង់ទៅមុខរបស់យានជំនិះ លើកលែងតែមានកំណត់ផ្សេង។",
+        "en": "Drivers must bypass to the right side of any roundabout or traffic dividing island that forms an obstacle to the straight movement of the vehicle, unless otherwise specified."
+      }
+    }
+  ]
+}
