@@ -11,15 +11,10 @@ void main() {
   final startedAt = DateTime(2026, 12, 8, 9);
   final submittedAt = DateTime(2026, 12, 8, 9, 10);
 
-  Quiz buildQuiz({
-    int questionCount = 4,
-    int passPercent = 80,
-    String id = 'quiz_1',
-  }) {
+  Quiz buildQuiz({int questionCount = 4, String id = 'quiz_1'}) {
     return Quiz(
       id: id,
       learningPointId: 'point_1',
-      passPercent: passPercent,
       questions: [
         for (var i = 1; i <= questionCount; i++)
           Question(
@@ -226,10 +221,10 @@ void main() {
       expect(isUpAfter(const Duration(minutes: 10)), isTrue);
     });
 
-    test('uses the time limit of the quiz', () {
+    test('gives the final exam one hour', () {
       final exam = Quiz(
         id: quiz.id,
-        timeLimit: const Duration(hours: 1),
+        type: QuizType.finalExam,
         questions: quiz.questions,
       );
 
@@ -312,14 +307,14 @@ void main() {
 
   group('isPassed', () {
     test('passes at exactly the pass percentage', () {
-      final quiz = buildQuiz(questionCount: 4, passPercent: 75);
-      final attempt = answerAll(quiz, correct: 3);
+      final quiz = buildQuiz(questionCount: 5);
+      final attempt = answerAll(quiz, correct: 4);
 
       expect(service.isPassed(quiz, attempt), isTrue);
     });
 
     test('fails below the pass percentage', () {
-      final quiz = buildQuiz(questionCount: 4, passPercent: 80);
+      final quiz = buildQuiz(questionCount: 4);
       final attempt = answerAll(quiz, correct: 3);
 
       expect(service.isPassed(quiz, attempt), isFalse);
@@ -414,7 +409,7 @@ void main() {
       expect(updated.attempts, [attempt]);
       expect(updated.id, quiz.id);
       expect(updated.questions, quiz.questions);
-      expect(updated.timeLimit, quiz.timeLimit);
+      expect(updated.type, quiz.type);
     });
   });
 
@@ -471,12 +466,6 @@ void main() {
           ),
         ],
       );
-
-      expect(() => service.validateQuiz(quiz), throwsArgumentError);
-    });
-
-    test('rejects a pass percentage outside 0..100', () {
-      final quiz = buildQuiz(passPercent: 101);
 
       expect(() => service.validateQuiz(quiz), throwsArgumentError);
     });

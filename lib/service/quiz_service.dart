@@ -5,9 +5,6 @@ import 'package:traffic_law/model/user_answer.dart';
 
 class QuizService {
   void validateQuiz(Quiz quiz) {
-    if (quiz.passPercent < 0 || quiz.passPercent > 100) {
-      throw ArgumentError('passPercent must be between 0 and 100');
-    }
     final seen = <String>{};
     for (final question in quiz.questions) {
       if (!seen.add(question.id)) {
@@ -93,7 +90,7 @@ class QuizService {
     _requireSameQuiz(quiz, attempt);
     final total = quiz.questions.length;
     if (total == 0 || !attempt.isSubmitted) return false;
-    return attempt.correctCount * 100 >= quiz.passPercent * total;
+    return attempt.correctCount * 100 >= Quiz.passPercent * total;
   }
 
   QuizAttempt? getLatestAttempt(Quiz quiz) {
@@ -122,8 +119,6 @@ class QuizService {
       id: quiz.id,
       learningPointId: quiz.learningPointId,
       type: quiz.type,
-      passPercent: quiz.passPercent,
-      timeLimit: quiz.timeLimit,
       questions: quiz.questions,
       attempts: [...quiz.attempts, attempt],
     );

@@ -37,13 +37,13 @@ LearningTopic (id, title, iconPath?)
     │           ├── TextBlock  (text)
     │           └── ImageBlock (imagePath, caption?)
     └── QuizPoint
-        └── Quiz (id, learningPointId?, type, passPercent = 80, timeLimit = 10 min)
+        └── Quiz (id, learningPointId?, type)
             ├── questions: List<Question>  (id, text, imagePath?, correctOptionId,
             │   └── options: List<AnswerOption>          explanation, lessonPointId?)
             └── attempts: List<QuizAttempt>
 ```
 
-`QuizType` is `topic` or `finalExam`. No service treats `finalExam` differently yet.
+`QuizType` is `topic` or `finalExam`. `Quiz.passPercent` (80) is a `static const`. `timeLimit` comes from the type: 10 minutes for a topic quiz, 1 hour for the final exam.
 
 ### User data
 
@@ -64,13 +64,13 @@ LearningTopic (id, title, iconPath?)
 
 | Method | Does | Throws |
 |---|---|---|
-| `validateQuiz` | checks pass mark 0–100, unique question and option ids, options exist, correct option exists | `ArgumentError` |
+| `validateQuiz` | checks unique question and option ids, options exist, correct option exists | `ArgumentError` |
 | `startAttempt` | validates the quiz, returns an empty attempt | `ArgumentError` |
 | `submitAnswer` | adds or replaces one answer | `StateError` if submitted, `ArgumentError` for an unknown question or option |
-| `isTimeUp` | `now - startedAt >= quiz.timeLimit` (default 10 minutes) | `ArgumentError` for another quiz |
+| `isTimeUp` | `now - startedAt >= quiz.timeLimit` | `ArgumentError` for another quiz |
 | `submitQuiz` | sets `submittedAt` | `StateError` if submitted or a question is unanswered |
 | `calculateScore` | number of correct answers | – |
-| `isPassed` | submitted and `correct × 100 >= passPercent × total` | – |
+| `isPassed` | submitted and `correct × 100 >= Quiz.passPercent × total` | – |
 | `getLatestAttempt` | last **submitted** attempt in list order, or `null` | – |
 | `getLatestReview` | its answers, in question order | – |
 | `recordAttempt` | new `Quiz` with the attempt added | `ArgumentError` for a repeated attempt id |
@@ -164,7 +164,7 @@ The team should decide which side is right.
 
 | Product docs say | Code does |
 |---|---|
-| A topic is weak under 70% ([OVERVIEW.md](OVERVIEW.md) §7) | Only a pass mark, default 80 |
+| A topic is weak under 70% ([OVERVIEW.md](OVERVIEW.md) §7) | Only a pass mark, always 80 |
 | Mistakes list, "Practice my mistakes" | No service for it |
 | Law PDF chapters, road signs | No models for chapters or sign categories |
 | All topics open | Points unlock one by one |
@@ -179,7 +179,7 @@ The team should decide which side is right.
 flutter test
 ```
 
-On this code: 65 tests, all pass.
+On this code: 64 tests, all pass.
 
 ## 8. Suggested order of work
 
