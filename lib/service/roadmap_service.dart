@@ -19,7 +19,7 @@ class RoadmapService {
         'Point ${point.id} does not belong to topic ${topic.id}',
       );
     }
-    if (index == 0) return true;
+    if (index == 0 || isCompleted(point, progress)) return true;
     return isCompleted(topic.points[index - 1], progress);
   }
 

@@ -36,8 +36,8 @@ Pick a topic → read a lesson → take its quiz → pass → next point unlocks
 | Part | State |
 |---|---|
 | Data classes (models) | Done |
-| Quiz, progress and roadmap rules (services) | Done, with 7 known bugs ([ARCHITECTURE_V2.md](ARCHITECTURE_V2.md) §5.1) |
-| Tests | 46 tests, all pass. The known bugs are not covered yet |
+| Quiz, progress and roadmap rules (services) | Done |
+| Tests | 57 tests, all pass |
 | Screens | Not started |
 | Saving progress on the phone | Not started |
 | Lesson and question content | Not started |

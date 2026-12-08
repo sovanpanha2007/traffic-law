@@ -57,6 +57,12 @@ void main() {
       expect(service.isAvailable(topic, topic.points[0], progress), isTrue);
     });
 
+    test('keeps a completed point available after a gap', () {
+      final topic = buildTopic();
+
+      expect(service.isAvailable(topic, topic.points[1], [done('p2')]), isTrue);
+    });
+
     test('rejects a point that belongs to another topic', () {
       final topic = buildTopic();
 

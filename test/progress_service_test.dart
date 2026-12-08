@@ -154,6 +154,25 @@ void main() {
         throwsArgumentError,
       );
     });
+
+    test('rejects an attempt of another quiz', () {
+      final attempt = QuizAttempt(
+        id: 'attempt_1',
+        quizId: 'other_quiz',
+        startedAt: completedAt,
+        submittedAt: completedAt,
+      );
+
+      expect(
+        () => service.recordQuizResult(
+          progress: const [],
+          point: quizPoint(),
+          attempt: attempt,
+          completedAt: completedAt,
+        ),
+        throwsArgumentError,
+      );
+    });
   });
 
   group('roadmapPercent', () {
@@ -173,7 +192,7 @@ void main() {
       expect(service.roadmapPercent(topics, const []), 0);
     });
 
-    test('rounds the percentage', () {
+    test('rounds the percentage down', () {
       final topics = [
         LearningTopic(
           id: 'topic_1',
@@ -190,6 +209,26 @@ void main() {
       ];
 
       expect(service.roadmapPercent(topics, progress), 33);
+    });
+
+    test('stays below 100 while one point is missing', () {
+      final topics = [
+        LearningTopic(
+          id: 'topic_1',
+          title: 'Topic',
+          points: [for (var i = 1; i <= 200; i++) lesson('p$i')],
+        ),
+      ];
+      final progress = [
+        for (var i = 1; i <= 199; i++)
+          LearningProgress(
+            pointId: 'p$i',
+            topicId: 'topic_1',
+            completedAt: completedAt,
+          ),
+      ];
+
+      expect(service.roadmapPercent(topics, progress), 99);
     });
 
     test('returns 100 when every point is completed', () {

@@ -16,6 +16,10 @@ class QuizService {
       if (question.options.isEmpty) {
         throw ArgumentError('Question ${question.id} has no options');
       }
+      final optionIds = question.options.map((o) => o.id).toSet();
+      if (optionIds.length != question.options.length) {
+        throw ArgumentError('Duplicate option id in question ${question.id}');
+      }
       if (!question.options.any((o) => o.id == question.correctOptionId)) {
         throw ArgumentError(
           'Correct option ${question.correctOptionId} is missing from question ${question.id}',
@@ -39,6 +43,7 @@ class QuizService {
     required String questionId,
     required String optionId,
   }) {
+    _requireSameQuiz(quiz, attempt);
     if (attempt.isSubmitted) {
       throw StateError('Attempt ${attempt.id} was already submitted');
     }
@@ -65,10 +70,13 @@ class QuizService {
     required QuizAttempt attempt,
     required DateTime submittedAt,
   }) {
+    _requireSameQuiz(quiz, attempt);
     if (attempt.isSubmitted) {
       throw StateError('Attempt ${attempt.id} was already submitted');
     }
-    if (attempt.answers.length != quiz.questions.length) {
+    final answered = attempt.answers.map((a) => a.questionId).toSet();
+    if (attempt.answers.length != quiz.questions.length ||
+        !quiz.questions.every((q) => answered.contains(q.id))) {
       throw StateError('Every question must be answered before submitting');
     }
     return _copy(attempt, submittedAt: submittedAt);
@@ -77,6 +85,7 @@ class QuizService {
   int calculateScore(QuizAttempt attempt) => attempt.correctCount;
 
   bool isPassed(Quiz quiz, QuizAttempt attempt) {
+    _requireSameQuiz(quiz, attempt);
     final total = quiz.questions.length;
     if (total == 0 || !attempt.isSubmitted) return false;
     return attempt.correctCount * 100 >= quiz.passPercent * total;
@@ -100,6 +109,10 @@ class QuizService {
   }
 
   Quiz recordAttempt(Quiz quiz, QuizAttempt attempt) {
+    _requireSameQuiz(quiz, attempt);
+    if (quiz.attempts.any((a) => a.id == attempt.id)) {
+      throw ArgumentError('Attempt ${attempt.id} was already recorded');
+    }
     return Quiz(
       id: quiz.id,
       learningPointId: quiz.learningPointId,
@@ -108,6 +121,14 @@ class QuizService {
       questions: quiz.questions,
       attempts: [...quiz.attempts, attempt],
     );
+  }
+
+  void _requireSameQuiz(Quiz quiz, QuizAttempt attempt) {
+    if (attempt.quizId != quiz.id) {
+      throw ArgumentError(
+        'Attempt ${attempt.id} does not belong to quiz ${quiz.id}',
+      );
+    }
   }
 
   Question _question(Quiz quiz, String questionId) {
@@ -129,7 +150,7 @@ class QuizService {
       quizId: attempt.quizId,
       startedAt: attempt.startedAt,
       submittedAt: submittedAt ?? attempt.submittedAt,
-      answers: answers ?? attempt.answers,
+      answers: List.unmodifiable(answers ?? attempt.answers),
     );
   }
 }

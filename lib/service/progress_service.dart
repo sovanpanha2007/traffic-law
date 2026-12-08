@@ -70,7 +70,8 @@ class ProgressService {
   ) {
     final total = totalPoints(topics);
     if (total == 0) return 0;
-    return (completedPoints(topics, progress) * 100 / total).round();
+    // Rounds down so 100 only appears when every point is done.
+    return completedPoints(topics, progress) * 100 ~/ total;
   }
 
   bool isTopicCompleted(LearningTopic topic, List<LearningProgress> progress) {

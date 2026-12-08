@@ -1,6 +1,6 @@
 # Traffic Law KH — Architecture v2
 
-Describes the code in `lib/model/` and `lib/service/` as it is now (branch `model-step1-content`, including uncommitted work). The older plan is still in [ARCHITECTURE.md](ARCHITECTURE.md).
+Describes the code in `lib/model/` and `lib/service/` as it is now. The older plan is still in [ARCHITECTURE.md](ARCHITECTURE.md).
 
 ## 1. What exists today
 
@@ -62,15 +62,17 @@ LearningTopic (id, title, iconPath?)
 
 | Method | Does | Throws |
 |---|---|---|
-| `validateQuiz` | checks pass mark 0–100, unique question ids, options exist, correct option exists | `ArgumentError` |
+| `validateQuiz` | checks pass mark 0–100, unique question and option ids, options exist, correct option exists | `ArgumentError` |
 | `startAttempt` | validates the quiz, returns an empty attempt | `ArgumentError` |
 | `submitAnswer` | adds or replaces one answer | `StateError` if submitted, `ArgumentError` for an unknown question or option |
-| `submitQuiz` | sets `submittedAt` | `StateError` if submitted or the answer count differs |
+| `submitQuiz` | sets `submittedAt` | `StateError` if submitted or a question is unanswered |
 | `calculateScore` | number of correct answers | – |
 | `isPassed` | submitted and `correct × 100 >= passPercent × total` | – |
 | `getLatestAttempt` | last **submitted** attempt in list order, or `null` | – |
 | `getLatestReview` | its answers, in question order | – |
-| `recordAttempt` | new `Quiz` with the attempt added | – |
+| `recordAttempt` | new `Quiz` with the attempt added | `ArgumentError` for a repeated attempt id |
+
+`submitAnswer`, `submitQuiz`, `isPassed` and `recordAttempt` also throw `ArgumentError` for an attempt of another quiz. Answer lists returned by the service cannot be edited.
 
 ### ProgressService (needs `QuizService`)
 
@@ -79,7 +81,7 @@ LearningTopic (id, title, iconPath?)
 | `isPointCompleted` | is the point id in the progress list |
 | `completeLesson` | adds a lesson once |
 | `recordQuizResult` | adds a quiz point once, only if passed; `ArgumentError` if the quiz is linked to another point |
-| `completedPoints`, `totalPoints`, `roadmapPercent` | totals over all topics (percent is rounded) |
+| `completedPoints`, `totalPoints`, `roadmapPercent` | totals over all topics (percent is rounded down) |
 | `isTopicCompleted` | every point done; an empty topic is not done |
 
 ### RoadmapService
@@ -88,7 +90,7 @@ LearningTopic (id, title, iconPath?)
 |---|---|
 | `pointsOf` | returns `topic.points` |
 | `isCompleted` | same check as `isPointCompleted` |
-| `isAvailable` | first point, or the previous point is done; `ArgumentError` if the point is not in the topic |
+| `isAvailable` | first point, a done point, or the previous point is done; `ArgumentError` if the point is not in the topic |
 | `nextAvailablePoint` | first unlocked point that is not done, or `null` |
 | `completedCount` | done points in one topic |
 
@@ -108,19 +110,17 @@ The caller must call both `recordAttempt` and `recordQuizResult`. Nothing does i
 
 ## 5. Code review
 
-What a senior developer would change. Nothing in `lib/` has been changed yet.
+What a senior developer would change. The bugs are fixed; 5.2 to 5.4 are still open.
 
-### 5.1 Bugs (not covered by the tests in the repo)
+### 5.1 Bugs (fixed, each has a test)
 
-| # | Problem | Effect | Fix |
-|---|---|---|---|
-| 1 | `attempt.quizId` is never checked (`submitAnswer`, `submitQuiz`, `isPassed`, `recordAttempt`, `recordQuizResult`) | A passed attempt from **another quiz** completes this point | One private `_requireSameQuiz(quiz, attempt)` helper |
-| 2 | `submitQuiz` compares only the **number** of answers | Answers for unknown questions can be submitted | Compare the set of question ids |
-| 3 | `validateQuiz` allows duplicate option ids | Two options are both "correct" | Check ids with a `Set`, as for questions |
-| 4 | `recordAttempt` accepts the same attempt twice | History has duplicates | Reject a repeated id |
-| 5 | Lists inside a submitted attempt can still be edited | A final result can change | `List.unmodifiable` |
-| 6 | `roadmapPercent` rounds 199/200 up to 100 | Shows finished while one point is left | Use `~/` (round down) |
-| 7 | `isAvailable` locks a **completed** point if the one before it is not done | After a content update, finished lessons look locked | Return `true` first if the point is completed |
+1. An attempt of another quiz was accepted.
+2. `submitQuiz` only compared the number of answers.
+3. Duplicate option ids were allowed.
+4. The same attempt could be recorded twice.
+5. A submitted attempt's answers could be edited.
+6. `roadmapPercent` showed 100 with one point left.
+7. A completed point could show as locked.
 
 ### 5.2 Consistency
 
@@ -176,11 +176,10 @@ The team should decide which side is right.
 flutter test
 ```
 
-On this code: 46 tests, all pass. They do not cover the bugs in section 5.1, so add a test with each fix.
+On this code: 57 tests, all pass.
 
 ## 8. Suggested order of work
 
-1. Fix bugs 1–7.
-2. Move `attempts` out of `Quiz`.
-3. Clean up naming and unused code.
-4. Add JSON loading and storage, then screens.
+1. Move `attempts` out of `Quiz`.
+2. Clean up naming and unused code.
+3. Add JSON loading and storage, then screens.

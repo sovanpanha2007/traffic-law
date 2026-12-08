@@ -2,6 +2,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:traffic_law/model/question.dart';
 import 'package:traffic_law/model/quiz.dart';
 import 'package:traffic_law/model/quiz_attempt.dart';
+import 'package:traffic_law/model/user_answer.dart';
 import 'package:traffic_law/service/quiz_service.dart';
 
 void main() {
@@ -411,6 +412,119 @@ void main() {
       final quiz = buildQuiz(passPercent: 101);
 
       expect(() => service.validateQuiz(quiz), throwsArgumentError);
+    });
+
+    test('rejects duplicate option ids', () {
+      final quiz = Quiz(
+        id: 'quiz_1',
+        questions: const [
+          Question(
+            id: 'q1',
+            text: 'Question',
+            options: [
+              AnswerOption(id: 'a', text: 'A'),
+              AnswerOption(id: 'a', text: 'B'),
+            ],
+            correctOptionId: 'a',
+            explanation: 'Because',
+          ),
+        ],
+      );
+
+      expect(() => service.validateQuiz(quiz), throwsArgumentError);
+    });
+  });
+
+  group('attempt of another quiz', () {
+    final quiz = buildQuiz();
+    final other = buildQuiz(id: 'quiz_2');
+
+    test('is rejected by submitAnswer', () {
+      final attempt = service.startAttempt(
+        attemptId: 'attempt_1',
+        quiz: other,
+        startedAt: startedAt,
+      );
+
+      expect(
+        () => service.submitAnswer(
+          quiz: quiz,
+          attempt: attempt,
+          questionId: 'q1',
+          optionId: 'a',
+        ),
+        throwsArgumentError,
+      );
+    });
+
+    test('is rejected by submitQuiz', () {
+      final attempt = service.startAttempt(
+        attemptId: 'attempt_1',
+        quiz: other,
+        startedAt: startedAt,
+      );
+
+      expect(
+        () => service.submitQuiz(
+          quiz: quiz,
+          attempt: attempt,
+          submittedAt: submittedAt,
+        ),
+        throwsArgumentError,
+      );
+    });
+
+    test('is rejected by isPassed', () {
+      final attempt = answerAll(other, correct: 4);
+
+      expect(() => service.isPassed(quiz, attempt), throwsArgumentError);
+    });
+
+    test('is rejected by recordAttempt', () {
+      final attempt = answerAll(other, correct: 4);
+
+      expect(() => service.recordAttempt(quiz, attempt), throwsArgumentError);
+    });
+  });
+
+  group('submitted attempts', () {
+    test('need an answer for each question of the quiz', () {
+      final quiz = buildQuiz(questionCount: 2);
+      const answers = [
+        UserAnswer(questionId: 'q1', selectedOptionId: 'a', isCorrect: true),
+        UserAnswer(questionId: 'q9', selectedOptionId: 'a', isCorrect: true),
+      ];
+
+      expect(
+        () => service.submitQuiz(
+          quiz: quiz,
+          attempt: QuizAttempt(
+            id: 'attempt_1',
+            quizId: quiz.id,
+            startedAt: startedAt,
+            answers: answers,
+          ),
+          submittedAt: submittedAt,
+        ),
+        throwsStateError,
+      );
+    });
+
+    test('cannot be changed through the answer list', () {
+      final attempt = answerAll(buildQuiz(), correct: 4);
+
+      expect(() => attempt.answers.clear(), throwsUnsupportedError);
+    });
+
+    test('cannot be recorded twice', () {
+      final quiz = buildQuiz();
+      final attempt = answerAll(quiz, correct: 4);
+      final recorded = service.recordAttempt(quiz, attempt);
+
+      expect(
+        () => service.recordAttempt(recorded, attempt),
+        throwsArgumentError,
+      );
     });
   });
 }
