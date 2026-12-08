@@ -1,34 +1,27 @@
-abstract class Question {
-  final int id;
+class AnswerOption {
+  final String id;
   final String text;
-  final List<String> options;
-  final int correctOptionIndex;
+  final String? imagePath;
+
+  const AnswerOption({required this.id, required this.text, this.imagePath});
+}
+
+class Question {
+  final String id;
+  final String text;
+  final String? imagePath;
+  final List<AnswerOption> options;
+  final String correctOptionId;
+  final String explanation;
+  final String? lessonPointId;
 
   const Question({
     required this.id,
     required this.text,
+    this.imagePath,
     required this.options,
-    required this.correctOptionIndex,
-  });
-}
-
-class SignQuestion extends Question {
-  final String imgPath; // required for sign topics
-
-  const SignQuestion({
-    required super.id,
-    required super.text,
-    required super.options,
-    required super.correctOptionIndex,
-    required this.imgPath,
-  });
-}
-
-class LawQuestion extends Question {
-  const LawQuestion({
-    required super.id,
-    required super.text,
-    required super.options,
-    required super.correctOptionIndex,
+    required this.correctOptionId,
+    required this.explanation,
+    this.lessonPointId,
   });
 }

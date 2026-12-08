@@ -1,36 +1,22 @@
 import 'package:traffic_law/model/question.dart';
-import 'package:traffic_law/model/quiz_result.dart';
+import 'package:traffic_law/model/quiz_attempt.dart';
 
-abstract class Quiz {
-  final int id;
-  final int topicId;
-  final List<QuizResult> results;
+enum QuizType { topic, finalExam }
+
+class Quiz {
+  final String id;
+  final String? learningPointId;
+  final QuizType type;
+  final int passPercent;
+  final List<Question> questions;
+  final List<QuizAttempt> attempts;
 
   const Quiz({
     required this.id,
-    required this.topicId,
-    this.results = const [],
-  });
-}
-
-class SignQuiz extends Quiz {
-  final List<SignQuestion> questions;
-
-  const SignQuiz({
-    required super.id,
-    required super.topicId,
+    this.learningPointId,
+    this.type = QuizType.topic,
+    this.passPercent = 80,
     required this.questions,
-    super.results = const [],
-  });
-}
-
-class LawQuiz extends Quiz {
-  final List<LawQuestion> questions;
-
-  const LawQuiz({
-    required super.id,
-    required super.topicId,
-    required this.questions,
-    super.results = const [],
+    this.attempts = const [],
   });
 }

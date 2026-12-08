@@ -1,94 +1,135 @@
-import 'dart:math';
-
 import 'package:traffic_law/model/question.dart';
 import 'package:traffic_law/model/quiz.dart';
-import 'package:traffic_law/model/quiz_result.dart';
+import 'package:traffic_law/model/quiz_attempt.dart';
+import 'package:traffic_law/model/user_answer.dart';
 
 class QuizService {
-  static const double weakThresholdPercent = 70;
-
-  // Business rule: is the selected option the correct one?
-  bool isCorrect(Question question, int selectedIndex) =>
-      selectedIndex == question.correctOptionIndex;
-
-  // Grade a finished quiz. Validation: every question answered + index in range.
-  QuizResult gradeQuiz({
-    required int id,
-    required List<Question> questions,
-    required Map<int, int> answers, // questionId -> selectedIndex
-    required DateTime date,
-  }) {
-    var score = 0;
-    for (final q in questions) {
-      final idx = answers[q.id];
-      if (idx == null) {
-        throw ArgumentError('Question ${q.id} was not answered');
-      }
-      if (idx < 0 || idx >= q.options.length) {
-        throw ArgumentError('Invalid answer index $idx for question ${q.id}');
-      }
-      if (idx == q.correctOptionIndex) score++;
+  void validateQuiz(Quiz quiz) {
+    if (quiz.passPercent < 0 || quiz.passPercent > 100) {
+      throw ArgumentError('passPercent must be between 0 and 100');
     }
-    return QuizResult(
-      id: id,
-      score: score,
-      totalQuestions: questions.length,
-      date: date,
+    final seen = <String>{};
+    for (final question in quiz.questions) {
+      if (!seen.add(question.id)) {
+        throw ArgumentError('Duplicate question id ${question.id}');
+      }
+      if (question.options.isEmpty) {
+        throw ArgumentError('Question ${question.id} has no options');
+      }
+      if (!question.options.any((o) => o.id == question.correctOptionId)) {
+        throw ArgumentError(
+          'Correct option ${question.correctOptionId} is missing from question ${question.id}',
+        );
+      }
+    }
+  }
+
+  QuizAttempt startAttempt({
+    required String attemptId,
+    required Quiz quiz,
+    required DateTime startedAt,
+  }) {
+    validateQuiz(quiz);
+    return QuizAttempt(id: attemptId, quizId: quiz.id, startedAt: startedAt);
+  }
+
+  QuizAttempt submitAnswer({
+    required Quiz quiz,
+    required QuizAttempt attempt,
+    required String questionId,
+    required String optionId,
+  }) {
+    if (attempt.isSubmitted) {
+      throw StateError('Attempt ${attempt.id} was already submitted');
+    }
+    final question = _question(quiz, questionId);
+    if (!question.options.any((o) => o.id == optionId)) {
+      throw ArgumentError(
+        'Option $optionId does not belong to question $questionId',
+      );
+    }
+    final answer = UserAnswer(
+      questionId: questionId,
+      selectedOptionId: optionId,
+      isCorrect: optionId == question.correctOptionId,
+    );
+    final answers = [
+      ...attempt.answers.where((a) => a.questionId != questionId),
+      answer,
+    ];
+    return _copy(attempt, answers: answers);
+  }
+
+  QuizAttempt submitQuiz({
+    required Quiz quiz,
+    required QuizAttempt attempt,
+    required DateTime submittedAt,
+  }) {
+    if (attempt.isSubmitted) {
+      throw StateError('Attempt ${attempt.id} was already submitted');
+    }
+    if (attempt.answers.length != quiz.questions.length) {
+      throw StateError('Every question must be answered before submitting');
+    }
+    return _copy(attempt, submittedAt: submittedAt);
+  }
+
+  int calculateScore(QuizAttempt attempt) => attempt.correctCount;
+
+  bool isPassed(Quiz quiz, QuizAttempt attempt) {
+    final total = quiz.questions.length;
+    if (total == 0 || !attempt.isSubmitted) return false;
+    return attempt.correctCount * 100 >= quiz.passPercent * total;
+  }
+
+  QuizAttempt? getLatestAttempt(Quiz quiz) {
+    for (final attempt in quiz.attempts.reversed) {
+      if (attempt.isSubmitted) return attempt;
+    }
+    return null;
+  }
+
+  List<UserAnswer> getLatestReview(Quiz quiz) {
+    final attempt = getLatestAttempt(quiz);
+    if (attempt == null) return const [];
+    return [
+      for (final question in quiz.questions)
+        for (final answer in attempt.answers)
+          if (answer.questionId == question.id) answer,
+    ];
+  }
+
+  Quiz recordAttempt(Quiz quiz, QuizAttempt attempt) {
+    return Quiz(
+      id: quiz.id,
+      learningPointId: quiz.learningPointId,
+      type: quiz.type,
+      passPercent: quiz.passPercent,
+      questions: quiz.questions,
+      attempts: [...quiz.attempts, attempt],
     );
   }
 
-  // Record a result onto a quiz (immutable rebuild).
-  Quiz recordResult(Quiz quiz, QuizResult result) {
-    final results = [...quiz.results, result];
-    if (quiz is SignQuiz) {
-      return SignQuiz(
-        id: quiz.id,
-        topicId: quiz.topicId,
-        questions: quiz.questions,
-        results: results,
-      );
-    } else if (quiz is LawQuiz) {
-      return LawQuiz(
-        id: quiz.id,
-        topicId: quiz.topicId,
-        questions: quiz.questions,
-        results: results,
-      );
+  Question _question(Quiz quiz, String questionId) {
+    for (final question in quiz.questions) {
+      if (question.id == questionId) return question;
     }
-    throw ArgumentError('Unknown quiz type');
+    throw ArgumentError(
+      'Question $questionId does not belong to quiz ${quiz.id}',
+    );
   }
 
-  // Combine questions from many quizzes (for "All quiz" mode).
-  List<Question> combineQuestions(List<Quiz> quizzes) {
-    final all = <Question>[];
-    for (final quiz in quizzes) {
-      if (quiz is SignQuiz) {
-        all.addAll(quiz.questions);
-      } else if (quiz is LawQuiz) {
-        all.addAll(quiz.questions);
-      }
-    }
-    return all;
+  QuizAttempt _copy(
+    QuizAttempt attempt, {
+    DateTime? submittedAt,
+    List<UserAnswer>? answers,
+  }) {
+    return QuizAttempt(
+      id: attempt.id,
+      quizId: attempt.quizId,
+      startedAt: attempt.startedAt,
+      submittedAt: submittedAt ?? attempt.submittedAt,
+      answers: answers ?? attempt.answers,
+    );
   }
-
-  // Business rule: weak topic when latest score is under 70%.
-  bool isWeak(QuizResult result) {
-    if (result.totalQuestions == 0) return false;
-    return (result.score / result.totalQuestions * 100) < weakThresholdPercent;
-  }
-
-  // The most recent attempt (for the "last time" dashboard).
-  QuizResult? latestResult(Quiz quiz) =>
-      quiz.results.isEmpty ? null : quiz.results.last;
-
-  // Latest score as a whole-number percent (0 when no attempts yet).
-  int topicScorePercent(Quiz quiz) {
-    final latest = latestResult(quiz);
-    if (latest == null || latest.totalQuestions == 0) return 0;
-    return (latest.score / latest.totalQuestions * 100).round();
-  }
-
-  // Return the questions in a random order (a new list, original unchanged).
-  List<Question> shuffleQuestions(List<Question> questions) =>
-      List.of(questions)..shuffle(Random());
 }
