@@ -1,8 +1,9 @@
 import 'package:traffic_law/model/learning_point.dart';
+import 'package:traffic_law/model/localized_text.dart';
 
 class LearningTopic {
   final String id;
-  final String title;
+  final LocalizedText title;
   final String? iconPath;
   final List<LearningPoint> points;
 

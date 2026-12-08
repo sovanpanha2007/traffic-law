@@ -26,6 +26,8 @@ Services keep no state. Each method takes data and returns a result. A change re
 
 ### Learning content
 
+Text shown to the user (titles, question, option, explanation, lesson text, caption) is a `LocalizedText` (`km`, `en`). `of(language)` falls back to the other language. `AppSettings.language` is an `AppLanguage`. `Badge` and `Certificate` still use plain strings.
+
 ```
 LearningTopic (id, title, iconPath?)
 └── points: List<LearningPoint>      (id, topicId, title)   order = unlock order
@@ -176,7 +178,7 @@ The team should decide which side is right.
 flutter test
 ```
 
-On this code: 57 tests, all pass.
+On this code: 61 tests, all pass.
 
 ## 8. Suggested order of work
 

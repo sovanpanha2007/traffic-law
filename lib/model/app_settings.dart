@@ -1,5 +1,7 @@
+import 'package:traffic_law/model/localized_text.dart';
+
 class AppSettings {
-  final String language;
+  final AppLanguage language;
 
   const AppSettings({required this.language});
 }

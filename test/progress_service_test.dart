@@ -3,6 +3,7 @@ import 'package:traffic_law/model/learning_point.dart';
 import 'package:traffic_law/model/learning_progress.dart';
 import 'package:traffic_law/model/learning_topic.dart';
 import 'package:traffic_law/model/lesson_content.dart';
+import 'package:traffic_law/model/localized_text.dart';
 import 'package:traffic_law/model/question.dart';
 import 'package:traffic_law/model/quiz.dart';
 import 'package:traffic_law/model/quiz_attempt.dart';
@@ -22,13 +23,19 @@ void main() {
         for (var i = 1; i <= questionCount; i++)
           Question(
             id: 'q$i',
-            text: 'Question $i',
+            text: LocalizedText(en: 'Question $i'),
             options: const [
-              AnswerOption(id: 'a', text: 'A'),
-              AnswerOption(id: 'b', text: 'B'),
+              AnswerOption(
+                id: 'a',
+                text: LocalizedText(en: 'A'),
+              ),
+              AnswerOption(
+                id: 'b',
+                text: LocalizedText(en: 'B'),
+              ),
             ],
             correctOptionId: 'a',
-            explanation: 'Because $i',
+            explanation: LocalizedText(en: 'Because $i'),
             lessonPointId: 'p_lesson',
           ),
       ],
@@ -38,14 +45,16 @@ void main() {
   LessonPoint lesson(String id, {String topicId = 'topic_1'}) => LessonPoint(
     id: id,
     topicId: topicId,
-    title: 'Lesson $id',
-    content: const LessonContent(blocks: [TextBlock(text: 'Body')]),
+    title: LocalizedText(en: 'Lesson $id'),
+    content: const LessonContent(
+      blocks: [TextBlock(text: LocalizedText(en: 'Body'))],
+    ),
   );
 
   QuizPoint quizPoint({String id = 'p_quiz', Quiz? quiz}) => QuizPoint(
     id: id,
     topicId: 'topic_1',
-    title: 'Quiz $id',
+    title: LocalizedText(en: 'Quiz $id'),
     quiz: quiz ?? buildQuiz(pointId: id),
   );
 
@@ -184,7 +193,7 @@ void main() {
       final topics = [
         LearningTopic(
           id: 'topic_1',
-          title: 'Topic',
+          title: LocalizedText(en: 'Topic'),
           points: [lesson('p1'), lesson('p2')],
         ),
       ];
@@ -196,7 +205,7 @@ void main() {
       final topics = [
         LearningTopic(
           id: 'topic_1',
-          title: 'Topic',
+          title: LocalizedText(en: 'Topic'),
           points: [lesson('p1'), lesson('p2'), lesson('p3')],
         ),
       ];
@@ -215,7 +224,7 @@ void main() {
       final topics = [
         LearningTopic(
           id: 'topic_1',
-          title: 'Topic',
+          title: LocalizedText(en: 'Topic'),
           points: [for (var i = 1; i <= 200; i++) lesson('p$i')],
         ),
       ];
@@ -235,7 +244,7 @@ void main() {
       final topics = [
         LearningTopic(
           id: 'topic_1',
-          title: 'Topic',
+          title: LocalizedText(en: 'Topic'),
           points: [lesson('p1'), lesson('p2')],
         ),
       ];
@@ -260,7 +269,7 @@ void main() {
     test('is false while one point is missing', () {
       final topic = LearningTopic(
         id: 'topic_1',
-        title: 'Topic',
+        title: LocalizedText(en: 'Topic'),
         points: [lesson('p1'), lesson('p2')],
       );
       final progress = [
@@ -277,7 +286,7 @@ void main() {
     test('is true when every point is completed', () {
       final topic = LearningTopic(
         id: 'topic_1',
-        title: 'Topic',
+        title: LocalizedText(en: 'Topic'),
         points: [lesson('p1'), lesson('p2')],
       );
       final progress = [
@@ -299,7 +308,7 @@ void main() {
     test('is false for a topic with no points', () {
       final topic = LearningTopic(
         id: 'topic_1',
-        title: 'Empty',
+        title: LocalizedText(en: 'Empty'),
         points: const [],
       );
 
