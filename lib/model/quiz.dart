@@ -8,6 +8,7 @@ class Quiz {
   final String? learningPointId;
   final QuizType type;
   final int passPercent;
+  final Duration timeLimit;
   final List<Question> questions;
   final List<QuizAttempt> attempts;
 
@@ -16,6 +17,7 @@ class Quiz {
     this.learningPointId,
     this.type = QuizType.topic,
     this.passPercent = 80,
+    this.timeLimit = const Duration(minutes: 10),
     required this.questions,
     this.attempts = const [],
   });

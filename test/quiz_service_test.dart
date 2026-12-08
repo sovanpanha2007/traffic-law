@@ -207,6 +207,50 @@ void main() {
     });
   });
 
+  group('isTimeUp', () {
+    final quiz = buildQuiz();
+    final attempt = QuizAttempt(
+      id: 'attempt_1',
+      quizId: quiz.id,
+      startedAt: startedAt,
+    );
+
+    bool isUpAfter(Duration passed) =>
+        service.isTimeUp(quiz, attempt, startedAt.add(passed));
+
+    test('is false one second before the limit', () {
+      expect(isUpAfter(const Duration(minutes: 9, seconds: 59)), isFalse);
+    });
+
+    test('is true exactly at the limit', () {
+      expect(isUpAfter(const Duration(minutes: 10)), isTrue);
+    });
+
+    test('uses the time limit of the quiz', () {
+      final exam = Quiz(
+        id: quiz.id,
+        timeLimit: const Duration(hours: 1),
+        questions: quiz.questions,
+      );
+
+      expect(
+        service.isTimeUp(
+          exam,
+          attempt,
+          startedAt.add(const Duration(minutes: 30)),
+        ),
+        isFalse,
+      );
+    });
+
+    test('rejects an attempt of another quiz', () {
+      expect(
+        () => service.isTimeUp(buildQuiz(id: 'quiz_2'), attempt, startedAt),
+        throwsArgumentError,
+      );
+    });
+  });
+
   group('submitQuiz', () {
     test('marks the attempt as submitted with a timestamp', () {
       final quiz = buildQuiz();
@@ -370,6 +414,7 @@ void main() {
       expect(updated.attempts, [attempt]);
       expect(updated.id, quiz.id);
       expect(updated.questions, quiz.questions);
+      expect(updated.timeLimit, quiz.timeLimit);
     });
   });
 

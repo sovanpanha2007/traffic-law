@@ -65,6 +65,11 @@ class QuizService {
     return _copy(attempt, answers: answers);
   }
 
+  bool isTimeUp(Quiz quiz, QuizAttempt attempt, DateTime now) {
+    _requireSameQuiz(quiz, attempt);
+    return now.difference(attempt.startedAt) >= quiz.timeLimit;
+  }
+
   QuizAttempt submitQuiz({
     required Quiz quiz,
     required QuizAttempt attempt,
@@ -118,6 +123,7 @@ class QuizService {
       learningPointId: quiz.learningPointId,
       type: quiz.type,
       passPercent: quiz.passPercent,
+      timeLimit: quiz.timeLimit,
       questions: quiz.questions,
       attempts: [...quiz.attempts, attempt],
     );

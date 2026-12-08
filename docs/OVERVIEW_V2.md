@@ -37,7 +37,7 @@ Pick a topic → read a lesson → take its quiz → pass → next point unlocks
 |---|---|
 | Data classes (models) | Done |
 | Quiz, progress and roadmap rules (services) | Done |
-| Tests | 61 tests, all pass |
+| Tests | 65 tests, all pass |
 | Screens | Not started |
 | Saving progress on the phone | Not started |
 | Lesson and question content | Not started |

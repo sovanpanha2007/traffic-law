@@ -37,7 +37,7 @@ LearningTopic (id, title, iconPath?)
     │           ├── TextBlock  (text)
     │           └── ImageBlock (imagePath, caption?)
     └── QuizPoint
-        └── Quiz (id, learningPointId?, type, passPercent = 80)
+        └── Quiz (id, learningPointId?, type, passPercent = 80, timeLimit = 10 min)
             ├── questions: List<Question>  (id, text, imagePath?, correctOptionId,
             │   └── options: List<AnswerOption>          explanation, lessonPointId?)
             └── attempts: List<QuizAttempt>
@@ -67,6 +67,7 @@ LearningTopic (id, title, iconPath?)
 | `validateQuiz` | checks pass mark 0–100, unique question and option ids, options exist, correct option exists | `ArgumentError` |
 | `startAttempt` | validates the quiz, returns an empty attempt | `ArgumentError` |
 | `submitAnswer` | adds or replaces one answer | `StateError` if submitted, `ArgumentError` for an unknown question or option |
+| `isTimeUp` | `now - startedAt >= quiz.timeLimit` (default 10 minutes) | `ArgumentError` for another quiz |
 | `submitQuiz` | sets `submittedAt` | `StateError` if submitted or a question is unanswered |
 | `calculateScore` | number of correct answers | – |
 | `isPassed` | submitted and `correct × 100 >= passPercent × total` | – |
@@ -178,7 +179,7 @@ The team should decide which side is right.
 flutter test
 ```
 
-On this code: 61 tests, all pass.
+On this code: 65 tests, all pass.
 
 ## 8. Suggested order of work
 
