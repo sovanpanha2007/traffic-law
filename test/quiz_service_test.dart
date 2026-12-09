@@ -268,10 +268,93 @@ void main() {
         () => service.submitQuiz(
           quiz: quiz,
           attempt: attempt,
-          submittedAt: submittedAt,
+          submittedAt: startedAt.add(const Duration(minutes: 5)),
         ),
         throwsStateError,
       );
+    });
+
+    group('when the time is up', () {
+      final quiz = buildQuiz(questionCount: 5);
+
+      QuizAttempt answered(int count) {
+        var attempt = service.startAttempt(
+          attemptId: 'attempt_1',
+          quiz: quiz,
+          startedAt: startedAt,
+        );
+        for (var i = 0; i < count; i++) {
+          attempt = service.submitAnswer(
+            quiz: quiz,
+            attempt: attempt,
+            questionId: quiz.questions[i].id,
+            optionId: 'a',
+          );
+        }
+        return attempt;
+      }
+
+      QuizAttempt submitAfter(QuizAttempt attempt, Duration passed) =>
+          service.submitQuiz(
+            quiz: quiz,
+            attempt: attempt,
+            submittedAt: startedAt.add(passed),
+          );
+
+      test('submits even when questions are unanswered', () {
+        final attempt = submitAfter(answered(2), const Duration(minutes: 10));
+
+        expect(attempt.isSubmitted, isTrue);
+        expect(attempt.answers, hasLength(2));
+      });
+
+      test('still rejects one second before the limit', () {
+        expect(
+          () =>
+              submitAfter(answered(2), const Duration(minutes: 9, seconds: 59)),
+          throwsStateError,
+        );
+      });
+
+      test('counts unanswered questions as wrong', () {
+        final attempt = submitAfter(answered(3), const Duration(minutes: 10));
+
+        expect(service.calculateScore(attempt), 3);
+        expect(service.isPassed(quiz, attempt), isFalse);
+      });
+
+      test('can still pass when enough answers are correct', () {
+        final attempt = submitAfter(answered(4), const Duration(minutes: 10));
+
+        expect(service.isPassed(quiz, attempt), isTrue);
+      });
+
+      test('submits an attempt with no answers', () {
+        final attempt = submitAfter(answered(0), const Duration(hours: 1));
+
+        expect(attempt.isSubmitted, isTrue);
+        expect(service.isPassed(quiz, attempt), isFalse);
+      });
+
+      test('still rejects an answer for a question not in the quiz', () {
+        final attempt = QuizAttempt(
+          id: 'attempt_1',
+          quizId: quiz.id,
+          startedAt: startedAt,
+          answers: const [
+            UserAnswer(
+              questionId: 'unknown',
+              selectedOptionId: 'a',
+              isCorrect: true,
+            ),
+          ],
+        );
+
+        expect(
+          () => submitAfter(attempt, const Duration(minutes: 10)),
+          throwsStateError,
+        );
+      });
     });
 
     test('rejects submitting the same attempt twice', () {
@@ -326,7 +409,12 @@ void main() {
 
     test('fails a quiz that has no questions', () {
       final quiz = buildQuiz(questionCount: 0);
-      final attempt = answerAll(quiz, correct: 0);
+      final attempt = QuizAttempt(
+        id: 'attempt_1',
+        quizId: quiz.id,
+        startedAt: startedAt,
+        submittedAt: submittedAt,
+      );
 
       expect(service.isPassed(quiz, attempt), isFalse);
     });
@@ -407,6 +495,23 @@ void main() {
   });
 
   group('validateQuiz', () {
+    test('rejects a quiz with no questions', () {
+      final quiz = buildQuiz(questionCount: 0);
+
+      expect(() => service.validateQuiz(quiz), throwsArgumentError);
+    });
+
+    test('rejects starting an attempt on a quiz with no questions', () {
+      expect(
+        () => service.startAttempt(
+          attemptId: 'attempt_1',
+          quiz: buildQuiz(questionCount: 0),
+          startedAt: startedAt,
+        ),
+        throwsArgumentError,
+      );
+    });
+
     test('rejects duplicate question ids', () {
       final quiz = Quiz(
         id: 'quiz_1',

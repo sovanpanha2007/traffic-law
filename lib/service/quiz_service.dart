@@ -5,6 +5,9 @@ import 'package:traffic_law/model/quiz/user_answer.dart';
 
 class QuizService {
   void validateQuiz(Quiz quiz) {
+    if (quiz.questions.isEmpty) {
+      throw ArgumentError('Quiz ${quiz.id} has no questions');
+    }
     final seen = <String>{};
     for (final question in quiz.questions) {
       if (!seen.add(question.id)) {
@@ -76,9 +79,14 @@ class QuizService {
     if (attempt.isSubmitted) {
       throw StateError('Attempt ${attempt.id} was already submitted');
     }
+    final questionIds = quiz.questions.map((q) => q.id).toSet();
     final answered = attempt.answers.map((a) => a.questionId).toSet();
-    if (attempt.answers.length != quiz.questions.length ||
-        !quiz.questions.every((q) => answered.contains(q.id))) {
+    if (!questionIds.containsAll(answered)) {
+      throw StateError('Attempt ${attempt.id} answers an unknown question');
+    }
+    // Unanswered questions are only allowed when time ran out; they count as wrong.
+    if (answered.length != questionIds.length &&
+        !isTimeUp(quiz, attempt, submittedAt)) {
       throw StateError('Every question must be answered before submitting');
     }
     return _copy(attempt, submittedAt: submittedAt);

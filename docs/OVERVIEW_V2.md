@@ -27,7 +27,8 @@ Pick a topic → read a lesson → take its quiz → pass → next point unlocks
 - A point unlocks when the point before it is completed. The first one is always open.
 - A lesson is completed when it is marked as done.
 - A quiz point is completed when the attempt is passed. The pass mark is always **80%**.
-- Every question must be answered before submitting.
+- Every question must be answered before submitting, unless time is up. Then the quiz is submitted as it is and unanswered questions count as wrong.
+- A quiz needs at least one question.
 - A completed point stays completed after a later failed attempt.
 - A topic is completed when all its points are done. An empty topic is not completed.
 
@@ -37,7 +38,7 @@ Pick a topic → read a lesson → take its quiz → pass → next point unlocks
 |---|---|
 | Data classes (models) | Done |
 | Quiz, progress and roadmap rules (services) | Done |
-| Tests | 60 tests, all pass |
+| Tests | 68 tests, all pass |
 | Screens | Not started |
 | Saving progress on the phone | Not started |
 | Lesson and question content | Not started |
