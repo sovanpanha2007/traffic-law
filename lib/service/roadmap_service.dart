@@ -1,13 +1,13 @@
 import 'package:traffic_law/model/learning/learning_point.dart';
 import 'package:traffic_law/model/learning/learning_progress.dart';
 import 'package:traffic_law/model/learning/learning_topic.dart';
+import 'package:traffic_law/service/progress_service.dart';
 
 class RoadmapService {
-  List<LearningPoint> pointsOf(LearningTopic topic) => topic.points;
+  final ProgressService progressService;
 
-  bool isCompleted(LearningPoint point, List<LearningProgress> progress) =>
-      progress.any((p) => p.pointId == point.id);
-
+  const RoadmapService({required this.progressService});
+  //helper : (can the learner open this step???) for nextAvailable 
   bool isAvailable(
     LearningTopic topic,
     LearningPoint point,
@@ -19,23 +19,25 @@ class RoadmapService {
         'Point ${point.id} does not belong to topic ${topic.id}',
       );
     }
-    if (index == 0 || isCompleted(point, progress)) return true;
-    return isCompleted(topic.points[index - 1], progress);
+    if (index == 0 || progressService.isPointCompleted(point.id, progress)) {
+      return true;
+    }
+    return progressService.isPointCompleted(
+      topic.points[index - 1].id,
+      progress,
+    );
   }
-
+  // check availbality of next point
   LearningPoint? nextAvailablePoint(
     LearningTopic topic,
     List<LearningProgress> progress,
   ) {
     for (final point in topic.points) {
-      if (!isCompleted(point, progress) &&
+      if (!progressService.isPointCompleted(point.id, progress) &&
           isAvailable(topic, point, progress)) {
         return point;
       }
     }
     return null;
   }
-
-  int completedCount(LearningTopic topic, List<LearningProgress> progress) =>
-      topic.points.where((p) => isCompleted(p, progress)).length;
 }

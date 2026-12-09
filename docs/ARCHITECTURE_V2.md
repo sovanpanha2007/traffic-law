@@ -56,10 +56,10 @@ lib/model/
 ├── common/    app_settings
 ├── learning/  learning_topic, learning_point, lesson_content, learning_progress
 ├── quiz/      quiz, question, quiz_attempt, user_answer
-└── reward/    badge, user_badge, certificate
+└── reward/    achievement_badge, user_badge, certificate
 ```
 
-`AppSettings`, `Badge`, `UserBadge` and `Certificate` exist but no service uses them yet.
+`AppSettings`, `AchievementBadge`, `UserBadge` and `Certificate` exist but no service uses them yet.
 
 ### Fixed rules stored in the model
 
@@ -82,13 +82,12 @@ Services keep no data. Each method takes objects in and gives a result back. A c
 |---|---|
 | `validateQuiz` | Is the quiz set up correctly? (it needs at least one question) |
 | `startAttempt` | Begin a new try |
-| `submitAnswer` | Save (or change) one answer |
+| `submitAnswer` | Save (or change) one answer, only before time is up |
 | `isTimeUp` | Has the time run out? |
 | `submitQuiz` | Finish the try (every question must be answered, unless time is up) |
-| `calculateScore` | How many answers are correct? |
 | `isPassed` | Did the learner reach 80%? |
-| `getLatestAttempt` | Which finished try is the newest? |
-| `getLatestReview` | What were the answers in that try? |
+| `latestAttempt` | Which finished try is the newest? |
+| `latestReview` | What were the answers in that try? |
 | `recordAttempt` | Add the try to the quiz history |
 
 ### ProgressService: what the learner finished
@@ -108,11 +107,8 @@ Progress is a list of `LearningProgress` records. `completeLesson` and `recordQu
 
 | Method | In simple words |
 |---|---|
-| `pointsOf` | List the steps of a topic |
-| `isCompleted` | Is this step done? |
 | `isAvailable` | Can the learner open this step? |
 | `nextAvailablePoint` | What should the learner do next? |
-| `completedCount` | How many steps of this topic are done? |
 
 ### Rules the services enforce
 
@@ -123,6 +119,7 @@ Progress is a list of `LearningProgress` records. `completeLesson` and `recordQu
 | An attempt only works with its own quiz | every `QuizService` method that takes both |
 | Every question must be answered before submitting, unless time is up (then unanswered count as wrong) | `submitQuiz` |
 | A submitted attempt cannot be changed | `submitAnswer`, `submitQuiz` |
+| No answer after the time limit, and no time before the start | `submitAnswer`, `submitQuiz` |
 | The same attempt cannot be saved twice | `recordAttempt` |
 | A quiz needs questions, and question and option ids must be unique | `validateQuiz` |
 | 100% only when everything is done (rounded down) | `roadmapPercent` |
@@ -140,15 +137,15 @@ RoadmapService.nextAvailablePoint        what is next?
 
 ## 3. Test
 
-**68 tests, all pass.** Run them with `flutter test`.
+**71 tests, all pass.** Run them with `flutter test`.
 
 ### What we test
 
 | File | Tests | Covers |
 |---|---|---|
-| `quiz_service_test.dart` | 43 | all of `QuizService` |
-| `progress_service_test.dart` | 15 | `ProgressService` |
-| `roadmap_service_test.dart` | 10 | `RoadmapService` |
+| `quiz_service_test.dart` | 46 | all of `QuizService` |
+| `progress_service_test.dart` | 16 | `ProgressService` |
+| `roadmap_service_test.dart` | 9 | `RoadmapService` |
 
 Every method gets three kinds of test:
 
@@ -167,18 +164,13 @@ Every method gets three kinds of test:
 |---|---|---|
 | Attempts | Stay inside `Quiz` | The review screen reads the latest attempt straight from the quiz |
 | `UserAnswer.isCorrect` | Kept | A snapshot, so the score needs no quiz lookup |
-| Time is up | The attempt is submitted as it is | Unanswered questions count as wrong, and it can still pass |
+| Time is up | The attempt is submitted as it is, and later answers are refused | Unanswered questions count as wrong, and it can still pass |
+| "Is this step done?" | `ProgressService.isPointCompleted` is the only one. `RoadmapService` asks it | One place for the rule. This is why `RoadmapService` is given a `ProgressService` |
 | Quiz with no questions | Rejected | A broken quiz is caught early |
 
 ### To do
 
 | # | What | Why |
 |---|---|---|
-| 1 | Keep one of `isCompleted` and `isPointCompleted` | They do the same job |
-| 2 | Rename `Badge` to `AchievementBadge` | It clashes with a Flutter widget. Do it before building screens |
-| 3 | `getLatestAttempt`, `getLatestReview` to `latestAttempt`, `latestReview` | Dart style avoids `get` at the start of a name |
-| 4 | Remove `pointsOf` and `calculateScore`, or use them | They only pass a value through |
-| 5 | Reject `submittedAt` before `startedAt` | Today a try can finish before it started |
-| 6 | Put the test helpers (`buildQuiz`, `lesson`) in one shared file | They are copied in two test files |
-| 7 | Decide on `LearningProgress.topicId` | No service uses it yet. Keep it only if per-topic stats need it |
-| 8 | Block `submitAnswer` after the time limit | Today an answer can still be added late. The screen must stop it until this is done |
+| 1 | Decide on `LearningProgress.topicId` | No service uses it. Remove it (the topic can be found from the point) or keep it for per-topic stats |
+| 2 | Move the answer-time check to the screen too | The service refuses late answers, but the screen must show the timer and move on at time up |
