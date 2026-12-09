@@ -1,9 +1,8 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:traffic_law/model/localized_text.dart';
-import 'package:traffic_law/model/question.dart';
-import 'package:traffic_law/model/quiz.dart';
-import 'package:traffic_law/model/quiz_attempt.dart';
-import 'package:traffic_law/model/user_answer.dart';
+import 'package:traffic_law/model/quiz/question.dart';
+import 'package:traffic_law/model/quiz/quiz.dart';
+import 'package:traffic_law/model/quiz/quiz_attempt.dart';
+import 'package:traffic_law/model/quiz/user_answer.dart';
 import 'package:traffic_law/service/quiz_service.dart';
 
 void main() {
@@ -19,19 +18,13 @@ void main() {
         for (var i = 1; i <= questionCount; i++)
           Question(
             id: 'q$i',
-            text: LocalizedText(en: 'Question $i'),
+            text: 'Question $i',
             options: const [
-              AnswerOption(
-                id: 'a',
-                text: LocalizedText(en: 'A'),
-              ),
-              AnswerOption(
-                id: 'b',
-                text: LocalizedText(en: 'B'),
-              ),
+              AnswerOption(id: 'a', text: 'A'),
+              AnswerOption(id: 'b', text: 'B'),
             ],
             correctOptionId: 'a',
-            explanation: LocalizedText(en: 'Explanation $i'),
+            explanation: 'Explanation $i',
             lessonPointId: 'point_1',
           ),
       ],
@@ -420,27 +413,17 @@ void main() {
         questions: [
           Question(
             id: 'q1',
-            text: LocalizedText(en: 'First'),
-            options: const [
-              AnswerOption(
-                id: 'a',
-                text: LocalizedText(en: 'A'),
-              ),
-            ],
+            text: 'First',
+            options: const [AnswerOption(id: 'a', text: 'A')],
             correctOptionId: 'a',
-            explanation: LocalizedText(en: 'Because'),
+            explanation: 'Because',
           ),
           Question(
             id: 'q1',
-            text: LocalizedText(en: 'Second'),
-            options: const [
-              AnswerOption(
-                id: 'a',
-                text: LocalizedText(en: 'A'),
-              ),
-            ],
+            text: 'Second',
+            options: const [AnswerOption(id: 'a', text: 'A')],
             correctOptionId: 'a',
-            explanation: LocalizedText(en: 'Because'),
+            explanation: 'Because',
           ),
         ],
       );
@@ -454,15 +437,10 @@ void main() {
         questions: [
           Question(
             id: 'q1',
-            text: LocalizedText(en: 'Question'),
-            options: const [
-              AnswerOption(
-                id: 'a',
-                text: LocalizedText(en: 'A'),
-              ),
-            ],
+            text: 'Question',
+            options: const [AnswerOption(id: 'a', text: 'A')],
             correctOptionId: 'b',
-            explanation: LocalizedText(en: 'Because'),
+            explanation: 'Because',
           ),
         ],
       );
@@ -476,19 +454,13 @@ void main() {
         questions: const [
           Question(
             id: 'q1',
-            text: LocalizedText(en: 'Question'),
+            text: 'Question',
             options: [
-              AnswerOption(
-                id: 'a',
-                text: LocalizedText(en: 'A'),
-              ),
-              AnswerOption(
-                id: 'a',
-                text: LocalizedText(en: 'B'),
-              ),
+              AnswerOption(id: 'a', text: 'A'),
+              AnswerOption(id: 'a', text: 'B'),
             ],
             correctOptionId: 'a',
-            explanation: LocalizedText(en: 'Because'),
+            explanation: 'Because',
           ),
         ],
       );

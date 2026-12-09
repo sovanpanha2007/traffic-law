@@ -1,9 +1,8 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:traffic_law/model/learning_point.dart';
-import 'package:traffic_law/model/learning_progress.dart';
-import 'package:traffic_law/model/learning_topic.dart';
-import 'package:traffic_law/model/lesson_content.dart';
-import 'package:traffic_law/model/localized_text.dart';
+import 'package:traffic_law/model/learning/learning_point.dart';
+import 'package:traffic_law/model/learning/learning_progress.dart';
+import 'package:traffic_law/model/learning/learning_topic.dart';
+import 'package:traffic_law/model/learning/lesson_content.dart';
 import 'package:traffic_law/service/roadmap_service.dart';
 
 void main() {
@@ -13,15 +12,13 @@ void main() {
   LessonPoint lesson(String id, {String topicId = 'topic_1'}) => LessonPoint(
     id: id,
     topicId: topicId,
-    title: LocalizedText(en: 'Lesson $id'),
-    content: const LessonContent(
-      blocks: [TextBlock(text: LocalizedText(en: 'Body'))],
-    ),
+    title: 'Lesson $id',
+    content: const LessonContent(blocks: [TextBlock(text: 'Body')]),
   );
 
   LearningTopic buildTopic() => LearningTopic(
     id: 'topic_1',
-    title: LocalizedText(en: 'Traffic Signs'),
+    title: 'Traffic Signs',
     points: [lesson('p1'), lesson('p2'), lesson('p3')],
   );
 

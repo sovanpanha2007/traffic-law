@@ -1,7 +1,7 @@
-import 'package:traffic_law/model/learning_point.dart';
-import 'package:traffic_law/model/learning_progress.dart';
-import 'package:traffic_law/model/learning_topic.dart';
-import 'package:traffic_law/model/quiz_attempt.dart';
+import 'package:traffic_law/model/learning/learning_point.dart';
+import 'package:traffic_law/model/learning/learning_progress.dart';
+import 'package:traffic_law/model/learning/learning_topic.dart';
+import 'package:traffic_law/model/quiz/quiz_attempt.dart';
 import 'package:traffic_law/service/quiz_service.dart';
 
 class ProgressService {

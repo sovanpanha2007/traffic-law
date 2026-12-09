@@ -1,11 +1,10 @@
-import 'package:traffic_law/model/lesson_content.dart';
-import 'package:traffic_law/model/localized_text.dart';
-import 'package:traffic_law/model/quiz.dart';
+import 'package:traffic_law/model/learning/lesson_content.dart';
+import 'package:traffic_law/model/quiz/quiz.dart';
 
 abstract class LearningPoint {
   final String id;
   final String topicId;
-  final LocalizedText title;
+  final String title;
 
   const LearningPoint({
     required this.id,

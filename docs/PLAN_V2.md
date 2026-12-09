@@ -6,7 +6,7 @@ Agreed on 2026-12-08. Planning only: no code for these features yet. The first p
 
 | Topic | Decision |
 |---|---|
-| Languages | Khmer and English, including quiz questions, answers and explanations |
+| Languages | English only for now. Khmer and English (quiz questions, answers, explanations) is planned for later |
 | Law | 2017 Law on Road Traffic only in the first version |
 | Signs | Show only signs that have data. The team provides names and meanings as JSON |
 | Badges | Each passed quiz gives its badge. All badges share one picture |
@@ -49,8 +49,7 @@ TODO: ask the teacher what the GPL-2.0 licence means for this app.
 
 | Part | Plan |
 |---|---|
-| Text | `LocalizedText` (`km`, `en`). If one is missing, show the other |
-| Settings | `AppLanguage.km` or `AppLanguage.en`. No service |
+| Text | Later: `LocalizedText` (`km`, `en`), falling back to the other language. Not built yet |
 | Badges | `AchievementBadge` (`id`, `title`, `imagePath`, `quizId`), `UserBadge` (`badgeId`, `earnedAt`) |
 | `BadgeService.awardBadge` | Adds the badge once when the attempt of that quiz is passed |
 | `ExamService.isUnlocked` | Every quiz point is completed; false if there are none |
@@ -65,17 +64,16 @@ Needed changes to current code:
 
 ## 6. Order of work
 
-1. Bilingual text and the language setting.
-2. Move attempts out of `Quiz`.
-3. Law and sign models, then their JSON.
-4. Quiz questions.
-5. Quiz time limit.
-6. Badges.
-7. Final exam and certificate.
-8. Saving on the phone, then screens.
+1. Move attempts out of `Quiz`.
+2. Law and sign models, then their JSON.
+3. Quiz questions.
+4. Quiz time limit (check done).
+5. Badges.
+6. Final exam and certificate.
+7. Saving on the phone, then screens.
 
 ## 7. Questions
 
-Written in batches from the law and reviewed by the team before use. Batch 1: [drafts/questions_batch1.json](drafts/questions_batch1.json) (10 questions, Articles 6 to 12).
+Written in batches from the law (the drafts are already in Khmer and English) and reviewed by the team before use. Batch 1: [drafts/questions_batch1.json](drafts/questions_batch1.json) (10 questions, Articles 6 to 12).
 
 The exam needs at least 50. With exactly 50, every exam has the same questions, so aim for 80 or more.

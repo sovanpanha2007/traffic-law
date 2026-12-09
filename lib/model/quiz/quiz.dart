@@ -1,5 +1,5 @@
-import 'package:traffic_law/model/question.dart';
-import 'package:traffic_law/model/quiz_attempt.dart';
+import 'package:traffic_law/model/quiz/question.dart';
+import 'package:traffic_law/model/quiz/quiz_attempt.dart';
 
 enum QuizType { topic, finalExam }
 

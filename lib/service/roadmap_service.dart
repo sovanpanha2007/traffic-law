@@ -1,6 +1,6 @@
-import 'package:traffic_law/model/learning_point.dart';
-import 'package:traffic_law/model/learning_progress.dart';
-import 'package:traffic_law/model/learning_topic.dart';
+import 'package:traffic_law/model/learning/learning_point.dart';
+import 'package:traffic_law/model/learning/learning_progress.dart';
+import 'package:traffic_law/model/learning/learning_topic.dart';
 
 class RoadmapService {
   List<LearningPoint> pointsOf(LearningTopic topic) => topic.points;

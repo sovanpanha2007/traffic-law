@@ -1,4 +1,4 @@
-import 'package:traffic_law/model/user_answer.dart';
+import 'package:traffic_law/model/quiz/user_answer.dart';
 
 class QuizAttempt {
   final String id;

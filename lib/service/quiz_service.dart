@@ -1,7 +1,7 @@
-import 'package:traffic_law/model/question.dart';
-import 'package:traffic_law/model/quiz.dart';
-import 'package:traffic_law/model/quiz_attempt.dart';
-import 'package:traffic_law/model/user_answer.dart';
+import 'package:traffic_law/model/quiz/question.dart';
+import 'package:traffic_law/model/quiz/quiz.dart';
+import 'package:traffic_law/model/quiz/quiz_attempt.dart';
+import 'package:traffic_law/model/quiz/user_answer.dart';
 
 class QuizService {
   void validateQuiz(Quiz quiz) {

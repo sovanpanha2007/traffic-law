@@ -24,9 +24,17 @@ Services keep no state. Each method takes data and returns a result. A change re
 
 ## 2. Models
 
+```
+lib/model/
+├── common/   app_settings
+├── learning/ learning_topic, learning_point, lesson_content, learning_progress
+├── quiz/     quiz, question, quiz_attempt, user_answer
+└── reward/   badge, user_badge, certificate
+```
+
 ### Learning content
 
-Text shown to the user (titles, question, option, explanation, lesson text, caption) is a `LocalizedText` (`km`, `en`). `of(language)` falls back to the other language. `AppSettings.language` is an `AppLanguage`. `Badge` and `Certificate` still use plain strings.
+All text is English `String` for now. Khmer is planned for later (see [PLAN_V2.md](PLAN_V2.md)).
 
 ```
 LearningTopic (id, title, iconPath?)
@@ -179,7 +187,7 @@ The team should decide which side is right.
 flutter test
 ```
 
-On this code: 64 tests, all pass.
+On this code: 60 tests, all pass.
 
 ## 8. Suggested order of work
 
