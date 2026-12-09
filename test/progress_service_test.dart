@@ -1,46 +1,16 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:traffic_law/model/learning_point.dart';
-import 'package:traffic_law/model/learning_progress.dart';
-import 'package:traffic_law/model/learning_topic.dart';
-import 'package:traffic_law/model/lesson_content.dart';
-import 'package:traffic_law/model/question.dart';
-import 'package:traffic_law/model/quiz.dart';
-import 'package:traffic_law/model/quiz_attempt.dart';
+import 'package:traffic_law/model/learning/learning_point.dart';
+import 'package:traffic_law/model/learning/learning_progress.dart';
+import 'package:traffic_law/model/learning/learning_topic.dart';
+import 'package:traffic_law/model/quiz/quiz.dart';
+import 'package:traffic_law/model/quiz/quiz_attempt.dart';
 import 'package:traffic_law/service/progress_service.dart';
 import 'package:traffic_law/service/quiz_service.dart';
 
+import 'support/fixtures.dart';
+
 void main() {
-  final quizService = QuizService();
-  final service = ProgressService(quizService: quizService);
-  final completedAt = DateTime(2026, 12, 8, 10);
-
-  Quiz buildQuiz({int questionCount = 5, String pointId = 'p_quiz'}) {
-    return Quiz(
-      id: 'quiz_1',
-      learningPointId: pointId,
-      questions: [
-        for (var i = 1; i <= questionCount; i++)
-          Question(
-            id: 'q$i',
-            text: 'Question $i',
-            options: const [
-              AnswerOption(id: 'a', text: 'A'),
-              AnswerOption(id: 'b', text: 'B'),
-            ],
-            correctOptionId: 'a',
-            explanation: 'Because $i',
-            lessonPointId: 'p_lesson',
-          ),
-      ],
-    );
-  }
-
-  LessonPoint lesson(String id, {String topicId = 'topic_1'}) => LessonPoint(
-    id: id,
-    topicId: topicId,
-    title: 'Lesson $id',
-    content: const LessonContent(blocks: [TextBlock(text: 'Body')]),
-  );
+  final service = ProgressService(quizService: QuizService());
 
   QuizPoint quizPoint({String id = 'p_quiz', Quiz? quiz}) => QuizPoint(
     id: id,
@@ -48,27 +18,6 @@ void main() {
     title: 'Quiz $id',
     quiz: quiz ?? buildQuiz(pointId: id),
   );
-
-  QuizAttempt attemptWith(Quiz quiz, int correct) {
-    var attempt = quizService.startAttempt(
-      attemptId: 'attempt_1',
-      quiz: quiz,
-      startedAt: completedAt,
-    );
-    for (var i = 0; i < quiz.questions.length; i++) {
-      attempt = quizService.submitAnswer(
-        quiz: quiz,
-        attempt: attempt,
-        questionId: quiz.questions[i].id,
-        optionId: i < correct ? 'a' : 'b',
-      );
-    }
-    return quizService.submitQuiz(
-      quiz: quiz,
-      attempt: attempt,
-      submittedAt: completedAt,
-    );
-  }
 
   group('completeLesson', () {
     test('adds progress for the lesson point', () {
@@ -95,7 +44,7 @@ void main() {
   group('recordQuizResult', () {
     test('does not complete the point when the attempt fails', () {
       final point = quizPoint();
-      final attempt = attemptWith(point.quiz, 3);
+      final attempt = answerAll(point.quiz, correct: 3);
 
       final progress = service.recordQuizResult(
         progress: const [],
@@ -109,7 +58,7 @@ void main() {
 
     test('completes the point when the attempt passes', () {
       final point = quizPoint();
-      final attempt = attemptWith(point.quiz, 4);
+      final attempt = answerAll(point.quiz, correct: 4);
 
       final progress = service.recordQuizResult(
         progress: const [],
@@ -127,14 +76,14 @@ void main() {
       final first = service.recordQuizResult(
         progress: const [],
         point: point,
-        attempt: attemptWith(point.quiz, 4),
+        attempt: answerAll(point.quiz, correct: 4),
         completedAt: completedAt,
       );
 
       final second = service.recordQuizResult(
         progress: first,
         point: point,
-        attempt: attemptWith(point.quiz, 5),
+        attempt: answerAll(point.quiz, correct: 4),
         completedAt: completedAt,
       );
 
@@ -148,11 +97,43 @@ void main() {
         () => service.recordQuizResult(
           progress: const [],
           point: point,
-          attempt: attemptWith(point.quiz, 5),
+          attempt: answerAll(point.quiz, correct: 4),
           completedAt: completedAt,
         ),
         throwsArgumentError,
       );
+    });
+
+    test('rejects an attempt of another quiz', () {
+      final attempt = QuizAttempt(
+        id: 'attempt_1',
+        quizId: 'other_quiz',
+        startedAt: completedAt,
+        submittedAt: completedAt,
+      );
+
+      expect(
+        () => service.recordQuizResult(
+          progress: const [],
+          point: quizPoint(),
+          attempt: attempt,
+          completedAt: completedAt,
+        ),
+        throwsArgumentError,
+      );
+    });
+  });
+
+  group('completedPoints', () {
+    test('counts only the points of the given topics', () {
+      final topic = LearningTopic(
+        id: 'topic_1',
+        title: 'Topic',
+        points: [lesson('p1'), lesson('p2')],
+      );
+      final progress = [done('p1'), done('other', topicId: 'topic_2')];
+
+      expect(service.completedPoints([topic], progress), 1);
     });
   });
 
@@ -173,7 +154,7 @@ void main() {
       expect(service.roadmapPercent(topics, const []), 0);
     });
 
-    test('rounds the percentage', () {
+    test('rounds the percentage down', () {
       final topics = [
         LearningTopic(
           id: 'topic_1',
@@ -190,6 +171,26 @@ void main() {
       ];
 
       expect(service.roadmapPercent(topics, progress), 33);
+    });
+
+    test('stays below 100 while one point is missing', () {
+      final topics = [
+        LearningTopic(
+          id: 'topic_1',
+          title: 'Topic',
+          points: [for (var i = 1; i <= 200; i++) lesson('p$i')],
+        ),
+      ];
+      final progress = [
+        for (var i = 1; i <= 199; i++)
+          LearningProgress(
+            pointId: 'p$i',
+            topicId: 'topic_1',
+            completedAt: completedAt,
+          ),
+      ];
+
+      expect(service.roadmapPercent(topics, progress), 99);
     });
 
     test('returns 100 when every point is completed', () {

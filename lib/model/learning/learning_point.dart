@@ -1,5 +1,5 @@
-import 'package:traffic_law/model/lesson_content.dart';
-import 'package:traffic_law/model/quiz.dart';
+import 'package:traffic_law/model/learning/lesson_content.dart';
+import 'package:traffic_law/model/quiz/quiz.dart';
 
 abstract class LearningPoint {
   final String id;

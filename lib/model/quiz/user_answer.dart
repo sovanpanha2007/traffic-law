@@ -6,6 +6,6 @@ class UserAnswer {
   const UserAnswer({
     required this.questionId,
     required this.selectedOptionId,
-    required this.isCorrect,
+    required this.isCorrect, // snapshot easily to acess without looking up the quiz
   });
 }

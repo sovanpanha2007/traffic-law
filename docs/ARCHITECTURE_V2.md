@@ -1,186 +1,176 @@
 # Traffic Law KH — Architecture v2
 
-Describes the code in `lib/model/` and `lib/service/` as it is now (branch `model-step1-content`, including uncommitted work). The older plan is still in [ARCHITECTURE.md](ARCHITECTURE.md).
+The app teaches Cambodian traffic law. A learner follows a **roadmap** of lessons and quizzes, passes quizzes to unlock the next step, and earns rewards.
 
-## 1. What exists today
+The code has three parts:
 
-| Layer | Folder | State |
+| Part | Folder | Job |
 |---|---|---|
-| Model (the data classes) | `lib/model/` | Written |
-| Service (the business rules) | `lib/service/` | 3 services |
-| Tests | `test/` | Written |
-| Screens | `lib/main.dart` | Only "Hello World" |
-| Storage, JSON loading | – | Not written |
-
-The model and service files import no Flutter code, so they can be tested without a screen.
+| Model | `lib/model/` | The things in the app (topic, quiz, attempt...) |
+| Service | `lib/service/` | The rules: what the app can do with those things |
+| Test | `test/` | Proof that the rules work |
 
 ```
-screens (not built) ──► services ──► models
-                           │
-        ProgressService ───┘──► QuizService
+Screens (not built yet)  ──►  Service (rules)  ──►  Model (data)
 ```
 
-Services keep no state. Each method takes data and returns a result. A change returns a **new** object or list.
+The older plan is in [ARCHITECTURE.md](ARCHITECTURE.md). Not built yet: screens, saving on the phone, loading content from JSON.
 
-## 2. Models
+---
 
-### Learning content
+## 1. Model
+
+### The story in one picture
 
 ```
-LearningTopic (id, title, iconPath?)
-└── points: List<LearningPoint>      (id, topicId, title)   order = unlock order
-    ├── LessonPoint
-    │   └── LessonContent
-    │       └── blocks: List<ContentBlock>
-    │           ├── TextBlock  (text)
-    │           └── ImageBlock (imagePath, caption?)
-    └── QuizPoint
-        └── Quiz (id, learningPointId?, type, passPercent = 80)
-            ├── questions: List<Question>  (id, text, imagePath?, correctOptionId,
-            │   └── options: List<AnswerOption>          explanation, lessonPointId?)
-            └── attempts: List<QuizAttempt>
+LearningTopic          "Traffic signs"
+ └─ LearningPoint      one step on the roadmap, two kinds:
+     ├─ LessonPoint    a lesson to read
+     │   └─ LessonContent ─ blocks: text and images
+     └─ QuizPoint      a quiz to pass
+         └─ Quiz ─ Questions ─ Answer options
+
+The learner's side:
+ QuizAttempt (one try) ─ UserAnswer (one answer per question)
+ LearningProgress      (one record: "I finished this step")
 ```
 
-`QuizType` is `topic` or `finalExam`. No service treats `finalExam` differently yet.
+### How they are related
 
-### User data
-
-| Model | Fields | Used by a service? |
+| Relation | Meaning | Example |
 |---|---|---|
-| `QuizAttempt` | `id`, `quizId`, `startedAt`, `submittedAt?`, `answers` | Yes |
-| `UserAnswer` | `questionId`, `selectedOptionId`, `isCorrect` | Yes |
-| `LearningProgress` | `pointId`, `topicId`, `completedAt` | Yes |
-| `Badge`, `UserBadge` | badge and the date it was earned | No |
-| `Certificate` | `holderName`, `title`, `description`, `appName` | No |
-| `AppSettings` | `language` | No |
+| **Has many** (composition) | A part cannot live without its owner | a topic has points; a quiz has questions |
+| **Is a** (inheritance) | Two kinds share a base class | `LessonPoint` and `QuizPoint` are `LearningPoint`s |
+| **Points to by id** | Linked by an id, not stored inside | an attempt has a `quizId`; a progress record has a `pointId` |
 
-`QuizAttempt` has three getters: `isSubmitted`, `correctCount`, `wrongCount`.
+### Content and user data
 
-## 3. Services
+| Content (the same for everyone) | User data (different for each learner) |
+|---|---|
+| `LearningTopic`, `LearningPoint`, `LessonContent`, `Quiz`, `Question`, `AnswerOption` | `QuizAttempt`, `UserAnswer`, `LearningProgress` |
 
-### QuizService
+### Folders
 
-| Method | Does | Throws |
+```
+lib/model/
+├── common/    app_settings
+├── learning/  learning_topic, learning_point, lesson_content, learning_progress
+├── quiz/      quiz, question, quiz_attempt, user_answer
+└── reward/    achievement_badge, user_badge, certificate
+```
+
+`AppSettings`, `AchievementBadge`, `UserBadge` and `Certificate` exist but no service uses them yet.
+
+### Fixed rules stored in the model
+
+- Pass mark: **80%** (`Quiz.passPercent`).
+- Time limit: **10 minutes** for a topic quiz, **1 hour** for the final exam (`Quiz.timeLimit`).
+
+### Decision: `UserAnswer.isCorrect` is kept
+
+It is a **snapshot** of the result when the learner answered. The score can be counted without looking up the quiz. The service is the only code that sets it.
+
+---
+
+## 2. Service
+
+Services keep no data. Each method takes objects in and gives a result back. A change returns a **new** object and leaves the old one alone.
+
+### QuizService: taking a quiz
+
+| Method | In simple words |
+|---|---|
+| `validateQuiz` | Is the quiz set up correctly? (it needs at least one question) |
+| `startAttempt` | Begin a new try |
+| `submitAnswer` | Save (or change) one answer, only before time is up |
+| `isTimeUp` | Has the time run out? |
+| `submitQuiz` | Finish the try (every question must be answered, unless time is up) |
+| `isPassed` | Did the learner reach 80%? |
+| `latestAttempt` | Which finished try is the newest? |
+| `latestReview` | What were the answers in that try? |
+| `recordAttempt` | Add the try to the quiz history |
+
+### ProgressService: what the learner finished
+
+| Method | In simple words |
+|---|---|
+| `isPointCompleted` | Is this step done? |
+| `completeLesson` | Mark a lesson as done |
+| `recordQuizResult` | Mark a quiz as done, but only if passed |
+| `completedPoints`, `totalPoints` | How many steps are done, and how many in total? |
+| `roadmapPercent` | Overall progress in % |
+| `isTopicCompleted` | Is the whole topic done? |
+
+Progress is a list of `LearningProgress` records. `completeLesson` and `recordQuizResult` (passed only) take the old list and return a new one with one record added, never a duplicate.
+
+### RoadmapService: what is unlocked
+
+| Method | In simple words |
+|---|---|
+| `isAvailable` | Can the learner open this step? |
+| `nextAvailablePoint` | What should the learner do next? |
+
+### Rules the services enforce
+
+| Rule | Where |
+|---|---|
+| A step unlocks when the step before it is done | `isAvailable` |
+| A finished step stays finished, even after a failed try later | `recordQuizResult` |
+| An attempt only works with its own quiz | every `QuizService` method that takes both |
+| Every question must be answered before submitting, unless time is up (then unanswered count as wrong) | `submitQuiz` |
+| A submitted attempt cannot be changed | `submitAnswer`, `submitQuiz` |
+| No answer after the time limit, and no time before the start | `submitAnswer`, `submitQuiz` |
+| The same attempt cannot be saved twice | `recordAttempt` |
+| A quiz needs questions, and question and option ids must be unique | `validateQuiz` |
+| 100% only when everything is done (rounded down) | `roadmapPercent` |
+
+### How they work together
+
+```
+RoadmapService.nextAvailablePoint        what is next?
+  ├─ lesson → ProgressService.completeLesson
+  └─ quiz   → QuizService: startAttempt → submitAnswer (each question) → submitQuiz
+              → ProgressService.recordQuizResult (done only if passed)
+```
+
+---
+
+## 3. Test
+
+**71 tests, all pass.** Run them with `flutter test`.
+
+### What we test
+
+| File | Tests | Covers |
 |---|---|---|
-| `validateQuiz` | checks pass mark 0–100, unique question ids, options exist, correct option exists | `ArgumentError` |
-| `startAttempt` | validates the quiz, returns an empty attempt | `ArgumentError` |
-| `submitAnswer` | adds or replaces one answer | `StateError` if submitted, `ArgumentError` for an unknown question or option |
-| `submitQuiz` | sets `submittedAt` | `StateError` if submitted or the answer count differs |
-| `calculateScore` | number of correct answers | – |
-| `isPassed` | submitted and `correct × 100 >= passPercent × total` | – |
-| `getLatestAttempt` | last **submitted** attempt in list order, or `null` | – |
-| `getLatestReview` | its answers, in question order | – |
-| `recordAttempt` | new `Quiz` with the attempt added | – |
+| `quiz_service_test.dart` | 46 | all of `QuizService` |
+| `progress_service_test.dart` | 16 | `ProgressService` |
+| `roadmap_service_test.dart` | 9 | `RoadmapService` |
 
-### ProgressService (needs `QuizService`)
+Every method gets three kinds of test:
 
-| Method | Does |
-|---|---|
-| `isPointCompleted` | is the point id in the progress list |
-| `completeLesson` | adds a lesson once |
-| `recordQuizResult` | adds a quiz point once, only if passed; `ArgumentError` if the quiz is linked to another point |
-| `completedPoints`, `totalPoints`, `roadmapPercent` | totals over all topics (percent is rounded) |
-| `isTopicCompleted` | every point done; an empty topic is not done |
+| Kind | Question it answers | Example |
+|---|---|---|
+| **Normal** | Does it work with good input? | a correct answer is marked correct |
+| **Wrong input** | Does it refuse bad input? | an answer for another quiz throws an error |
+| **Edge case** | Does it work at the limit? | exactly 80% passes; one second before the time limit is not time up |
 
-### RoadmapService
 
-| Method | Does |
-|---|---|
-| `pointsOf` | returns `topic.points` |
-| `isCompleted` | same check as `isPointCompleted` |
-| `isAvailable` | first point, or the previous point is done; `ArgumentError` if the point is not in the topic |
-| `nextAvailablePoint` | first unlocked point that is not done, or `null` |
-| `completedCount` | done points in one topic |
+## 4. Decisions and next steps
 
-## 4. Main flow
+### Decided
 
-```
-RoadmapService.nextAvailablePoint(topic, progress)
- ├─ LessonPoint ─► ProgressService.completeLesson
- └─ QuizPoint   ─► QuizService.startAttempt
-                   ─► submitAnswer (each question)
-                   ─► submitQuiz
-                   ─► recordAttempt            (keeps history)
-                   ─► ProgressService.recordQuizResult   (unlocks next if passed)
-```
+| Topic | Decision | Why |
+|---|---|---|
+| Attempts | Stay inside `Quiz` | The review screen reads the latest attempt straight from the quiz |
+| `UserAnswer.isCorrect` | Kept | A snapshot, so the score needs no quiz lookup |
+| Time is up | The attempt is submitted as it is, and later answers are refused | Unanswered questions count as wrong, and it can still pass |
+| "Is this step done?" | `ProgressService.isPointCompleted` is the only one. `RoadmapService` asks it | One place for the rule. This is why `RoadmapService` is given a `ProgressService` |
+| Quiz with no questions | Rejected | A broken quiz is caught early |
 
-The caller must call both `recordAttempt` and `recordQuizResult`. Nothing does it in one step.
+### To do
 
-## 5. Code review
-
-What a senior developer would change. Nothing in `lib/` has been changed yet.
-
-### 5.1 Bugs (not covered by the tests in the repo)
-
-| # | Problem | Effect | Fix |
-|---|---|---|---|
-| 1 | `attempt.quizId` is never checked (`submitAnswer`, `submitQuiz`, `isPassed`, `recordAttempt`, `recordQuizResult`) | A passed attempt from **another quiz** completes this point | One private `_requireSameQuiz(quiz, attempt)` helper |
-| 2 | `submitQuiz` compares only the **number** of answers | Answers for unknown questions can be submitted | Compare the set of question ids |
-| 3 | `validateQuiz` allows duplicate option ids | Two options are both "correct" | Check ids with a `Set`, as for questions |
-| 4 | `recordAttempt` accepts the same attempt twice | History has duplicates | Reject a repeated id |
-| 5 | Lists inside a submitted attempt can still be edited | A final result can change | `List.unmodifiable` |
-| 6 | `roadmapPercent` rounds 199/200 up to 100 | Shows finished while one point is left | Use `~/` (round down) |
-| 7 | `isAvailable` locks a **completed** point if the one before it is not done | After a content update, finished lessons look locked | Return `true` first if the point is completed |
-
-### 5.2 Consistency
-
-| Finding | Suggestion |
-|---|---|
-| Ids are `String` in most models, `int` in `Badge`, `UserBadge`, `Certificate` | Use `String` everywhere |
-| `imgPath`, `imagePath`, `iconPath` | `imagePath` (and `iconPath` only for icons) |
-| `Badge` has the same name as a Flutter material widget | Rename to `AchievementBadge` before building screens |
-| "Is it completed?" is written in both `ProgressService` and `RoadmapService` | Keep one |
-| `getLatestAttempt`, `getLatestReview` start with `get` (Effective Dart advises against it) | `latestAttempt`, `latestReview` |
-| `ProgressService` has a `const` constructor, the other two do not | Give all three `const` |
-| `LearningPoint` and `ContentBlock` are `abstract` | Make them `sealed`, so a `switch` must handle every type |
-| `lib/model/`, `lib/service/` differ from `models/`, `data/` in ARCHITECTURE.md | Keep the current names and treat v2 as correct |
-
-### 5.3 Complexity
-
-The code is small and easy to read. The data is tiny, so speed is not a problem. These are about having less code.
-
-| Finding | Simpler form |
-|---|---|
-| `completeLesson` and `recordQuizResult` build the same entry | One private `_complete(progress, point, at)` |
-| `nextAvailablePoint` checks "not done" and "available" | The first point that is not done is always available |
-| `getLatestReview` has a nested loop | Build a map from question id to answer |
-| `_copy` and `recordAttempt` list every field by hand | `copyWith` on `QuizAttempt` and `Quiz` |
-| `pointsOf` and `calculateScore` only forward a value | Remove, unless screens need them |
-| `AppSettings`, `Badge`, `UserBadge`, `Certificate` are unused | Remove until a feature needs them |
-
-### 5.4 Design (decide before storage and JSON work)
-
-1. **`Quiz` holds `attempts`.** Content never changes, user history does. Store attempts outside `Quiz`, like `LearningProgress`. Do this first: it removes `recordAttempt` and the two-step flow.
-2. **The same link is stored twice.** `QuizPoint.quiz` and `Quiz.learningPointId` can disagree, and so can `LearningPoint.topicId` and the topic that holds it.
-3. **Time order is not checked.** `submittedAt` may be before `startedAt`.
-4. **A quiz with no questions** can be started and submitted, but never passed. Should `validateQuiz` reject it?
-
-## 6. Differences from the product docs
-
-The team should decide which side is right.
-
-| Product docs say | Code does |
-|---|---|
-| A topic is weak under 70% ([OVERVIEW.md](OVERVIEW.md) §7) | Only a pass mark, default 80 |
-| Mistakes list, "Practice my mistakes" | No service for it |
-| Law PDF chapters, road signs | No models for chapters or sign categories |
-| All topics open | Points unlock one by one |
-| Content from JSON, progress saved on the phone | No `fromJson`, no storage |
-| No badges or certificate listed | Models exist |
-
-`docs/mileStone2.md` describes the old classes (`SignTopic`, `gradeQuiz`, `QuizResult`) and is out of date.
-
-## 7. Tests
-
-```
-flutter test
-```
-
-On this code: 46 tests, all pass. They do not cover the bugs in section 5.1, so add a test with each fix.
-
-## 8. Suggested order of work
-
-1. Fix bugs 1–7.
-2. Move `attempts` out of `Quiz`.
-3. Clean up naming and unused code.
-4. Add JSON loading and storage, then screens.
+| # | What | Why |
+|---|---|---|
+| 1 | Decide on `LearningProgress.topicId` | No service uses it. Remove it (the topic can be found from the point) or keep it for per-topic stats |
+| 2 | Move the answer-time check to the screen too | The service refuses late answers, but the screen must show the timer and move on at time up |

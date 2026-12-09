@@ -1,4 +1,4 @@
-import 'package:traffic_law/model/learning_point.dart';
+import 'package:traffic_law/model/learning/learning_point.dart';
 
 class LearningTopic {
   final String id;
