@@ -56,14 +56,14 @@ lib/model/
 ├── common/    app_settings
 ├── learning/  learning_topic, learning_point, lesson_content, learning_progress
 ├── quiz/      quiz, question, quiz_attempt, user_answer
-└── achievement/  achievement_badge, user_badge, certificate
+└── achievement/  user_badge, certificate
 ```
 
-`AppSettings`, `AchievementBadge`, `UserBadge` and `Certificate` exist but no service uses them yet.
+`AppSettings` exists but no service uses it yet. `UserBadge` and `Certificate` are used by `UserAchievementService`.
 
 ### Fixed rules stored in the model
 
-- Pass mark: **80%** (`Quiz.passPercent`).
+- Pass mark: **80%** (`Quiz.passPercent`), checked by `Quiz.isPassedBy(attempt)`.
 - Time limit: **10 minutes** for a topic quiz, **1 hour** for the final exam (`Quiz.timeLimit`).
 
 ### Decision: `UserAnswer.isCorrect` is kept
@@ -76,7 +76,7 @@ It is a **snapshot** of the result when the learner answered. The score can be c
 
 Services keep no data. Each method takes objects in and gives a result back. A change returns a **new** object and leaves the old one alone.
 
-One service per job. `UserProgressService` holds everything about where the learner is: quizzes, finished steps and the roadmap. Its methods are in three parts below.
+One service per job. `UserProgressService` holds everything about where the learner is: quizzes, finished steps and the roadmap. Its methods are in three parts below. `UserAchievementService` holds what the learner earns: badges, certificate and EXP (last part of this section).
 
 ### Quiz part: taking a quiz
 
@@ -87,7 +87,6 @@ One service per job. `UserProgressService` holds everything about where the lear
 | `submitAnswer` | Save (or change) one answer, only before time is up |
 | `isTimeUp` | Has the time run out? |
 | `submitQuiz` | Finish the try (every question must be answered, unless time is up) |
-| `isPassed` | Did the learner reach 80%? |
 | `latestAttempt` | Which finished try is the newest? |
 | `latestReview` | What were the answers in that try? |
 | `recordAttempt` | Add the try to the quiz history |
@@ -112,6 +111,18 @@ Progress is a list of `LearningProgress` records. `completeLesson` and `recordQu
 | `isAvailable` | Can the learner open this step? |
 | `nextAvailablePoint` | What should the learner do next? |
 
+### Achievement service: what the learner earns
+
+`UserAchievementService` (`lib/service/user_achievement_service.dart`). It reads the pass check from `Quiz.isPassedBy`, so it does not use `UserProgressService`.
+
+| Method | In simple words |
+|---|---|
+| `hasBadge` | Is the badge for this quiz earned? |
+| `awardBadge` | Add the badge after a passed topic quiz; an existing badge is kept, never added twice |
+| `issueCertificate` | Make the certificate after a passed final exam; the name must not be empty |
+| `attemptExp` | EXP of one try: combo streak in question order (25, 50, 75, 100, then 125 each); 0 if failed or final exam |
+| `totalExp` | Sum of the best try of each quiz; worked out each time, not saved |
+
 ### Rules the services enforce
 
 | Rule | Where |
@@ -124,6 +135,9 @@ Progress is a list of `LearningProgress` records. `completeLesson` and `recordQu
 | The same attempt cannot be saved twice | `recordAttempt` |
 | A quiz needs questions, and question and option ids must be unique | `validateQuiz` |
 | 100% only when everything is done (rounded down) | `roadmapPercent` |
+| A badge needs a passed topic quiz, and one badge per quiz | `awardBadge` |
+| The certificate needs a passed final exam and a name | `issueCertificate` |
+| Only the best try of each quiz counts for EXP | `totalExp` |
 
 ### How they work together
 
@@ -145,7 +159,8 @@ nextAvailablePoint                       what is next?
 
 | File | Tests | Covers |
 |---|---|---|
-| `user_progress/quiz_test.dart` | 41 | quiz part |
+| `model/quiz_test.dart` | 4 | pass check (`Quiz.isPassedBy`) |
+| `user_progress/quiz_test.dart` | 37 | quiz part |
 | `user_progress/progress_test.dart` | 14 | progress part |
 | `user_progress/roadmap_test.dart` | 9 | roadmap part |
 
@@ -170,7 +185,7 @@ Every method gets three kinds of test:
 | "Is this step done?" | `isPointCompleted` is the only one. The roadmap part asks it | One place for the rule |
 | Links between models | The parent holds its children; a child does not store its parent's id | Each link is saved once, so the two can never disagree |
 | No `userId` | User data has no user id | The app is offline with no account: one phone is one learner |
-| Services | One per job: `UserProgressService` now, `UserAchievementService` later | Services that depend on each other serve one job, so they are one service |
+| Services | One per job: `UserProgressService` and `UserAchievementService` | Services that depend on each other serve one job, so they are one service |
 | Quiz with no questions | Rejected | A broken quiz is caught early |
 
 ### To do

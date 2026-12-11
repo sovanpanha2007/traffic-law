@@ -103,13 +103,6 @@ class UserProgressService {
     return _copy(attempt, submittedAt: submittedAt);
   }
 
-  // check if the attempt at a quiz is passed ( 80 or more)
-  bool isPassed(Quiz quiz, QuizAttempt attempt) {
-    final total = quiz.questions.length;
-    if (total == 0 || !attempt.isSubmitted) return false;
-    return attempt.correctCount * 100 >= Quiz.passPercent * total;
-  }
-
   // returns the most recent finished try at a quiz
   QuizAttempt? latestAttempt(Quiz quiz) {
     for (final attempt in quiz.attempts.reversed) {
@@ -197,7 +190,7 @@ class UserProgressService {
     required QuizAttempt attempt,
     required DateTime completedAt,
   }) {
-    if (!isPassed(point.quiz, attempt)) return progress;
+    if (!point.quiz.isPassedBy(attempt)) return progress;
     if (isPointCompleted(point.id, progress)) return progress;
     return [
       ...progress,
@@ -237,7 +230,7 @@ class UserProgressService {
     return topic.points.every((point) => isPointCompleted(point.id, progress));
   }
 
-  //helper : (can the learner open this step???) for nextAvailable 
+  //helper : (can the learner open this step???) for nextAvailable
   bool isAvailable(
     LearningTopic topic,
     LearningPoint point,
@@ -252,11 +245,9 @@ class UserProgressService {
     if (index == 0 || isPointCompleted(point.id, progress)) {
       return true;
     }
-    return isPointCompleted(
-      topic.points[index - 1].id,
-      progress,
-    );
+    return isPointCompleted(topic.points[index - 1].id, progress);
   }
+
   // check availbality of next point
   LearningPoint? nextAvailablePoint(
     LearningTopic topic,

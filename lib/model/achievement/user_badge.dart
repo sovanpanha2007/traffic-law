@@ -1,11 +1,8 @@
 class UserBadge {
-  final int id;
-  final int badgeId;
+  static const imagePath = 'assets/images/badge.png';
+
+  final String quizId;
   final DateTime earnedAt;
 
-  const UserBadge({
-    required this.id,
-    required this.badgeId,
-    required this.earnedAt,
-  });
+  const UserBadge({required this.quizId, required this.earnedAt});
 }

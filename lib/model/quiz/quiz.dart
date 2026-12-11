@@ -24,4 +24,11 @@ class Quiz {
     QuizType.topic => topicTimeLimit,
     QuizType.finalExam => finalExamTimeLimit,
   };
+
+  // passed = submitted and at least passPercent correct
+  bool isPassedBy(QuizAttempt attempt) {
+    final total = questions.length;
+    if (total == 0 || !attempt.isSubmitted) return false;
+    return attempt.correctCount * 100 >= passPercent * total;
+  }
 }

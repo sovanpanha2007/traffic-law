@@ -1,15 +1,11 @@
 class Certificate {
-  final int id;
-  final String holderName;
-  final String title;
-  final String description;
-  final String appName;
+  static const title = 'Certificate of Completion';
+  static const description =
+      'This certificate shows the holder passed the final exam of Traffic Law KH. It is for practice only and is not a driving licence.';
+  static const appName = 'Traffic Law KH';
 
-  const Certificate({
-    required this.id,
-    required this.holderName,
-    required this.title,
-    required this.description,
-    required this.appName,
-  });
+  final String holderName;
+  final DateTime issuedAt;
+
+  const Certificate({required this.holderName, required this.issuedAt});
 }

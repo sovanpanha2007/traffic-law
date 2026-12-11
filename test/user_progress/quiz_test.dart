@@ -313,20 +313,20 @@ void main() {
         final attempt = submitAfter(answered(3), const Duration(minutes: 10));
 
         expect(attempt.correctCount, 3);
-        expect(service.isPassed(quiz, attempt), isFalse);
+        expect(quiz.isPassedBy(attempt), isFalse);
       });
 
       test('can still pass when enough answers are correct', () {
         final attempt = submitAfter(answered(4), const Duration(minutes: 10));
 
-        expect(service.isPassed(quiz, attempt), isTrue);
+        expect(quiz.isPassedBy(attempt), isTrue);
       });
 
       test('submits an attempt with no answers', () {
         final attempt = submitAfter(answered(0), const Duration(hours: 1));
 
         expect(attempt.isSubmitted, isTrue);
-        expect(service.isPassed(quiz, attempt), isFalse);
+        expect(quiz.isPassedBy(attempt), isFalse);
       });
 
       test('still rejects an answer for a question not in the quiz', () {
@@ -361,44 +361,6 @@ void main() {
         ),
         throwsStateError,
       );
-    });
-  });
-
-  group('isPassed', () {
-    test('passes at exactly the pass percentage', () {
-      final quiz = buildQuiz(questionCount: 5);
-      final attempt = answerAll(quiz, correct: 4);
-
-      expect(service.isPassed(quiz, attempt), isTrue);
-    });
-
-    test('fails below the pass percentage', () {
-      final quiz = buildQuiz(questionCount: 4);
-      final attempt = answerAll(quiz, correct: 3);
-
-      expect(service.isPassed(quiz, attempt), isFalse);
-    });
-
-    test('fails an attempt that was not submitted', () {
-      final quiz = buildQuiz();
-      final attempt = service.startAttempt(
-        attemptId: 'attempt_1',
-        quiz: quiz,
-        startedAt: startedAt,
-      );
-
-      expect(service.isPassed(quiz, attempt), isFalse);
-    });
-
-    test('fails a quiz that has no questions', () {
-      final quiz = buildQuiz(questionCount: 0);
-      final attempt = QuizAttempt(
-        id: 'attempt_1',
-        startedAt: startedAt,
-        submittedAt: submittedAt,
-      );
-
-      expect(service.isPassed(quiz, attempt), isFalse);
     });
   });
 
