@@ -41,7 +41,7 @@ The learner's side:
 |---|---|---|
 | **Has many** (composition) | A part cannot live without its owner | a topic has points; a quiz has questions |
 | **Is a** (inheritance) | Two kinds share a base class | `LessonPoint` and `QuizPoint` are `LearningPoint`s |
-| **Points to by id** | Linked by an id, not stored inside | an attempt has a `quizId`; a progress record has a `pointId` |
+| **Points to by id** | Linked by an id, not stored inside | a progress record has a `pointId`; an answer has a `questionId` |
 
 ### Content and user data
 
@@ -56,7 +56,7 @@ lib/model/
 ├── common/    app_settings
 ├── learning/  learning_topic, learning_point, lesson_content, learning_progress
 ├── quiz/      quiz, question, quiz_attempt, user_answer
-└── reward/    achievement_badge, user_badge, certificate
+└── achievement/  achievement_badge, user_badge, certificate
 ```
 
 `AppSettings`, `AchievementBadge`, `UserBadge` and `Certificate` exist but no service uses them yet.
@@ -76,7 +76,9 @@ It is a **snapshot** of the result when the learner answered. The score can be c
 
 Services keep no data. Each method takes objects in and gives a result back. A change returns a **new** object and leaves the old one alone.
 
-### QuizService: taking a quiz
+One service per job. `UserProgressService` holds everything about where the learner is: quizzes, finished steps and the roadmap. Its methods are in three parts below.
+
+### Quiz part: taking a quiz
 
 | Method | In simple words |
 |---|---|
@@ -90,7 +92,7 @@ Services keep no data. Each method takes objects in and gives a result back. A c
 | `latestReview` | What were the answers in that try? |
 | `recordAttempt` | Add the try to the quiz history |
 
-### ProgressService: what the learner finished
+### Progress part: what the learner finished
 
 | Method | In simple words |
 |---|---|
@@ -103,7 +105,7 @@ Services keep no data. Each method takes objects in and gives a result back. A c
 
 Progress is a list of `LearningProgress` records. `completeLesson` and `recordQuizResult` (passed only) take the old list and return a new one with one record added, never a duplicate.
 
-### RoadmapService: what is unlocked
+### Roadmap part: what is unlocked
 
 | Method | In simple words |
 |---|---|
@@ -116,7 +118,6 @@ Progress is a list of `LearningProgress` records. `completeLesson` and `recordQu
 |---|---|
 | A step unlocks when the step before it is done | `isAvailable` |
 | A finished step stays finished, even after a failed try later | `recordQuizResult` |
-| An attempt only works with its own quiz | every `QuizService` method that takes both |
 | Every question must be answered before submitting, unless time is up (then unanswered count as wrong) | `submitQuiz` |
 | A submitted attempt cannot be changed | `submitAnswer`, `submitQuiz` |
 | No answer after the time limit, and no time before the start | `submitAnswer`, `submitQuiz` |
@@ -127,32 +128,33 @@ Progress is a list of `LearningProgress` records. `completeLesson` and `recordQu
 ### How they work together
 
 ```
-RoadmapService.nextAvailablePoint        what is next?
-  ├─ lesson → ProgressService.completeLesson
-  └─ quiz   → QuizService: startAttempt → submitAnswer (each question) → submitQuiz
-              → ProgressService.recordQuizResult (done only if passed)
+UserProgressService
+nextAvailablePoint                       what is next?
+  ├─ lesson → completeLesson
+  └─ quiz   → startAttempt → submitAnswer (each question) → submitQuiz
+              → recordQuizResult (done only if passed)
 ```
 
 ---
 
 ## 3. Test
 
-**71 tests, all pass.** Run them with `flutter test`.
+**64 tests, all pass.** Run them with `flutter test`.
 
 ### What we test
 
 | File | Tests | Covers |
 |---|---|---|
-| `quiz_service_test.dart` | 46 | all of `QuizService` |
-| `progress_service_test.dart` | 16 | `ProgressService` |
-| `roadmap_service_test.dart` | 9 | `RoadmapService` |
+| `user_progress/quiz_test.dart` | 41 | quiz part |
+| `user_progress/progress_test.dart` | 14 | progress part |
+| `user_progress/roadmap_test.dart` | 9 | roadmap part |
 
 Every method gets three kinds of test:
 
 | Kind | Question it answers | Example |
 |---|---|---|
 | **Normal** | Does it work with good input? | a correct answer is marked correct |
-| **Wrong input** | Does it refuse bad input? | an answer for another quiz throws an error |
+| **Wrong input** | Does it refuse bad input? | an answer for a question not in the quiz throws an error |
 | **Edge case** | Does it work at the limit? | exactly 80% passes; one second before the time limit is not time up |
 
 
@@ -165,12 +167,14 @@ Every method gets three kinds of test:
 | Attempts | Stay inside `Quiz` | The review screen reads the latest attempt straight from the quiz |
 | `UserAnswer.isCorrect` | Kept | A snapshot, so the score needs no quiz lookup |
 | Time is up | The attempt is submitted as it is, and later answers are refused | Unanswered questions count as wrong, and it can still pass |
-| "Is this step done?" | `ProgressService.isPointCompleted` is the only one. `RoadmapService` asks it | One place for the rule. This is why `RoadmapService` is given a `ProgressService` |
+| "Is this step done?" | `isPointCompleted` is the only one. The roadmap part asks it | One place for the rule |
+| Links between models | The parent holds its children; a child does not store its parent's id | Each link is saved once, so the two can never disagree |
+| No `userId` | User data has no user id | The app is offline with no account: one phone is one learner |
+| Services | One per job: `UserProgressService` now, `UserAchievementService` later | Services that depend on each other serve one job, so they are one service |
 | Quiz with no questions | Rejected | A broken quiz is caught early |
 
 ### To do
 
 | # | What | Why |
 |---|---|---|
-| 1 | Decide on `LearningProgress.topicId` | No service uses it. Remove it (the topic can be found from the point) or keep it for per-topic stats |
-| 2 | Move the answer-time check to the screen too | The service refuses late answers, but the screen must show the timer and move on at time up |
+| 1 | Move the answer-time check to the screen too | The service refuses late answers, but the screen must show the timer and move on at time up |

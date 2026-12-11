@@ -9,14 +9,12 @@ class Quiz {
   static const finalExamTimeLimit = Duration(hours: 1);
 
   final String id;
-  final String? learningPointId;
   final QuizType type;
   final List<Question> questions;
   final List<QuizAttempt> attempts;
 
   const Quiz({
     required this.id,
-    this.learningPointId,
     this.type = QuizType.topic,
     required this.questions,
     this.attempts = const [],

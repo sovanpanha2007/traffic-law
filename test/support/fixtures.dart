@@ -1,10 +1,10 @@
+import 'package:traffic_law/service/user_progress_service.dart';
 import 'package:traffic_law/model/learning/learning_point.dart';
 import 'package:traffic_law/model/learning/learning_progress.dart';
 import 'package:traffic_law/model/learning/lesson_content.dart';
 import 'package:traffic_law/model/quiz/question.dart';
 import 'package:traffic_law/model/quiz/quiz.dart';
 import 'package:traffic_law/model/quiz/quiz_attempt.dart';
-import 'package:traffic_law/service/quiz_service.dart';
 
 final startedAt = DateTime(2026, 12, 8, 9);
 final submittedAt = DateTime(2026, 12, 8, 9, 10);
@@ -17,7 +17,6 @@ Quiz buildQuiz({
 }) {
   return Quiz(
     id: id,
-    learningPointId: pointId,
     questions: [
       for (var i = 1; i <= questionCount; i++)
         Question(
@@ -41,7 +40,7 @@ QuizAttempt answerAll(
   required int correct,
   String attemptId = 'attempt_1',
 }) {
-  final service = QuizService();
+  final service = UserProgressService();
   var attempt = service.startAttempt(
     attemptId: attemptId,
     quiz: quiz,
@@ -63,16 +62,11 @@ QuizAttempt answerAll(
   );
 }
 
-LessonPoint lesson(String id, {String topicId = 'topic_1'}) => LessonPoint(
+LessonPoint lesson(String id) => LessonPoint(
   id: id,
-  topicId: topicId,
   title: 'Lesson $id',
   content: const LessonContent(blocks: [TextBlock(text: 'Body')]),
 );
 
-LearningProgress done(String pointId, {String topicId = 'topic_1'}) =>
-    LearningProgress(
-      pointId: pointId,
-      topicId: topicId,
-      completedAt: completedAt,
-    );
+LearningProgress done(String pointId) =>
+    LearningProgress(pointId: pointId, completedAt: completedAt);
