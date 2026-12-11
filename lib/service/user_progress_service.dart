@@ -1,9 +1,13 @@
+import 'package:traffic_law/model/learning/learning_point.dart';
+import 'package:traffic_law/model/learning/learning_progress.dart';
+import 'package:traffic_law/model/learning/learning_topic.dart';
 import 'package:traffic_law/model/quiz/question.dart';
 import 'package:traffic_law/model/quiz/quiz.dart';
 import 'package:traffic_law/model/quiz/quiz_attempt.dart';
 import 'package:traffic_law/model/quiz/user_answer.dart';
 
-class QuizService {
+// Where a learner is in their learning: quizzes, finished points and the roadmap.
+class UserProgressService {
   // check setup of quiz
   void validateQuiz(Quiz quiz) {
     if (quiz.questions.isEmpty) {
@@ -28,7 +32,7 @@ class QuizService {
       }
     }
   }
-  
+
   // record startAt of quiz attempt
   QuizAttempt startAttempt({
     required String attemptId,
@@ -36,10 +40,10 @@ class QuizService {
     required DateTime startedAt,
   }) {
     validateQuiz(quiz);
-    return QuizAttempt(id: attemptId, quizId: quiz.id, startedAt: startedAt);
+    return QuizAttempt(id: attemptId, startedAt: startedAt);
   }
-  
-  // record one answer of a attampt on a quiz 
+
+  // record one answer of a attampt on a quiz
   QuizAttempt submitAnswer({
     required Quiz quiz,
     required QuizAttempt attempt,
@@ -47,7 +51,6 @@ class QuizService {
     required String optionId,
     required DateTime answeredAt,
   }) {
-    _requireSameQuiz(quiz, attempt);
     if (attempt.isSubmitted) {
       throw StateError('Attempt ${attempt.id} was already submitted');
     }
@@ -74,7 +77,6 @@ class QuizService {
   }
 
   bool isTimeUp(Quiz quiz, QuizAttempt attempt, DateTime now) {
-    _requireSameQuiz(quiz, attempt);
     return now.difference(attempt.startedAt) >= quiz.timeLimit;
   }
 
@@ -84,7 +86,6 @@ class QuizService {
     required QuizAttempt attempt,
     required DateTime submittedAt,
   }) {
-    _requireSameQuiz(quiz, attempt);
     if (attempt.isSubmitted) {
       throw StateError('Attempt ${attempt.id} was already submitted');
     }
@@ -101,15 +102,7 @@ class QuizService {
     }
     return _copy(attempt, submittedAt: submittedAt);
   }
-  
-  // check if the attempt at a quiz is passed ( 80 or more)
-  bool isPassed(Quiz quiz, QuizAttempt attempt) {
-    _requireSameQuiz(quiz, attempt);
-    final total = quiz.questions.length;
-    if (total == 0 || !attempt.isSubmitted) return false;
-    return attempt.correctCount * 100 >= Quiz.passPercent * total;
-  }
-  
+
   // returns the most recent finished try at a quiz
   QuizAttempt? latestAttempt(Quiz quiz) {
     for (final attempt in quiz.attempts.reversed) {
@@ -117,6 +110,7 @@ class QuizService {
     }
     return null;
   }
+
   // review of question-asnwer of latesetReview
   List<UserAnswer> latestReview(Quiz quiz) {
     final attempt = latestAttempt(quiz);
@@ -127,36 +121,28 @@ class QuizService {
           if (answer.questionId == question.id) answer,
     ];
   }
+
   // recordAttempt
   Quiz recordAttempt(Quiz quiz, QuizAttempt attempt) {
-    _requireSameQuiz(quiz, attempt);
     if (quiz.attempts.any((a) => a.id == attempt.id)) {
       throw ArgumentError('Attempt ${attempt.id} was already recorded');
     }
     return Quiz(
       id: quiz.id,
-      learningPointId: quiz.learningPointId,
       type: quiz.type,
       questions: quiz.questions,
       attempts: [...quiz.attempts, attempt],
     );
   }
-  // helper : throw an error if the attempt belongs to another quiz
-  void _requireSameQuiz(Quiz quiz, QuizAttempt attempt) {
-    if (attempt.quizId != quiz.id) {
-      throw ArgumentError(
-        'Attempt ${attempt.id} does not belong to quiz ${quiz.id}',
-      );
-    }
-  }
+
   // helper : throw an error if the time is before the attempt start
   void _requireNotBeforeStart(QuizAttempt attempt, DateTime time) {
     if (time.isBefore(attempt.startedAt)) {
       throw ArgumentError('$time is before attempt ${attempt.id} started');
     }
   }
-  
-  // helper : find question 
+
+  // helper : find question
   Question _question(Quiz quiz, String questionId) {
     for (final question in quiz.questions) {
       if (question.id == questionId) return question;
@@ -165,6 +151,7 @@ class QuizService {
       'Question $questionId does not belong to quiz ${quiz.id}',
     );
   }
+
   // make a new attempt wit a changed answer list/finsis time and lock with the answer list
   QuizAttempt _copy(
     QuizAttempt attempt, {
@@ -173,10 +160,105 @@ class QuizService {
   }) {
     return QuizAttempt(
       id: attempt.id,
-      quizId: attempt.quizId,
       startedAt: attempt.startedAt,
       submittedAt: submittedAt ?? attempt.submittedAt,
       answers: List.unmodifiable(answers ?? attempt.answers),
     );
+  }
+
+  // helper to check if that point is completed
+  bool isPointCompleted(String pointId, List<LearningProgress> progress) =>
+      progress.any((p) => p.pointId == pointId);
+
+  // records one lesson point as done
+  List<LearningProgress> completeLesson(
+    List<LearningProgress> progress,
+    LessonPoint point,
+    DateTime completedAt,
+  ) {
+    if (isPointCompleted(point.id, progress)) return progress;
+    return [
+      ...progress,
+      LearningProgress(pointId: point.id, completedAt: completedAt),
+    ];
+  }
+
+  // record/add attempt only if it passed after each attempt's quiz
+  List<LearningProgress> recordQuizResult({
+    required List<LearningProgress> progress,
+    required QuizPoint point,
+    required QuizAttempt attempt,
+    required DateTime completedAt,
+  }) {
+    if (!point.quiz.isPassedBy(attempt)) return progress;
+    if (isPointCompleted(point.id, progress)) return progress;
+    return [
+      ...progress,
+      LearningProgress(pointId: point.id, completedAt: completedAt),
+    ];
+  }
+
+  // count all finished steps (lessons and quizzes) of given topics
+  int completedPoints(
+    List<LearningTopic> topics,
+    List<LearningProgress> progress,
+  ) {
+    return topics
+        .expand((topic) => topic.points)
+        .where((point) => isPointCompleted(point.id, progress))
+        .length;
+  }
+
+  // helper
+  int totalPoints(List<LearningTopic> topics) =>
+      topics.fold(0, (total, topic) => total + topic.points.length);
+
+  // calculate percentage of roadmap
+  int roadmapPercent(
+    List<LearningTopic> topics,
+    List<LearningProgress> progress,
+  ) {
+    final total = totalPoints(topics);
+    if (total == 0) return 0;
+    // Rounds down so 100 only appears when every point is done.
+    return completedPoints(topics, progress) * 100 ~/ total;
+  }
+
+  // check if the whole topic is completed
+  bool isTopicCompleted(LearningTopic topic, List<LearningProgress> progress) {
+    if (topic.points.isEmpty) return false;
+    return topic.points.every((point) => isPointCompleted(point.id, progress));
+  }
+
+  //helper : (can the learner open this step???) for nextAvailable
+  bool isAvailable(
+    LearningTopic topic,
+    LearningPoint point,
+    List<LearningProgress> progress,
+  ) {
+    final index = topic.points.indexWhere((p) => p.id == point.id);
+    if (index < 0) {
+      throw ArgumentError(
+        'Point ${point.id} does not belong to topic ${topic.id}',
+      );
+    }
+    if (index == 0 || isPointCompleted(point.id, progress)) {
+      return true;
+    }
+    return isPointCompleted(topic.points[index - 1].id, progress);
+  }
+
+  // check availbality of next point
+  LearningPoint? nextAvailablePoint(
+    LearningTopic topic,
+    List<LearningProgress> progress,
+  ) {
+    for (final point in topic.points) {
+      if (!isPointCompleted(point.id, progress) &&
+          isAvailable(topic, point, progress)) {
+        return point;
+      }
+    }
+    return null;
   }
 }

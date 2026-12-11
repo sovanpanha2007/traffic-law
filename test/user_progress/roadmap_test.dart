@@ -1,15 +1,11 @@
 import 'package:flutter_test/flutter_test.dart';
+import 'package:traffic_law/service/user_progress_service.dart';
 import 'package:traffic_law/model/learning/learning_topic.dart';
-import 'package:traffic_law/service/progress_service.dart';
-import 'package:traffic_law/service/quiz_service.dart';
-import 'package:traffic_law/service/roadmap_service.dart';
 
-import 'support/fixtures.dart';
+import '../support/fixtures.dart';
 
 void main() {
-  final service = RoadmapService(
-    progressService: ProgressService(quizService: QuizService()),
-  );
+  final service = UserProgressService();
 
   LearningTopic buildTopic() => LearningTopic(
     id: 'topic_1',
@@ -56,11 +52,7 @@ void main() {
       final topic = buildTopic();
 
       expect(
-        () => service.isAvailable(
-          topic,
-          lesson('other', topicId: 'topic_2'),
-          const [],
-        ),
+        () => service.isAvailable(topic, lesson('other'), const []),
         throwsArgumentError,
       );
     });

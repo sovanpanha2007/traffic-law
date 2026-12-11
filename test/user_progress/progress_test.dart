@@ -1,20 +1,17 @@
 import 'package:flutter_test/flutter_test.dart';
+import 'package:traffic_law/service/user_progress_service.dart';
 import 'package:traffic_law/model/learning/learning_point.dart';
 import 'package:traffic_law/model/learning/learning_progress.dart';
 import 'package:traffic_law/model/learning/learning_topic.dart';
 import 'package:traffic_law/model/quiz/quiz.dart';
-import 'package:traffic_law/model/quiz/quiz_attempt.dart';
-import 'package:traffic_law/service/progress_service.dart';
-import 'package:traffic_law/service/quiz_service.dart';
 
-import 'support/fixtures.dart';
+import '../support/fixtures.dart';
 
 void main() {
-  final service = ProgressService(quizService: QuizService());
+  final service = UserProgressService();
 
   QuizPoint quizPoint({String id = 'p_quiz', Quiz? quiz}) => QuizPoint(
     id: id,
-    topicId: 'topic_1',
     title: 'Quiz $id',
     quiz: quiz ?? buildQuiz(pointId: id),
   );
@@ -27,7 +24,6 @@ void main() {
 
       expect(progress, hasLength(1));
       expect(progress.single.pointId, 'p1');
-      expect(progress.single.topicId, 'topic_1');
       expect(progress.single.completedAt, completedAt);
     });
 
@@ -89,39 +85,6 @@ void main() {
 
       expect(second, hasLength(1));
     });
-
-    test('rejects a quiz linked to a different point', () {
-      final point = quizPoint(quiz: buildQuiz(pointId: 'another_point'));
-
-      expect(
-        () => service.recordQuizResult(
-          progress: const [],
-          point: point,
-          attempt: answerAll(point.quiz, correct: 4),
-          completedAt: completedAt,
-        ),
-        throwsArgumentError,
-      );
-    });
-
-    test('rejects an attempt of another quiz', () {
-      final attempt = QuizAttempt(
-        id: 'attempt_1',
-        quizId: 'other_quiz',
-        startedAt: completedAt,
-        submittedAt: completedAt,
-      );
-
-      expect(
-        () => service.recordQuizResult(
-          progress: const [],
-          point: quizPoint(),
-          attempt: attempt,
-          completedAt: completedAt,
-        ),
-        throwsArgumentError,
-      );
-    });
   });
 
   group('completedPoints', () {
@@ -131,7 +94,7 @@ void main() {
         title: 'Topic',
         points: [lesson('p1'), lesson('p2')],
       );
-      final progress = [done('p1'), done('other', topicId: 'topic_2')];
+      final progress = [done('p1'), done('other')];
 
       expect(service.completedPoints([topic], progress), 1);
     });
@@ -163,11 +126,7 @@ void main() {
         ),
       ];
       final progress = [
-        LearningProgress(
-          pointId: 'p1',
-          topicId: 'topic_1',
-          completedAt: completedAt,
-        ),
+        LearningProgress(pointId: 'p1', completedAt: completedAt),
       ];
 
       expect(service.roadmapPercent(topics, progress), 33);
@@ -183,11 +142,7 @@ void main() {
       ];
       final progress = [
         for (var i = 1; i <= 199; i++)
-          LearningProgress(
-            pointId: 'p$i',
-            topicId: 'topic_1',
-            completedAt: completedAt,
-          ),
+          LearningProgress(pointId: 'p$i', completedAt: completedAt),
       ];
 
       expect(service.roadmapPercent(topics, progress), 99);
@@ -202,16 +157,8 @@ void main() {
         ),
       ];
       final progress = [
-        LearningProgress(
-          pointId: 'p1',
-          topicId: 'topic_1',
-          completedAt: completedAt,
-        ),
-        LearningProgress(
-          pointId: 'p2',
-          topicId: 'topic_1',
-          completedAt: completedAt,
-        ),
+        LearningProgress(pointId: 'p1', completedAt: completedAt),
+        LearningProgress(pointId: 'p2', completedAt: completedAt),
       ];
 
       expect(service.roadmapPercent(topics, progress), 100);
@@ -226,11 +173,7 @@ void main() {
         points: [lesson('p1'), lesson('p2')],
       );
       final progress = [
-        LearningProgress(
-          pointId: 'p1',
-          topicId: 'topic_1',
-          completedAt: completedAt,
-        ),
+        LearningProgress(pointId: 'p1', completedAt: completedAt),
       ];
 
       expect(service.isTopicCompleted(topic, progress), isFalse);
@@ -243,16 +186,8 @@ void main() {
         points: [lesson('p1'), lesson('p2')],
       );
       final progress = [
-        LearningProgress(
-          pointId: 'p1',
-          topicId: 'topic_1',
-          completedAt: completedAt,
-        ),
-        LearningProgress(
-          pointId: 'p2',
-          topicId: 'topic_1',
-          completedAt: completedAt,
-        ),
+        LearningProgress(pointId: 'p1', completedAt: completedAt),
+        LearningProgress(pointId: 'p2', completedAt: completedAt),
       ];
 
       expect(service.isTopicCompleted(topic, progress), isTrue);

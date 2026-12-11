@@ -3,14 +3,9 @@ import 'package:traffic_law/model/quiz/quiz.dart';
 
 abstract class LearningPoint {
   final String id;
-  final String topicId;
   final String title;
 
-  const LearningPoint({
-    required this.id,
-    required this.topicId,
-    required this.title,
-  });
+  const LearningPoint({required this.id, required this.title});
 }
 
 class LessonPoint extends LearningPoint {
@@ -18,7 +13,6 @@ class LessonPoint extends LearningPoint {
 
   const LessonPoint({
     required super.id,
-    required super.topicId,
     required super.title,
     required this.content,
   });
@@ -29,7 +23,6 @@ class QuizPoint extends LearningPoint {
 
   const QuizPoint({
     required super.id,
-    required super.topicId,
     required super.title,
     required this.quiz,
   });
