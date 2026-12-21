@@ -188,6 +188,22 @@ Every method gets three kinds of test:
 | Services | One per job: `UserProgressService` and `UserAchievementService` | Services that depend on each other serve one job, so they are one service |
 | Quiz with no questions | Rejected | A broken quiz is caught early |
 
+### Planned changes (design of 2026-12-21, not built yet)
+
+The screen flows in [DESIGN.md](DESIGN.md) change these rules and data. The code above still follows the old rules until each change is built.
+
+| # | Change | Now in code | Needed |
+|---|---|---|---|
+| 1 | **Unlock rule:** a point is open if it is the first point, or the quiz before it is passed | `isAvailable`: open when the step before is done | New rule in `isAvailable` + tests |
+| 2 | **Lesson done** = every content page viewed | `completeLesson` marks it done directly | Content pages need ids (`LessonContent` holds blocks, not pages). New saved field: viewed content ids per point (e.g. `viewedContentIds`) |
+| 3 | **XP:** only from quizzes, per correct answer. On a retake, XP only for questions never answered correctly before. Viewing content gives no XP. At 100% a retake gives no extra XP | `attemptExp`: combo streak (25–125), best attempt per quiz counts | New XP rule in `UserAchievementService`. TODO: XP per correct answer (amount), and whether the combo stays |
+| 4 | **Reviewed wrong answers:** "review ›" marks a wrong answer as reviewed | Not stored | New saved state: reviewed question ids per quiz |
+| 5 | **Quit quiz** does not count as an attempt | Attempts are recorded only by `recordAttempt` | The screen must not call `recordAttempt` on quit |
+| 6 | **Question types:** text → text, image → text, text → image | `Question.imagePath`, `AnswerOption.imagePath` exist | No model change |
+| 7 | **Current point:** progress saves the furthest learning point reached; Home scrolls to it and "Continue learning" opens it | `nextAvailablePoint` works out the next open point (not saved) | New saved field: furthest point id. Note: it could also be worked out from progress, like `totalExp`; saving it was the team's choice |
+
+Skipped for now: final exam and certificate screens, streaks.
+
 ### To do
 
 | # | What | Why |

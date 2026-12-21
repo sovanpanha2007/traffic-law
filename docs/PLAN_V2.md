@@ -6,7 +6,7 @@ Agreed on 2026-12-08. Planning only: no code for these features yet.
 
 | Topic | Decision |
 |---|---|
-| Languages | English only for now. Khmer and English (quiz questions, answers, explanations) is planned for later |
+| Languages | ~~English only for now~~ Superseded 2026-12-21: **Khmer only** (D-002 in `.claude/docs/decisions.md`) |
 | Law | 2017 Law on Road Traffic only in the first version |
 | Signs | Show only signs that have data. The team provides names and meanings as JSON |
 | Badges | Each passed quiz gives its badge. All badges share one picture |
@@ -103,6 +103,9 @@ Agreed on 2026-12-11. Built: model changes, `UserAchievementService` (badges, ce
 | `totalExp(quizzes)` | Sum of each quiz's best attempt EXP. Worked out, not saved, so it can never disagree with the attempts |
 
 ### EXP
+
+> Superseded 2026-12-21 by D-007 in `.claude/docs/decisions.md` (XP per correct answer, no farming). The code still uses the rule below until it is changed.
+
 
 EXP comes from a **combo streak** of correct answers, checked in question order. Each correct answer adds 1 to the streak and gives EXP by its streak; a wrong answer gives 0 and resets the streak. EXP already earned is kept.
 

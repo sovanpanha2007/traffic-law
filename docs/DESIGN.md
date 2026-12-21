@@ -6,7 +6,7 @@
 
 | Item | Decision | Status |
 |---|---|---|
-| Style | Dark blue + white: calm, official, trustworthy | ✅ |
+| Style | White + one strong blue: clean, formal, premium. Rounded light-gray cards, little text (see Look and feel). Chosen 21 Dec 2026, replaces "dark blue + white" | ✅ |
 | Font | **Kantumruy Pro** (Khmer and English), files bundled in the app | ✅ |
 | Figma frame | **390 × 844** (iPhone 14 size, fits most Android phones too) | ✅ |
 | Prototype | Clickable Figma prototype, all 9 screens, due **Sun Nov 8** | ✅ |
@@ -18,17 +18,32 @@ All text/background pairs below pass **WCAG AA** (an accessibility rule: contras
 
 | Name | Hex | Use | Contrast |
 |---|---|---|---|
-| `primary` | `#0D2B55` | Top bar, primary buttons, headings | White text on it: 14.1 |
-| `primaryLight` | `#1F4E8C` | Links, selected tab, progress bar fill | On white: 8.3 |
+| `primary` | `#1F5EFF` | Buttons, icons, progress ring and bars, selected tab, "Continue" card | White on it: 5.1 · On white: 5.1 · On `surface`: 4.6 |
 | `background` | `#FFFFFF` | Screen background | – |
-| `surface` | `#F4F6FA` | Cards, list tiles | `primary` on it: 13.0 |
-| `textMain` | `#1A1A1A` | Body text | On white: 17.4 |
-| `textSub` | `#5B6573` | Secondary text, captions | On white: 5.9 |
-| `correct` | `#1B7F3A` on `#E8F5EC` | Correct answer | 4.5 |
-| `wrong` | `#C62828` on `#FDECEC` | Wrong answer | 4.9 |
-| `weak` | `#8A5A00` on `#FFF4D6` | "Weak topic" tag (under 70%) | 5.4 |
+| `surface` | `#F2F4F7` | Cards, answer options, pills (timer, XP) | `textMain` on it: 17.1 |
+| `line` | `#E3E7EE` | Dividers, empty part of bars and ring, phone-frame border | Not for text |
+| `textMain` | `#111111` | Titles and body text | On white: 18.9 |
+| `textSub` | `#5B6573` | Labels under numbers, captions | On white: 5.9 · On `surface`: 5.4 |
+| `correct` | `#17803D` solid fill, white text + ✓ | Correct answer | White on it: 5.0 |
+| `wrong` | `#C62F35` solid fill, white text + ✗ | Wrong answer | White on it: 5.4 |
+| `weak` | `#8A5A00` solid fill, white text | "Weak topic" tag (under 70%) | White on it: 5.9 |
+
+**Solid colors only.** No tinted (pale) backgrounds for status. Correct, wrong and weak are solid fills with white text and icon.
 
 **Rule:** never use color alone to show right or wrong. Always add an icon too (✓ / ✗).
+
+### Look and feel 📝
+
+The learner should feel they are in an official, premium app: clean, calm, formal. Not playful. Style reference: a modern profile screen (big rounded cards, one accent color, numbers with small labels), in light mode.
+
+- **Color:** white screen, `surface` cards, one accent: `primary` blue. Status colors only on answers and tags. No second accent.
+- **Minimal text:** show a number or icon with a short label under it (e.g. "85%" / "Quiz"). Short titles. No long sentences on main screens.
+- **Cards:** rounded `surface` cards, no border, no shadow. The main action is one solid `primary` card or button per screen (e.g. "Continue").
+- **No decoration:** no gradients, glow, cartoon images, emoji or confetti. Flat solid fills.
+- **Type:** Kantumruy Pro only. Few weights (Regular, Medium, SemiBold). No all-caps.
+- **Icons:** one outlined icon set, in `primary` or `textMain`.
+- **Tone of copy:** polite, formal Khmer. Short, clear sentences. No slang or exclamation marks.
+- **Rewards (badges, certificate):** simple line icons in `primary`, like an official seal.
 
 ## 3. Typography (text styles) 📝
 
@@ -48,9 +63,9 @@ Minimum size: 13. Never write Khmer below 13 pt.
 
 - **Spacing scale:** 4 · 8 · 12 · 16 · 24 · 32 (use only these numbers)
 - **Screen side padding:** 16
-- **Corner radius:** 12 (cards, buttons, answer options), 8 (chips, tags)
+- **Corner radius:** 20 (cards, main buttons), 16 (answer options), pill / full round (timer, XP, tags), 32 (phone frame in Figma)
 - **Touch targets:** at least **48 × 48** (easy to tap with a thumb)
-- **Shadows:** none or very light. Use the `surface` color to separate cards.
+- **Shadows:** none. Use the `surface` color to separate cards from the white screen.
 - **Icons:** Material Icons (built into Flutter), outlined style
 
 ## 5. Reusable components 📝
@@ -58,16 +73,16 @@ Minimum size: 13. Never write Khmer below 13 pt.
 | Component | Looks like | States | Used on |
 |---|---|---|---|
 | **Top bar** | `primary` background, white title, back arrow | – | All screens except Home |
-| **Feature card** | Big card: icon + title + short line | default, pressed | Home |
-| **List tile** | Number badge + title + › arrow | default, pressed | Chapter list |
-| **Sign card** | Sign image + name below | default, pressed | Sign grid |
-| **Category chip** | Rounded label | selected (`primaryLight`), not selected | Sign categories |
-| **Topic tile** | Topic name + progress bar + % + optional "weak" tag | not started, in progress, weak | Topic list, My Progress |
+| **Bottom nav** | 3 tabs: Home, Badges, Dashboard | selected, not selected | All main screens |
+| **Roadmap node** | Round icon (📖 lesson, 🚸 sign, ✅ quiz) on a path | done ✓, open, locked 🔒 | Home |
+| **Badge tile** | Badge picture + quiz name | earned, locked | Badges |
+| **Progress ring** | Circle with % in the middle | – | Dashboard |
+| **Topic tile** | Topic name + progress bar + % + optional "weak" tag | not started, in progress, weak | Dashboard |
 | **Answer option** | Full-width box with letter (ក ខ គ ឃ) + text | default, selected, **correct ✓**, **wrong ✗**, disabled | Question screen |
-| **Explanation box** | `surface` box, 💡 icon, explanation text, "Law page 21" link (nice-to-have) | – | Question screen, mistakes list |
+| **Explanation box** | `surface` box, 💡 icon, explanation text, "Law page 21" link (nice-to-have) | – | Question screen |
 | **Primary button** | Full width, `primary`, white text, height 52 | enabled, disabled, pressed | Next, Start, Try again |
-| **Secondary button** | White, `primary` border and text | enabled, pressed | My Progress, Reset |
-| **Empty state** | Icon + short message + one button | – | My Progress (no results), errors |
+| **Secondary button** | White, `primary` border and text | enabled, pressed | Try again, Reset |
+| **Empty state** | Icon + short message + one button | – | Dashboard (no results), errors |
 | **Confirm dialog** | Title + message + Cancel / Confirm | – | Quit quiz, reset progress |
 
 ## 6. Screens (wireframes) 📝
@@ -103,78 +118,112 @@ In the app, all labels are in Khmer. They are written in English here so both of
 ```
 (The answers here are only examples. Use real law content.)
 
-### 1. Home
+### App shell: bottom navigation (3 tabs)
+`Home` (the roadmap) · `Badges` · `Dashboard`. There is no separate Law, Signs or Library screen: law text and signs appear **only as steps on the roadmap**.
+
+### 1. Home = roadmap
 ```
 ┌──────────────────────────────┐
-│  Traffic Law KH              │
-│  Learn the rules of the road │
-│  ┌────────────────────────┐  │
-│  │ 📖  Law                 │  │  feature card
-│  └────────────────────────┘  │
-│  ┌────────────────────────┐  │
-│  │ 🚸  Road Signs          │  │
-│  └────────────────────────┘  │
-│  ┌────────────────────────┐  │
-│  │ ✅  Quiz                │  │
-│  └────────────────────────┘  │
+│  Traffic Law KH        ⭐ XP │
+│  ── Topic 1: General rules ──│  topic section
+│        (📖)                  │  lesson step (law text) ✓ done
+│          \                   │
+│          (🚸)                │  sign step, open
+│          /                   │
+│        (✅)  🔒              │  quiz step, locked
+│  ── Topic 2: … ─────────────│
+│        (📖)  🔒              │
+├──────────────────────────────┤
+│  🏠 Home   🏅 Badges   📊 Dashboard │  bottom nav
 └──────────────────────────────┘
 ```
+- Each topic is a section with a path of nodes. Node icons: 📖 lesson (law text), 🚸 traffic sign, ✅ quiz.
+- Node states: done ✓, open, locked 🔒. Steps unlock in order (`isAvailable`).
+- Tapping a lesson or sign node opens the lesson screen (text and image blocks). Tapping a quiz node opens the question screen.
+- **Current point:** the furthest learning point the learner has reached. Home opens scrolled to it and marks it as current. The Dashboard "Continue learning" goes to the same point.
 
-### 2. Chapter list → 3. PDF reader
+### 2. Lesson step → topic screen → content page
 ```
 ┌──────────────────────────────┐   ┌──────────────────────────────┐
-│ ←  Traffic Law (2017)        │   │ ←  Chapter 3       p. 21/80  │
-│ ┌──┐                         │   │                              │
-│ │1 │ General provisions   ›  │   │      (PDF page, scroll       │
-│ └──┘                         │   │       and pinch zoom)        │
-│ ┌──┐                         │   │                              │
-│ │2 │ …                    ›  │   │                              │
-│ └──┘                         │   │                              │
+│ ←  General rules     ( 40% ) │   │ ←  General rules        3/8  │
+│  ✓ Page 1 title              │   │  Title / question            │
+│  ✓ Page 2 title              │   │  Description / answer        │
+│    Page 3 title           ›  │   │  (optional image)            │
+│    …                         │   │ [ ‹ Back ]      [ Next › ]   │
 └──────────────────────────────┘   └──────────────────────────────┘
 ```
+- The topic screen lists the step's content pages, with a progress ring and ✓ on each viewed page.
+- Opening a page marks it viewed. The step is **done when every page is viewed** (no "Done" button).
 
-### 4. Sign categories → 5. Sign detail
+### 3. Sign step → sign grid → sign page
+- The grid shows the step's signs (image + name). Tapping one opens the sign page: big image + text.
+- TODO: is a sign step done when every sign page is viewed, like a lesson step? (assumed yes)
+
+### 4. Quiz step → quiz dashboard → questions → Pass / Fail
 ```
 ┌──────────────────────────────┐   ┌──────────────────────────────┐
-│ ←  Road Signs                │   │ ←  Sign                      │
-│ (Warning)(Ban)(Must)(Info)   │   │      ┌──────────────┐        │
-│ ┌──────┐ ┌──────┐ ┌──────┐   │   │      │  big image   │        │
-│ │ img  │ │ img  │ │ img  │   │   │      └──────────────┘        │
-│ │ name │ │ name │ │ name │   │   │  Name (heading)              │
-│ └──────┘ └──────┘ └──────┘   │   │  Meaning (body)              │
-└──────────────────────────────┘   └──────────────────────────────┘
+│ ←  Speed quiz                │   │ ←  Speed      ⏱ 08:12   3/10 │
+│  Attempts: 2                 │   │  Question text or image      │
+│  Last: 70% · +XP 150         │   │  ┌ ក answer (text/image) ┐   │
+│  ✓ 7  ✗ 3                    │   │  ┌ ខ …                  ┐   │
+│  Wrong answers               │   │  …                           │
+│  · Question …     review ›   │   │ [          Next          ]   │
+│ [      Attempt quiz       ]  │   └──────────────────────────────┘
+└──────────────────────────────┘
 ```
+- Opening a quiz step first checks that it is unlocked.
+- One question per page, with the timer. Three question types: text → text answers, image → text answers, text → image answers.
+- **Wrong answer "review ›"** opens the related lesson content and marks that wrong answer as **reviewed**.
+- **Time up** → the quiz is submitted automatically → Pass or Fail.
+- **Back during a quiz** → "Quit quiz?" dialog. Quitting does **not** count as an attempt.
 
-### 6. Topic list → 8. Result
 ```
+Pass                                 Fail
 ┌──────────────────────────────┐   ┌──────────────────────────────┐
-│ ←  Quiz                      │   │          Your score          │
-│ [   📊 My Progress        ]  │   │            7 / 10            │
-│ Speed          ▓▓▓▓░  80% ›  │   │             70%              │
-│ Right of way   ▓▓░░░  45%    │   │                              │
-│                [weak]     ›  │   │ [        Try again        ]  │
-│ Parking        not started › │   │ [       My Progress       ]  │
-└──────────────────────────────┘   └──────────────────────────────┘
+│           🏅 Badge title      │   │            6 / 10            │
+│            8 / 10   80%       │   │             60%              │
+│ [      Receive badge      ]  │   │ [       View board        ]  │
+└──────────────────────────────┘   │ [     Review content      ]  │
+                                     └──────────────────────────────┘
 ```
+- **Receive badge** → the next point unlocks → back to the roadmap.
+- **View board** → the quiz dashboard. **Review content** → the learning point before this quiz.
+- A passed quiz can be retaken (see the XP rule in `.claude/docs/decisions.md`).
 
-### 9. My Progress
+### 5. Badges tab
 ```
 ┌──────────────────────────────┐
-│ ←  My Progress               │
-│ Score per topic              │
-│ Speed          ▓▓▓▓░  80%    │
-│ Right of way   ▓▓░░░  45% weak
-│ My mistakes (4)              │
-│ [   Practice my mistakes   ] │
-│ ┌────────────────────────┐   │
-│ │ Q: …                    │   │
-│ │ ✓ Correct: …            │   │
-│ │ 💡 Explanation …        │   │
-│ └────────────────────────┘   │
-│               [Reset progress]│
+│  Badges                      │
+│  ⭐ Total XP 3,250             │
+│  ┌────┐ ┌────┐ ┌────┐        │
+│  │ 🏅 │ │ 🏅 │ │ 🔒 │        │  one badge per passed quiz
+│  └────┘ └────┘ └────┘        │
+│  📜 Certificate              │  after passing the final exam
 └──────────────────────────────┘
-Empty state: "No results yet" + [Start a quiz]
 ```
+- Unlocked badge → details (score, Close). Locked badge → "Acquire badge" → its quiz.
+- Final exam and certificate screens: not designed yet (skipped for now).
+
+### 6. Dashboard tab
+```
+┌──────────────────────────────┐
+│  Dashboard                   │
+│        ( 62% )               │  overall progress ring
+│  Topics 3/8 · Quizzes 5/8 · XP │
+│  Quiz performance            │
+│  Accuracy 78% · Answered 90  │
+│  Correct 70 · Wrong 20       │
+│  Per topic                   │
+│  Speed         ▓▓▓▓░  80%    │
+│  Right of way  ▓▓░░░  45%    │
+└──────────────────────────────┘
+Empty state: "No results yet" + [Start learning]
+```
+- Tap the progress ring → "You are at point X" + [Continue learning] → the roadmap at the current point.
+- Tap a topic bar → its badge + [Retake quiz] → that topic's quiz.
+
+Streaks: skipped for now (not on the Badges tab in the MVP).
+TODO: what does "weak" mean on the Dashboard per-topic bars?
 
 ## 7. Figma file structure
 
