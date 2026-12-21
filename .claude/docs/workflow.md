@@ -69,16 +69,37 @@ the final results to it — every difference must be explained by the diff.
 | `retro` | main session | `/retro` after a session that went badly |
 | `writing-for-agents` | main session, retro | Whenever editing `.claude/` files |
 
-## Definition of Ready (before building)
-- Task has a clear goal, acceptance criteria, and **approved seams** in `state/tasks.md`
-- Open questions answered or explicitly assumed (and written down)
+## Work levels
+Milestone (release) → Sprint (time box + sprint goal) → Epic (`epic` label, goal + story list, no points)
+→ User story (sub-issue of the epic) → Tasks (checklist inside the story, 30–60 min each).
 
-## Definition of Done
-- Acceptance criteria met
-- `qa-verifier`: PASS (all checks pass, count changes explained, every criterion VERIFIED)
-- `reviewer`: APPROVE (no blocking findings)
-- `state/tasks.md` updated; decisions logged if any were made
-- Relevant docs updated (architecture / structure / facts) if they changed
+## Definition of Ready (a story can start when)
+- Written as "As a ___, I want ___, so that ___", and is a vertical slice (screen + logic + data).
+- Acceptance criteria as **Given / When / Then**, covering input, output, and the empty / error case.
+- Story points set by both of us (Fibonacci 1, 2, 3, 5, 8). Over 8 → split it.
+- Linked to its epic; in the milestone and sprint.
+- Test seams approved (the public methods the tests call).
+- No open questions, or each one is answered or written down as an assumption.
+- Needed content exists, or placeholder JSON is named.
+
+## Definition of Done (every story, same checklist)
+- Every acceptance criterion passes, checked on the **Android emulator** and the **iOS simulator**.
+- Works **offline** (airplane mode).
+- Khmer text shows correctly: no broken letters, nothing cut off (line height ≥ 1.5).
+- Screens follow `docs/DESIGN.md` (colors, text styles, 48 × 48 touch targets, ✓/✗ icons not just color).
+- `flutter analyze`: no issues. `dart format` applied.
+- New logic has tests (normal, wrong input, edge case); `flutter test` passes.
+- `qa-verifier`: PASS. `reviewer`: APPROVE (no blocking findings).
+- The other team member has tested it.
+- PR merged into `main` with `Closes #n`; issue closed.
+- Docs updated if facts, architecture, or decisions changed.
+
+## Definition of Done (release, "Ready to launch")
+- Every P0 story is Done.
+- Real Khmer content is in the app (no placeholder JSON).
+- Khmer checked once on a real phone.
+- A full demo run has no crash.
+- Image and law sources are credited in the app.
 
 ## When to stop and ask the user
 - A fact is missing or two sources conflict
