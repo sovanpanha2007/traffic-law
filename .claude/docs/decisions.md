@@ -16,6 +16,14 @@
 
 ---
 
+### D-010 — Roadmap points: lesson, quiz, final certificate
+- Date: 2026-12-21
+- Status: Accepted (refines D-004)
+- Context: The roadmap sketch has only lesson and quiz points, ending with a final certificate point. The epics still had separate law reader and road sign parts.
+- Decision: A roadmap point is a lesson point (categories → lesson details) or a quiz point. The last point is the final certificate point (final exam → certificate). No separate sign point: signs are content inside lesson points.
+- Alternatives: A separate sign step with a sign grid — dropped, the sketch doesn't have it.
+- Consequences: Epics renamed to match (E1 Roadmap … E6 Dashboard); the road signs epic is closed.
+
 ### D-009 — Quiz flow: time up, quit, retake
 - Date: 2026-12-21
 - Status: Accepted

@@ -74,7 +74,7 @@ Minimum size: 13. Never write Khmer below 13 pt.
 |---|---|---|---|
 | **Top bar** | `primary` background, white title, back arrow | – | All screens except Home |
 | **Bottom nav** | 3 tabs: Home, Badges, Dashboard | selected, not selected | All main screens |
-| **Roadmap node** | Round icon (📖 lesson, 🚸 sign, ✅ quiz) on a path | done ✓, open, locked 🔒 | Home |
+| **Roadmap node** | Round icon (📖 lesson, ✅ quiz, 📜 final certificate) on a path | done ✓, open, locked 🔒 | Home |
 | **Badge tile** | Badge picture + quiz name | earned, locked | Badges |
 | **Progress ring** | Circle with % in the middle | – | Dashboard |
 | **Topic tile** | Topic name + progress bar + % + optional "weak" tag | not started, in progress, weak | Dashboard |
@@ -119,47 +119,51 @@ In the app, all labels are in Khmer. They are written in English here so both of
 (The answers here are only examples. Use real law content.)
 
 ### App shell: bottom navigation (3 tabs)
-`Home` (the roadmap) · `Badges` · `Dashboard`. There is no separate Law, Signs or Library screen: law text and signs appear **only as steps on the roadmap**.
+`Home` (the roadmap) · `Badges` · `Dashboard`. There is no separate Law, Signs or Library screen: law text and signs appear **only inside lesson points on the roadmap**.
 
 ### 1. Home = roadmap
 ```
 ┌──────────────────────────────┐
 │  Traffic Law KH        ⭐ XP │
 │  ── Topic 1: General rules ──│  topic section
-│        (📖)                  │  lesson step (law text) ✓ done
+│        (📖)                  │  lesson point ✓ done
 │          \                   │
-│          (🚸)                │  sign step, open
+│          (📖)                │  lesson point, open
 │          /                   │
-│        (✅)  🔒              │  quiz step, locked
+│        (✅)  🔒              │  quiz point, locked
 │  ── Topic 2: … ─────────────│
 │        (📖)  🔒              │
+│          …                   │
+│        (📜)  🔒              │  final certificate point (last)
 ├──────────────────────────────┤
 │  🏠 Home   🏅 Badges   📊 Dashboard │  bottom nav
 └──────────────────────────────┘
 ```
-- Each topic is a section with a path of nodes. Node icons: 📖 lesson (law text), 🚸 traffic sign, ✅ quiz.
-- Node states: done ✓, open, locked 🔒. Steps unlock in order (`isAvailable`).
-- Tapping a lesson or sign node opens the lesson screen (text and image blocks). Tapping a quiz node opens the question screen.
+- The roadmap is a path of **points**. A point is a **lesson point** (📖) or a **quiz point** (✅). The **last point** of the roadmap is the **final certificate point** (📜).
+- Each topic is a section of the path. Signs are not a separate point: they are content inside lesson points.
+- Node states: done ✓, open, locked 🔒. Points unlock in order (`isAvailable`).
+- Tapping a lesson point opens its categories. Tapping a quiz point opens the quiz dashboard. Tapping the final certificate point opens the final exam.
 - **Current point:** the furthest learning point the learner has reached. Home opens scrolled to it and marks it as current. The Dashboard "Continue learning" goes to the same point.
 
-### 2. Lesson step → topic screen → content page
+### 2. Lesson point → categories → lesson details
 ```
 ┌──────────────────────────────┐   ┌──────────────────────────────┐
 │ ←  General rules     ( 40% ) │   │ ←  General rules        3/8  │
-│  ✓ Page 1 title              │   │  Title / question            │
-│  ✓ Page 2 title              │   │  Description / answer        │
-│    Page 3 title           ›  │   │  (optional image)            │
+│  ✓ Category 1                │   │  Title / question            │
+│  ✓ Category 2                │   │  Description / answer        │
+│    Category 3             ›  │   │  (optional image)            │
 │    …                         │   │ [ ‹ Back ]      [ Next › ]   │
 └──────────────────────────────┘   └──────────────────────────────┘
 ```
-- The topic screen lists the step's content pages, with a progress ring and ✓ on each viewed page.
-- Opening a page marks it viewed. The step is **done when every page is viewed** (no "Done" button).
+- The categories screen lists the point's categories, with a progress ring and ✓ on each viewed one.
+- Tapping a category opens its lesson details ("3/8", Back / Next). Opening it marks it viewed. The point is **done when every category is viewed** (no "Done" button).
+- Traffic signs are shown here too, as categories / lesson details with images.
 
-### 3. Sign step → sign grid → sign page
-- The grid shows the step's signs (image + name). Tapping one opens the sign page: big image + text.
-- TODO: is a sign step done when every sign page is viewed, like a lesson step? (assumed yes)
+### 3. Final certificate point (last point of the roadmap)
+- Opens after every quiz point before it is passed. It leads to the final exam (1 hour), then the certificate.
+- Final exam and certificate screens: not designed yet.
 
-### 4. Quiz step → quiz dashboard → questions → Pass / Fail
+### 4. Quiz point → quiz dashboard → questions → Pass / Fail
 ```
 ┌──────────────────────────────┐   ┌──────────────────────────────┐
 │ ←  Speed quiz                │   │ ←  Speed      ⏱ 08:12   3/10 │
@@ -202,7 +206,7 @@ Pass                                 Fail
 └──────────────────────────────┘
 ```
 - Unlocked badge → details (score, Close). Locked badge → "Acquire badge" → its quiz.
-- Final exam and certificate screens: not designed yet (skipped for now).
+- Final exam and certificate screens: not designed yet (see Final certificate point).
 
 ### 6. Dashboard tab
 ```
