@@ -20,12 +20,12 @@
 - Uncommitted work: `.claude/state/tasks.md` and `.claude/state/handoff.md` (this handoff).
 
 ## In progress (exact stopping point)
-- Sprint 1 planning: 8 questions were asked, no answers yet. Recommended: Sprint 1 = Tue 22 → Sun 27 Dec; ~4 h/day each → 48 h, 30% buffer → ~34 h; 1 pt ≈ 2 h; scope #18, #19, #23, #24 (16 pts); goal "A learner opens the app offline, sees the roadmap in Khmer with locked and open points, and reads a lesson point"; Sue E1, Viseth E2; add an Iteration field to board #3.
+- Sprint 1 is planned (see `.claude/state/tasks.md` → Sprint 1). Board #3 has an Iteration field `PVTIF_lAHOC9-8S84Bovh_zhujQS4`, iteration "Sprint 1" `d1fafe74` (22 Dec, 6 days). #18, #19 (Sue) and #23, #24 (Viseth) are in it, still Backlog.
 
 ## Next steps (in order)
-1. Get the user's answers to the Sprint 1 questions; then add the Iteration field and set the stories (board ids: project `PVT_kwHOC9-8S84Bovh_`; Status field `PVTSSF_lAHOC9-8S84Bovh_zhnOLnQ`: Backlog `f75ad846`, Ready `61e4505c`; Priority field `PVTSSF_lAHOC9-8S84Bovh_zhnONF8`: P0 `79628723`).
-2. Commit `.claude/state/` with `Update handoff #9`.
-3. Remaining gate items: spikes, pin Flutter version, README, PR template, final gate review → PR `Closes #9` on the user's yes.
+1. Viseth agrees the story points → move #18, #19, #23, #24 to Ready (Status field `PVTSSF_lAHOC9-8S84Bovh_zhnOLnQ`, Ready `61e4505c`).
+2. Remaining gate items on #9: spikes (Khmer font, JSON asset, save/restore), pin Flutter version, README, PR template, final gate review → PR `Closes #9` on the user's yes.
+3. Start #18 on branch `18-roadmap-offline` from updated `main` (after #9 is merged).
 
 ## Gotchas / things learned
 - zsh: quote URLs with `?` in `gh api`; zsh arrays are 1-indexed.
@@ -33,6 +33,5 @@
 - The user wants solid colors (no pale tints) and "no AI slop": plain, minimal previews.
 
 ## Questions for the user
-- The 8 Sprint 1 questions (above).
 - `shared_preferences` 2.5.6 yes/no (blocks #21).
 - Open questions Q-001 … Q-006 in `.claude/state/tasks.md`.
