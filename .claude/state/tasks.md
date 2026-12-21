@@ -1,36 +1,38 @@
 # Tasks
 
 > The living plan. The main agent updates this as work moves.
-> IDs never get reused. Move finished tasks to Done (keep the last ~20, archive older).
+> Tasks are GitHub issues (see `CLAUDE.local.md`). This file mirrors only the current goal.
 
 ## Current goal
-{{What we're working toward right now — one or two sentences}}
+Finish the pre-dev gate (issue #9, branch `9-pre-dev-gate`) so development can start on Sprint 1 (Tue 22 → Sun 27 Dec 2026; launch before 28 Dec).
 
 ## In progress
-<!-- Only one or two at a time -->
-- [ ] **T-001** {{title}}
-  - Owner: {{developer | architect | tester}}
-  - Acceptance: {{how we know it's done}}
-  - Seams: {{interface}} — catches {{…}} / misses {{…}}
-  - Branch: `{{type}}/t001-{{slug}}`
-  - Baseline: typecheck {{pass}} · lint {{pass}} · tests {{N files / M tests}}
-  - Notes: {{links, files touched}}
-
-## In review
-- [ ] **T-0xx** {{title}} — PR #{{n}} — waiting on: {{user review | CI}}
+- [ ] **#9 Pre-dev gate** — Sprint 1 planning. 8 questions asked (dates, hours, points→hours, scope, goal, owners, Iteration field, `shared_preferences`); waiting on the user's answers.
 
 ## Next up (prioritized)
-- [ ] **T-002** {{title}} — Acceptance: {{...}}
-- [ ] **T-003** {{title}} — Acceptance: {{...}}
+- [ ] Sprint 1 setup after answers: Iteration field on board #3, stories to Sprint 1, Ready once Viseth agrees the points.
+- [ ] Spikes (30–60 min each): Khmer text in Kantumruy Pro, load one JSON asset, save/restore progress.
+- [ ] Pin the Flutter version; README (how to run); `.github/pull_request_template.md`.
+- [ ] Final gate review, then PR `Closes #9` (on the user's yes).
 
 ## Blocked
-- [ ] **T-0xx** {{title}} — Blocked by: {{what / who}}
+- [ ] **#21** 1.4 Progress is kept after restart — Blocked by: user's yes to add `shared_preferences` 2.5.6 (pinned).
 
 ## Open questions
-- Q-001: {{question}} — ask: {{who}}
+- Q-001: XP per correct answer, and does the combo stay? (D-007) — ask: Sue + Viseth
+- Q-002: What does "weak" mean on the Dashboard topic bars? — ask: Sue
+- Q-003: Where do traffic signs go? Assumed: categories with images inside lesson points (D-010) — ask: Sue
+- Q-004: Final exam + certificate screens need a sketch before E4 (#16) stories — ask: Sue + Viseth
+- Q-005: Story points for #18–#25 need Viseth's agreement (Definition of Ready) — ask: Viseth
+- Q-006: Scope does not fit 6 days; a cut list is needed after Sprint 1 — ask: Sue
 
 ## Backlog / ideas
-- {{idea}}
+- Stories for E3 Quiz point (#11), E5 Badges (#15), E6 Dashboard (#14), E7 Khmer content (#17).
 
 ## Done
+- [x] **#7** Add `.claude` workflow (PR #8 merged) — 2026-12-21
+- [x] **#9** Definition of Ready and Done (`cb78a6b`) — 2026-12-21
+- [x] **#9** Design flows, white-with-blue style, decisions D-002–D-009 (`7f24792`) — 2026-12-21
+- [x] **#9** Epics realigned to the roadmap (lesson / quiz / final certificate points), #13 closed, D-010 (`d573e0e`) — 2026-12-21
+- [x] **#9** E1/E2 stories created: #18–#22 (epic #10), #23–#25 (epic #12) — 2026-12-21
 - [x] **T-000** Set up `.claude` template — 2026-12-21

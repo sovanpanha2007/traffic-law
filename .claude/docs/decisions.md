@@ -16,6 +16,14 @@
 
 ---
 
+### D-011 — Visual style: white + one blue, solid status colors
+- Date: 2026-12-21
+- Status: Accepted
+- Context: The user wants an official, formal, premium look with minimal text, based on a reference screen with rounded cards and one accent.
+- Decision: White screen, light-gray `#F2F4F7` cards, one accent blue `#1F5EFF`, solid fills with white text for correct / wrong / weak, Kantumruy Pro. Details in `docs/DESIGN.md` → Colors, Look and feel.
+- Alternatives: Dark blue + white with pale tints (too plain, user rejected the tints); dark background with lime or blue (felt like a game).
+- Consequences: Replaces the old dark-blue palette; every text pair is measured for WCAG AA.
+
 ### D-010 — Roadmap points: lesson, quiz, final certificate
 - Date: 2026-12-21
 - Status: Accepted (refines D-004)
