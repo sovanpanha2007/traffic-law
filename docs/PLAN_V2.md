@@ -1,6 +1,6 @@
 # Traffic Law KH — Plan v2
 
-Agreed on 2026-12-08. Planning only: no code for these features yet. The first plan is in [PLAN.md](PLAN.md).
+Agreed on 2026-12-08. Planning only: no code for these features yet.
 
 ## 1. Decisions
 

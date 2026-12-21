@@ -14,7 +14,7 @@ The code has three parts:
 Screens (not built yet)  ──►  Service (rules)  ──►  Model (data)
 ```
 
-The older plan is in [ARCHITECTURE.md](ARCHITECTURE.md). Not built yet: screens, saving on the phone, loading content from JSON.
+Not built yet: screens, saving on the phone, loading content from JSON.
 
 ---
 
