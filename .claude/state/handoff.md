@@ -15,9 +15,9 @@
 - GitHub: milestone #1 "v1.0 Launch" (due 2026-12-27). Epics: #10 E1 Roadmap, #12 E2 Lesson point, #11 E3 Quiz point, #16 E4 Final certificate point, #15 E5 Badges tab, #14 E6 Dashboard tab, #17 E7 Khmer content; #13 closed. Stories #18–#22 (sub-issues of #10), #23–#25 (of #12), all P0 / Backlog on board "TrafficLaw" (#3), points in the issue body.
 
 ## Current state
-- Branch: `9-pre-dev-gate`, last commit `d573e0e Align roadmap points and decisions #9`, pushed. No PR yet.
+- Branch: `9-pre-dev-gate`, last pushed commit `cb2eb1f Plan Sprint 1 #9`. No PR yet.
 - Build/tests: `flutter analyze` clean (last run this session). `flutter test` not run this session (only docs changed).
-- Uncommitted work: `.claude/state/tasks.md` and `.claude/state/handoff.md` (this handoff).
+- Uncommitted work: none.
 
 ## In progress (exact stopping point)
 - Sprint 1 is planned (see `.claude/state/tasks.md` → Sprint 1). Board #3 has an Iteration field `PVTIF_lAHOC9-8S84Bovh_zhujQS4`, iteration "Sprint 1" `d1fafe74` (22 Dec, 6 days). #18, #19 (Sue) and #23, #24 (Viseth) are in it, still Backlog.
