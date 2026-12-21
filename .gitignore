@@ -46,3 +46,8 @@ app.*.map.json
 
 # Widget Preview related
 .widget_preview/
+
+# Claude (personal files; the team setup in .claude/ is committed)
+/CLAUDE.md
+CLAUDE.local.md
+.claude/settings.local.json

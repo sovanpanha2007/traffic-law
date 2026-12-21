@@ -3,11 +3,11 @@
 > Flutter class project, Year 3 CS · Team: Viseth (team lead) and Sue
 > Repo: https://github.com/sovanpanha2007/traffic-law
 
-This version matches the current code. The first plan is in [OVERVIEW.md](OVERVIEW.md), and the code is described in [ARCHITECTURE_V2.md](ARCHITECTURE_V2.md).
+This version matches the current code. The code is described in [ARCHITECTURE_V2.md](ARCHITECTURE_V2.md).
 
 ## 1. Problem
 
-In Cambodia, you must pass a theory test and a practical test to get a driving license. The official Law on Land Traffic (2017) is long, uses legal language, and is hard to read on a phone. Details are in [OVERVIEW.md](OVERVIEW.md) §1.
+In Cambodia, you must pass a theory test and a practical test to get a driving license. The official Law on Land Traffic (2017) is long, uses legal language, and is hard to read on a phone.
 
 ## 2. Solution
 
