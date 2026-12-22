@@ -117,4 +117,71 @@ void main() {
     expect(find.text('Question 2'), findsOneWidget);
     expect(find.text('Explanation 2'), findsOneWidget);
   });
+
+  testWidgets('lists unanswered questions as wrong when time ran out', (
+    tester,
+  ) async {
+    final service = UserProgressService();
+    var quiz = buildQuiz();
+    var attempt = service.startAttempt(
+      attemptId: 'attempt_1',
+      quiz: quiz,
+      startedAt: startedAt,
+    );
+    attempt = service.submitAnswer(
+      quiz: quiz,
+      attempt: attempt,
+      questionId: 'q1',
+      optionId: 'a',
+      answeredAt: startedAt,
+    );
+    attempt = service.submitAnswer(
+      quiz: quiz,
+      attempt: attempt,
+      questionId: 'q2',
+      optionId: 'b',
+      answeredAt: startedAt,
+    );
+    attempt = service.submitQuiz(
+      quiz: quiz,
+      attempt: attempt,
+      submittedAt: startedAt.add(quiz.timeLimit),
+    );
+    quiz = service.recordAttempt(quiz, attempt);
+
+    await tester.pumpWidget(MaterialApp(home: QuizDashboardScreen(quiz: quiz)));
+
+    expect(find.text('Attempts: 1'), findsOneWidget);
+    expect(find.text('25%'), findsOneWidget);
+    expect(find.text('Question 1'), findsNothing);
+    expect(find.text('Question 2'), findsOneWidget);
+    expect(find.text('Question 3'), findsOneWidget);
+    expect(find.text('Question 4'), findsOneWidget);
+    expect(find.text('review'), findsNWidgets(3));
+
+    await tester.tap(find.text('review').at(1));
+    await tester.pumpAndSettle();
+
+    expect(find.byType(ReviewScreen), findsOneWidget);
+    expect(find.text('Question 3'), findsOneWidget);
+    expect(find.text('Not answered'), findsOneWidget);
+    expect(find.byIcon(Icons.check_circle), findsOneWidget);
+    expect(find.byIcon(Icons.cancel), findsNothing);
+  });
+
+  testWidgets('says there are no wrong answers after a perfect attempt', (
+    tester,
+  ) async {
+    var quiz = buildQuiz();
+    quiz = UserProgressService().recordAttempt(
+      quiz,
+      answerAll(quiz, correct: 4),
+    );
+
+    await tester.pumpWidget(MaterialApp(home: QuizDashboardScreen(quiz: quiz)));
+
+    expect(find.text('100%'), findsOneWidget);
+    expect(find.text('No wrong answers'), findsOneWidget);
+    expect(find.text('review'), findsNothing);
+  });
 }
