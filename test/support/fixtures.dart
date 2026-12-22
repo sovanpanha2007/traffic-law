@@ -1,7 +1,8 @@
 import 'package:traffic_law/service/user_progress_service.dart';
 import 'package:traffic_law/model/learning/learning_point.dart';
 import 'package:traffic_law/model/learning/learning_progress.dart';
-import 'package:traffic_law/model/learning/lesson_content.dart';
+import 'package:traffic_law/model/learning/known_card.dart';
+import 'package:traffic_law/model/learning/lesson_card.dart';
 import 'package:traffic_law/model/quiz/question.dart';
 import 'package:traffic_law/model/quiz/quiz.dart';
 import 'package:traffic_law/model/quiz/quiz_attempt.dart';
@@ -62,11 +63,28 @@ QuizAttempt answerAll(
   );
 }
 
-LessonPoint lesson(String id) => LessonPoint(
+// Card ids are '<point id>-c1', '<point id>-c2', ...
+LessonPoint lesson(String id, {int cardCount = 3}) => LessonPoint(
   id: id,
   title: 'Lesson $id',
-  content: const LessonContent(blocks: [TextBlock(text: 'Body')]),
+  cards: [
+    for (var i = 1; i <= cardCount; i++)
+      LessonCard(
+        id: '$id-c$i',
+        title: 'Card $i',
+        body: 'Body $i',
+        article: 'Article $i',
+      ),
+  ],
 );
+
+KnownCard knownCard(String pointId, String cardId) =>
+    KnownCard(pointId: pointId, cardId: cardId, knownAt: completedAt);
+
+// Every card of the point, known.
+List<KnownCard> allKnown(LessonPoint point) => [
+  for (final card in point.cards) knownCard(point.id, card.id),
+];
 
 LearningProgress done(String pointId) =>
     LearningProgress(pointId: pointId, completedAt: completedAt);

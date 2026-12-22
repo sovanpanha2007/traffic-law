@@ -1,0 +1,148 @@
+{
+  "status": "draft, not yet reviewed. English text is simplified from the law (data/raw.md) and must be checked by the team",
+  "source": "data/raw.md, Law on Road Traffic (2017), Articles 1 to 6",
+  "language": "English for now. Khmer is planned for later",
+  "format": "One card = one fact. Swipe right = know, swipe left = don't know (card comes back). Lesson is done when every card is known",
+  "topics": [
+    {
+      "id": "general-provisions",
+      "title": "General Provisions",
+      "chapter": "Chapter 1",
+      "cards": [
+        {
+          "id": "gp-01",
+          "title": "Purpose of the law",
+          "body": "To ensure road traffic safety and order, and to protect the health and lives of people and animals, property, and the environment.",
+          "image": null,
+          "article": "Article 1"
+        },
+        {
+          "id": "gp-02",
+          "title": "Goals of the law",
+          "body": "To give awareness of road safety, manage road safety, keep traffic order, and prevent offenses caused by road use.",
+          "image": null,
+          "article": "Article 2"
+        },
+        {
+          "id": "gp-03",
+          "title": "Where the law applies",
+          "body": "To all activities related to road traffic in the Kingdom of Cambodia.",
+          "image": null,
+          "article": "Article 3"
+        },
+        {
+          "id": "gp-04",
+          "title": "Roadway",
+          "body": "The part of the road made for all types of vehicles to travel on.",
+          "image": null,
+          "article": "Article 4"
+        },
+        {
+          "id": "gp-05",
+          "title": "Shoulder",
+          "body": "The sides of the roadway outside towns and cities. Vehicles may park there when necessary.",
+          "image": null,
+          "article": "Article 4"
+        },
+        {
+          "id": "gp-06",
+          "title": "Sidewalk",
+          "body": "The sides of the roadway inside towns and cities. Made for people walking, trees, and public service equipment.",
+          "image": null,
+          "article": "Article 4"
+        },
+        {
+          "id": "gp-07",
+          "title": "Stopping",
+          "body": "A vehicle stays still on the roadway for a short time, and the driver stays at the wheel or near the vehicle. It is to let people or other vehicles cross, or to load or unload goods or passengers.",
+          "image": null,
+          "article": "Article 4"
+        },
+        {
+          "id": "gp-08",
+          "title": "Parking",
+          "body": "Leaving a vehicle on the roadway, for a long or short time, so that the driver can walk away from it.",
+          "image": null,
+          "article": "Article 4"
+        },
+        {
+          "id": "gp-09",
+          "title": "Driver",
+          "body": "A person who drives a vehicle. This includes people who ride animals, herd animals, or drive carts on the road.",
+          "image": null,
+          "article": "Article 4"
+        }
+      ]
+    },
+    {
+      "id": "traffic-signs",
+      "title": "Traffic Signs",
+      "chapter": "Chapter 2",
+      "cards": [
+        {
+          "id": "ts-01",
+          "title": "What counts as traffic signs",
+          "body": "Road signboards, traffic lights, road markings, command signals of traffic agents, and other signs.",
+          "image": null,
+          "article": "Article 5"
+        },
+        {
+          "id": "ts-02",
+          "title": "Where signs are placed",
+          "body": "Signboards, traffic lights, and road markings must work together as one system, in places that road users can see easily.",
+          "image": null,
+          "article": "Article 5"
+        },
+        {
+          "id": "ts-03",
+          "title": "Temporary danger signs",
+          "body": "They must be placed far enough ahead, based on the road type, road class, and road conditions, to warn the driver in advance.",
+          "image": null,
+          "article": "Article 5"
+        },
+        {
+          "id": "ts-04",
+          "title": "No writing on signboards",
+          "body": "It is prohibited to write or paint anything else on signboards or their supports. It stops drivers from seeing the sign clearly, misreading it, or being blinded.",
+          "image": null,
+          "article": "Article 5"
+        },
+        {
+          "id": "ts-05",
+          "title": "Who sets the sign images",
+          "body": "The images and meanings of road signs are set by a Prakas (declaration) of the Minister of Public Works and Transport.",
+          "image": null,
+          "article": "Article 5"
+        },
+        {
+          "id": "ts-06",
+          "title": "Signboards",
+          "body": "Traffic signboards have priority over general traffic regulations.",
+          "image": null,
+          "article": "Article 6"
+        },
+        {
+          "id": "ts-07",
+          "title": "Traffic lights",
+          "body": "Traffic lights have priority over traffic signboards.",
+          "image": null,
+          "article": "Article 6"
+        },
+        {
+          "id": "ts-08",
+          "title": "Traffic agents",
+          "body": "Command signals of traffic agents have priority over traffic lights, road markings, signboards, and all traffic regulations.",
+          "image": null,
+          "article": "Article 6"
+        },
+        {
+          "id": "ts-09",
+          "title": "Order of priority",
+          "body": "Traffic agent > traffic light > signboard > general traffic regulations",
+          "image": null,
+          "article": "Article 6"
+        }
+      ]
+    }
+  ]
+}
