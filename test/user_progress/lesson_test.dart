@@ -1,12 +1,12 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:traffic_law/model/learning/learning_point.dart';
 import 'package:traffic_law/model/learning/lesson_card.dart';
-import 'package:traffic_law/service/user_lesson_service.dart';
+import 'package:traffic_law/service/user_progress_service.dart';
 
 import '../support/fixtures.dart';
 
 void main() {
-  final service = UserLessonService();
+  final service = UserProgressService();
 
   group('validateLesson', () {
     test('accepts unique card ids', () {
