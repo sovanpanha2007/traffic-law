@@ -33,6 +33,7 @@ class _QuestionScreenState extends State<QuestionScreen> {
   late int secondsLeft = widget.quiz.timeLimit.inSeconds;
   Timer? timer;
   bool finished = false;
+  bool quitDialogOpen = false;
 
   @override
   void initState() {
@@ -107,22 +108,34 @@ class _QuestionScreenState extends State<QuestionScreen> {
       submittedAt: submittedAt,
     );
     widget.onFinished(result);
-    if (mounted) Navigator.pop(context);
+    if (!mounted) return;
+    // Close the quit dialog first so the next pop leaves the question screen.
+    if (quitDialogOpen) {
+      quitDialogOpen = false;
+      Navigator.pop(context);
+    }
+    Navigator.pop(context);
   }
 
-  void confirmQuit() {
-    showDialog(
+  Future<void> confirmQuit() async {
+    quitDialogOpen = true;
+    await showDialog(
       context: context,
       builder: (dialogContext) => AlertDialog(
         title: const Text('Quit quiz?'),
         content: const Text('Your answers will not be saved.'),
         actions: [
           TextButton(
-            onPressed: () => Navigator.pop(dialogContext),
+            onPressed: () {
+              quitDialogOpen = false;
+              Navigator.pop(dialogContext);
+            },
             child: const Text('Cancel'),
           ),
           TextButton(
             onPressed: () {
+              if (finished) return;
+              quitDialogOpen = false;
               Navigator.pop(dialogContext);
               timer?.cancel();
               Navigator.pop(context);
@@ -132,6 +145,7 @@ class _QuestionScreenState extends State<QuestionScreen> {
         ],
       ),
     );
+    quitDialogOpen = false;
   }
 
   AnswerState stateOf(AnswerOption option) {

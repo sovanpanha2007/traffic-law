@@ -182,4 +182,25 @@ void main() {
     expect(find.text('Question 1 of 2'), findsNothing);
     expect(finished, isEmpty);
   });
+
+  testWidgets(
+    'time running out while the quit dialog is open leaves the screen',
+    (tester) async {
+      final finished = <QuizAttempt>[];
+      await openQuestionScreen(tester, onFinished: finished.add);
+
+      await tester.tap(find.byType(BackButton));
+      await tester.pumpAndSettle();
+      expect(find.text('Quit quiz?'), findsOneWidget);
+
+      await tester.pump(Quiz.topicTimeLimit);
+      await tester.pumpAndSettle();
+
+      expect(finished.length, 1);
+      expect(finished.first.isSubmitted, true);
+      expect(find.text('Quit quiz?'), findsNothing);
+      expect(find.text('Question 1 of 2'), findsNothing);
+      expect(find.text('open'), findsOneWidget);
+    },
+  );
 }
