@@ -8,78 +8,6 @@ import '../support/fixtures.dart';
 void main() {
   final service = UserProgressService();
 
-  group('isLessonFinished', () {
-    test('is true when every card is known', () {
-      final point = lesson('p1');
-
-      expect(service.isLessonFinished(point, allKnown(point)), isTrue);
-    });
-
-    test('is false when one card is not known', () {
-      final point = lesson('p1');
-
-      expect(
-        service.isLessonFinished(point, allKnown(point).sublist(1)),
-        isFalse,
-      );
-    });
-
-    test('is false when the cards are known in another lesson', () {
-      final point = lesson('p1');
-      final known = [
-        for (final card in point.cards) knownCard('other', card.id),
-      ];
-
-      expect(service.isLessonFinished(point, known), isFalse);
-    });
-
-    test('is true for a lesson with no cards', () {
-      expect(
-        service.isLessonFinished(lesson('p1', cardCount: 0), const []),
-        isTrue,
-      );
-    });
-  });
-
-  group('isCardKnown', () {
-    test('needs the same point and card id', () {
-      final point = lesson('p1');
-
-      expect(
-        service.isCardKnown(point, 'p1-c1', [knownCard('p1', 'p1-c1')]),
-        isTrue,
-      );
-      expect(
-        service.isCardKnown(point, 'p1-c1', [knownCard('p2', 'p1-c1')]),
-        isFalse,
-      );
-      expect(
-        service.isCardKnown(point, 'p1-c1', [knownCard('p1', 'p1-c2')]),
-        isFalse,
-      );
-    });
-  });
-
-  group('validateLesson', () {
-    test('accepts unique card ids', () {
-      expect(() => service.validateLesson(lesson('p1')), returnsNormally);
-    });
-
-    test('accepts a lesson with no cards', () {
-      expect(
-        () => service.validateLesson(lesson('p1', cardCount: 0)),
-        returnsNormally,
-      );
-    });
-
-    test('throws on a duplicate card id', () {
-      const card = LessonCard(id: 'c1', title: 'T', body: 'B', article: 'A');
-      const point = LessonPoint(id: 'p1', title: 'L', cards: [card, card]);
-
-      expect(() => service.validateLesson(point), throwsArgumentError);
-    });
-  });
-
   group('startLessonRound', () {
     test('gives every card in law order when none are known', () {
       final stack = service.startLessonRound(lesson('p1'), const []);
@@ -232,30 +160,6 @@ void main() {
       );
 
       expect(known, hasLength(1));
-    });
-  });
-
-  group('knownCardCount', () {
-    test('counts known cards of this lesson only', () {
-      final count = service.knownCardCount(lesson('p1'), [
-        knownCard('p1', 'p1-c1'),
-        knownCard('p1', 'p1-c3'),
-        knownCard('other', 'p1-c2'),
-      ]);
-
-      expect(count, 2);
-    });
-
-    test('ignores known ids of cards no longer in the lesson', () {
-      final count = service.knownCardCount(lesson('p1'), [
-        knownCard('p1', 'removed'),
-      ]);
-
-      expect(count, 0);
-    });
-
-    test('is 0 for a lesson with no cards', () {
-      expect(service.knownCardCount(lesson('p1', cardCount: 0), const []), 0);
     });
   });
 }

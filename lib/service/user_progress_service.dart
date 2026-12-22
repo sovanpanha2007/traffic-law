@@ -1,3 +1,4 @@
+import 'package:traffic_law/model/common/unique_ids.dart';
 import 'package:traffic_law/model/learning/known_card.dart';
 import 'package:traffic_law/model/learning/learning_point.dart';
 import 'package:traffic_law/model/learning/learning_progress.dart';
@@ -14,12 +15,12 @@ class UserProgressService {
     if (quiz.questions.isEmpty) {
       throw ArgumentError('Quiz ${quiz.id} has no questions');
     }
-    _requireUniqueIds(quiz.questions.map((q) => q.id), 'question id');
+    requireUniqueIds(quiz.questions.map((q) => q.id), 'question id');
     for (final question in quiz.questions) {
       if (question.options.isEmpty) {
         throw ArgumentError('Question ${question.id} has no options');
       }
-      _requireUniqueIds(
+      requireUniqueIds(
         question.options.map((o) => o.id),
         'option id in question ${question.id}:',
       );
@@ -164,23 +165,12 @@ class UserProgressService {
     );
   }
 
-  // check setup of lesson
-  void validateLesson(LessonPoint point) =>
-      _requireUniqueIds(point.cards.map((c) => c.id), 'card id');
-
-  bool isCardKnown(LessonPoint point, String cardId, List<KnownCard> known) =>
-      known.any((k) => k.pointId == point.id && k.cardId == cardId);
-
-  // finished = every card known; a lesson with no cards is finished at once
-  bool isLessonFinished(LessonPoint point, List<KnownCard> known) =>
-      point.cards.every((card) => isCardKnown(point, card.id, known));
-
   // card ids still to learn, in law order
   List<String> startLessonRound(LessonPoint point, List<KnownCard> known) {
-    validateLesson(point);
+    point.validate();
     return List.unmodifiable([
       for (final card in point.cards)
-        if (!isCardKnown(point, card.id, known)) card.id,
+        if (!point.isCardKnown(card.id, known)) card.id,
     ]);
   }
 
@@ -203,26 +193,14 @@ class UserProgressService {
     required String cardId,
     required DateTime knownAt,
   }) {
-    if (!point.cards.any((c) => c.id == cardId)) {
+    if (!point.hasCard(cardId)) {
       throw ArgumentError('Card $cardId does not belong to lesson ${point.id}');
     }
-    if (isCardKnown(point, cardId, known)) return known;
+    if (point.isCardKnown(cardId, known)) return known;
     return List.unmodifiable([
       ...known,
       KnownCard(pointId: point.id, cardId: cardId, knownAt: knownAt),
     ]);
-  }
-
-  // "known N of M": N here, M is point.cards.length
-  int knownCardCount(LessonPoint point, List<KnownCard> known) =>
-      point.cards.where((c) => isCardKnown(point, c.id, known)).length;
-
-  // helper : throw on the first repeated id, e.g. what = 'card id'
-  void _requireUniqueIds(Iterable<String> ids, String what) {
-    final seen = <String>{};
-    for (final id in ids) {
-      if (!seen.add(id)) throw ArgumentError('Duplicate $what $id');
-    }
   }
 
   // helper : a swipe needs a card on the stack
@@ -241,7 +219,7 @@ class UserProgressService {
     List<KnownCard> known,
     DateTime completedAt,
   ) {
-    if (!isLessonFinished(point, known)) return progress;
+    if (!point.isFinishedBy(known)) return progress;
     return _addProgress(progress, point.id, completedAt);
   }
 
