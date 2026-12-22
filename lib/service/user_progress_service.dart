@@ -14,18 +14,15 @@ class UserProgressService {
     if (quiz.questions.isEmpty) {
       throw ArgumentError('Quiz ${quiz.id} has no questions');
     }
-    final seen = <String>{};
+    _requireUniqueIds(quiz.questions.map((q) => q.id), 'question id');
     for (final question in quiz.questions) {
-      if (!seen.add(question.id)) {
-        throw ArgumentError('Duplicate question id ${question.id}');
-      }
       if (question.options.isEmpty) {
         throw ArgumentError('Question ${question.id} has no options');
       }
-      final optionIds = question.options.map((o) => o.id).toSet();
-      if (optionIds.length != question.options.length) {
-        throw ArgumentError('Duplicate option id in question ${question.id}');
-      }
+      _requireUniqueIds(
+        question.options.map((o) => o.id),
+        'option id in question ${question.id}:',
+      );
       if (!question.options.any((o) => o.id == question.correctOptionId)) {
         throw ArgumentError(
           'Correct option ${question.correctOptionId} is missing from question ${question.id}',
@@ -168,21 +165,22 @@ class UserProgressService {
   }
 
   // check setup of lesson
-  void validateLesson(LessonPoint point) {
-    final seen = <String>{};
-    for (final card in point.cards) {
-      if (!seen.add(card.id)) {
-        throw ArgumentError('Duplicate card id ${card.id}');
-      }
-    }
-  }
+  void validateLesson(LessonPoint point) =>
+      _requireUniqueIds(point.cards.map((c) => c.id), 'card id');
+
+  bool isCardKnown(LessonPoint point, String cardId, List<KnownCard> known) =>
+      known.any((k) => k.pointId == point.id && k.cardId == cardId);
+
+  // finished = every card known; a lesson with no cards is finished at once
+  bool isLessonFinished(LessonPoint point, List<KnownCard> known) =>
+      point.cards.every((card) => isCardKnown(point, card.id, known));
 
   // card ids still to learn, in law order
   List<String> startLessonRound(LessonPoint point, List<KnownCard> known) {
     validateLesson(point);
     return List.unmodifiable([
       for (final card in point.cards)
-        if (!point.isCardKnown(card.id, known)) card.id,
+        if (!isCardKnown(point, card.id, known)) card.id,
     ]);
   }
 
@@ -208,7 +206,7 @@ class UserProgressService {
     if (!point.cards.any((c) => c.id == cardId)) {
       throw ArgumentError('Card $cardId does not belong to lesson ${point.id}');
     }
-    if (point.isCardKnown(cardId, known)) return known;
+    if (isCardKnown(point, cardId, known)) return known;
     return List.unmodifiable([
       ...known,
       KnownCard(pointId: point.id, cardId: cardId, knownAt: knownAt),
@@ -217,7 +215,15 @@ class UserProgressService {
 
   // "known N of M": N here, M is point.cards.length
   int knownCardCount(LessonPoint point, List<KnownCard> known) =>
-      point.cards.where((c) => point.isCardKnown(c.id, known)).length;
+      point.cards.where((c) => isCardKnown(point, c.id, known)).length;
+
+  // helper : throw on the first repeated id, e.g. what = 'card id'
+  void _requireUniqueIds(Iterable<String> ids, String what) {
+    final seen = <String>{};
+    for (final id in ids) {
+      if (!seen.add(id)) throw ArgumentError('Duplicate $what $id');
+    }
+  }
 
   // helper : a swipe needs a card on the stack
   void _requireCard(List<String> stack) {
@@ -235,12 +241,8 @@ class UserProgressService {
     List<KnownCard> known,
     DateTime completedAt,
   ) {
-    if (!point.isFinishedBy(known)) return progress;
-    if (isPointCompleted(point.id, progress)) return progress;
-    return [
-      ...progress,
-      LearningProgress(pointId: point.id, completedAt: completedAt),
-    ];
+    if (!isLessonFinished(point, known)) return progress;
+    return _addProgress(progress, point.id, completedAt);
   }
 
   // record/add attempt only if it passed after each attempt's quiz
@@ -251,10 +253,19 @@ class UserProgressService {
     required DateTime completedAt,
   }) {
     if (!point.quiz.isPassedBy(attempt)) return progress;
-    if (isPointCompleted(point.id, progress)) return progress;
+    return _addProgress(progress, point.id, completedAt);
+  }
+
+  // helper : one progress record per point, never twice
+  List<LearningProgress> _addProgress(
+    List<LearningProgress> progress,
+    String pointId,
+    DateTime completedAt,
+  ) {
+    if (isPointCompleted(pointId, progress)) return progress;
     return [
       ...progress,
-      LearningProgress(pointId: point.id, completedAt: completedAt),
+      LearningProgress(pointId: pointId, completedAt: completedAt),
     ];
   }
 

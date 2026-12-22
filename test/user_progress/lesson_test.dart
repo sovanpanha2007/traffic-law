@@ -8,6 +8,58 @@ import '../support/fixtures.dart';
 void main() {
   final service = UserProgressService();
 
+  group('isLessonFinished', () {
+    test('is true when every card is known', () {
+      final point = lesson('p1');
+
+      expect(service.isLessonFinished(point, allKnown(point)), isTrue);
+    });
+
+    test('is false when one card is not known', () {
+      final point = lesson('p1');
+
+      expect(
+        service.isLessonFinished(point, allKnown(point).sublist(1)),
+        isFalse,
+      );
+    });
+
+    test('is false when the cards are known in another lesson', () {
+      final point = lesson('p1');
+      final known = [
+        for (final card in point.cards) knownCard('other', card.id),
+      ];
+
+      expect(service.isLessonFinished(point, known), isFalse);
+    });
+
+    test('is true for a lesson with no cards', () {
+      expect(
+        service.isLessonFinished(lesson('p1', cardCount: 0), const []),
+        isTrue,
+      );
+    });
+  });
+
+  group('isCardKnown', () {
+    test('needs the same point and card id', () {
+      final point = lesson('p1');
+
+      expect(
+        service.isCardKnown(point, 'p1-c1', [knownCard('p1', 'p1-c1')]),
+        isTrue,
+      );
+      expect(
+        service.isCardKnown(point, 'p1-c1', [knownCard('p2', 'p1-c1')]),
+        isFalse,
+      );
+      expect(
+        service.isCardKnown(point, 'p1-c1', [knownCard('p1', 'p1-c2')]),
+        isFalse,
+      );
+    });
+  });
+
   group('validateLesson', () {
     test('accepts unique card ids', () {
       expect(() => service.validateLesson(lesson('p1')), returnsNormally);
