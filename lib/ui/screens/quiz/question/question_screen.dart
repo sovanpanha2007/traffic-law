@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 
 import '../../../../model/quiz/question.dart';
@@ -7,6 +9,7 @@ import '../../../../service/user_progress_service.dart';
 import '../../../theme/theme.dart';
 import '../../../widgets/answer_option_tile.dart';
 import '../../../widgets/app_button.dart';
+import '../../../widgets/quiz_timer.dart';
 
 class QuestionScreen extends StatefulWidget {
   const QuestionScreen({
@@ -27,6 +30,9 @@ class _QuestionScreenState extends State<QuestionScreen> {
   late QuizAttempt attempt;
   int currentIndex = 0;
   String? selectedOptionId; // null = not answered yet
+  late int secondsLeft = widget.quiz.timeLimit.inSeconds;
+  Timer? timer;
+  bool finished = false;
 
   @override
   void initState() {
@@ -36,6 +42,16 @@ class _QuestionScreenState extends State<QuestionScreen> {
       quiz: widget.quiz,
       startedAt: DateTime.now(),
     );
+    timer = Timer.periodic(const Duration(seconds: 1), (t) {
+      setState(() => secondsLeft--);
+      if (secondsLeft <= 0) autoSubmit();
+    });
+  }
+
+  @override
+  void dispose() {
+    timer?.cancel();
+    super.dispose();
   }
 
   Question get question => widget.quiz.questions[currentIndex];
@@ -43,6 +59,12 @@ class _QuestionScreenState extends State<QuestionScreen> {
   bool get isLast => currentIndex == widget.quiz.questions.length - 1;
 
   void onOptionTap(String optionId) {
+    if (secondsLeft <= 0 || finished) return;
+    // The timer can be paused while the app is in background.
+    if (service.isTimeUp(widget.quiz, attempt, DateTime.now())) {
+      autoSubmit();
+      return;
+    }
     setState(() {
       attempt = service.submitAnswer(
         quiz: widget.quiz,
@@ -63,13 +85,53 @@ class _QuestionScreenState extends State<QuestionScreen> {
   }
 
   void onFinish() {
-    final finished = service.submitQuiz(
+    if (service.isTimeUp(widget.quiz, attempt, DateTime.now())) {
+      autoSubmit();
+    } else {
+      finishQuiz(DateTime.now());
+    }
+  }
+
+  // Time is up: unanswered questions count as wrong.
+  void autoSubmit() {
+    finishQuiz(attempt.startedAt.add(widget.quiz.timeLimit));
+  }
+
+  void finishQuiz(DateTime submittedAt) {
+    if (finished) return;
+    finished = true;
+    timer?.cancel();
+    final result = service.submitQuiz(
       quiz: widget.quiz,
       attempt: attempt,
-      submittedAt: DateTime.now(),
+      submittedAt: submittedAt,
     );
-    widget.onFinished(finished);
-    Navigator.pop(context);
+    widget.onFinished(result);
+    if (mounted) Navigator.pop(context);
+  }
+
+  void confirmQuit() {
+    showDialog(
+      context: context,
+      builder: (dialogContext) => AlertDialog(
+        title: const Text('Quit quiz?'),
+        content: const Text('Your answers will not be saved.'),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(dialogContext),
+            child: const Text('Cancel'),
+          ),
+          TextButton(
+            onPressed: () {
+              Navigator.pop(dialogContext);
+              timer?.cancel();
+              Navigator.pop(context);
+            },
+            child: const Text('Quit'),
+          ),
+        ],
+      ),
+    );
   }
 
   AnswerState stateOf(AnswerOption option) {
@@ -96,47 +158,54 @@ class _QuestionScreenState extends State<QuestionScreen> {
       );
     }
 
-    return Scaffold(
-      backgroundColor: AppTheme.background,
-      appBar: AppBar(
-        backgroundColor: AppTheme.primary,
-        foregroundColor: Colors.white,
-        title: Text(
-          'Question ${currentIndex + 1} of ${widget.quiz.questions.length}',
+    return PopScope(
+      canPop: false,
+      onPopInvokedWithResult: (didPop, result) {
+        if (!didPop) confirmQuit();
+      },
+      child: Scaffold(
+        backgroundColor: AppTheme.background,
+        appBar: AppBar(
+          backgroundColor: AppTheme.primary,
+          foregroundColor: Colors.white,
+          title: Text(
+            'Question ${currentIndex + 1} of ${widget.quiz.questions.length}',
+          ),
+          actions: [QuizTimer(secondsLeft: secondsLeft)],
         ),
-      ),
-      body: SingleChildScrollView(
-        padding: const EdgeInsets.all(16),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Text(question.text, style: const TextStyle(fontSize: 18)),
-            const SizedBox(height: 16),
-            ...optionTiles,
-            if (answered) ...[
-              Container(
-                width: double.infinity,
-                padding: const EdgeInsets.all(12),
-                decoration: BoxDecoration(
-                  color: AppTheme.surface,
-                  borderRadius: BorderRadius.circular(8),
-                ),
-                child: Row(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    const Icon(Icons.lightbulb_outline),
-                    const SizedBox(width: 12),
-                    Expanded(child: Text(question.explanation)),
-                  ],
-                ),
-              ),
+        body: SingleChildScrollView(
+          padding: const EdgeInsets.all(16),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(question.text, style: const TextStyle(fontSize: 18)),
               const SizedBox(height: 16),
-              AppButton(
-                isLast ? 'Finish' : 'Next',
-                onTap: isLast ? onFinish : onNext,
-              ),
+              ...optionTiles,
+              if (answered) ...[
+                Container(
+                  width: double.infinity,
+                  padding: const EdgeInsets.all(12),
+                  decoration: BoxDecoration(
+                    color: AppTheme.surface,
+                    borderRadius: BorderRadius.circular(8),
+                  ),
+                  child: Row(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      const Icon(Icons.lightbulb_outline),
+                      const SizedBox(width: 12),
+                      Expanded(child: Text(question.explanation)),
+                    ],
+                  ),
+                ),
+                const SizedBox(height: 16),
+                AppButton(
+                  isLast ? 'Finish' : 'Next',
+                  onTap: isLast ? onFinish : onNext,
+                ),
+              ],
             ],
-          ],
+          ),
         ),
       ),
     );

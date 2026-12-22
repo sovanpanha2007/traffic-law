@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:traffic_law/model/quiz/quiz.dart';
 import 'package:traffic_law/model/quiz/quiz_attempt.dart';
 import 'package:traffic_law/ui/screens/quiz/question/question_screen.dart';
 
@@ -110,5 +111,75 @@ void main() {
     expect(finished.first.correctCount, 1);
     expect(find.text('open'), findsOneWidget);
     expect(find.text('Question 2 of 2'), findsNothing);
+  });
+
+  testWidgets('timer starts at 10:00 and counts down each second', (
+    tester,
+  ) async {
+    await openQuestionScreen(tester);
+    expect(find.text('10:00'), findsOneWidget);
+
+    await tester.pump(const Duration(seconds: 1));
+
+    expect(find.text('09:59'), findsOneWidget);
+  });
+
+  testWidgets('time running out submits the attempt with no answers', (
+    tester,
+  ) async {
+    final finished = <QuizAttempt>[];
+    await openQuestionScreen(tester, onFinished: finished.add);
+
+    // A single pump fires the periodic timer once per elapsed second.
+    await tester.pump(Quiz.topicTimeLimit);
+    await tester.pumpAndSettle();
+
+    expect(finished.length, 1);
+    expect(finished.first.isSubmitted, true);
+    expect(finished.first.correctCount, 0);
+    expect(find.text('open'), findsOneWidget);
+    expect(find.text('Question 1 of 2'), findsNothing);
+  });
+
+  testWidgets('time running out keeps the answers already given', (
+    tester,
+  ) async {
+    final finished = <QuizAttempt>[];
+    await openQuestionScreen(tester, onFinished: finished.add);
+
+    await tester.tap(find.text('A'));
+    await tester.pump();
+    await tester.pump(Quiz.topicTimeLimit);
+    await tester.pumpAndSettle();
+
+    expect(finished.length, 1);
+    expect(finished.first.correctCount, 1);
+    expect(find.text('open'), findsOneWidget);
+  });
+
+  testWidgets('back asks to quit, Cancel stays, Quit leaves without saving', (
+    tester,
+  ) async {
+    final finished = <QuizAttempt>[];
+    await openQuestionScreen(tester, onFinished: finished.add);
+
+    await tester.tap(find.byType(BackButton));
+    await tester.pumpAndSettle();
+    expect(find.text('Quit quiz?'), findsOneWidget);
+    expect(find.text('Your answers will not be saved.'), findsOneWidget);
+
+    await tester.tap(find.text('Cancel'));
+    await tester.pumpAndSettle();
+    expect(find.text('Quit quiz?'), findsNothing);
+    expect(find.text('Question 1 of 2'), findsOneWidget);
+
+    await tester.tap(find.byType(BackButton));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Quit'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('open'), findsOneWidget);
+    expect(find.text('Question 1 of 2'), findsNothing);
+    expect(finished, isEmpty);
   });
 }
