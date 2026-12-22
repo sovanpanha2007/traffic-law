@@ -10,16 +10,20 @@ import '../../../theme/theme.dart';
 import '../../../widgets/answer_option_tile.dart';
 import '../../../widgets/app_button.dart';
 import '../../../widgets/quiz_timer.dart';
+import '../result/fail_screen.dart';
+import '../result/pass_screen.dart';
 
 class QuestionScreen extends StatefulWidget {
   const QuestionScreen({
     super.key,
     required this.quiz,
     required this.onFinished,
+    required this.onReceiveBadge,
   });
 
   final Quiz quiz;
   final ValueChanged<QuizAttempt> onFinished;
+  final VoidCallback onReceiveBadge;
 
   @override
   State<QuestionScreen> createState() => _QuestionScreenState();
@@ -115,7 +119,24 @@ class _QuestionScreenState extends State<QuestionScreen> {
       quitDialogOpen = false;
       Navigator.pop(context);
     }
-    Navigator.pop(context);
+    final correct = result.correctCount;
+    final total = widget.quiz.questions.length;
+    final passed = widget.quiz.isPassedBy(result);
+    Navigator.pushReplacement(
+      context,
+      MaterialPageRoute(
+        builder: (context) => passed
+            ? PassScreen(
+                correct: correct,
+                total: total,
+                onReceiveBadge: () {
+                  widget.onReceiveBadge();
+                  Navigator.pop(context);
+                },
+              )
+            : FailScreen(correct: correct, total: total),
+      ),
+    );
   }
 
   Future<void> confirmQuit() async {

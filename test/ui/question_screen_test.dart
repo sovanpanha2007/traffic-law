@@ -23,6 +23,7 @@ Future<void> openQuestionScreen(
               builder: (context) => QuestionScreen(
                 quiz: quiz,
                 onFinished: onFinished ?? (attempt) {},
+                onReceiveBadge: () {},
               ),
             ),
           ),
@@ -90,7 +91,9 @@ void main() {
     expect(find.text('Explanation 1'), findsOneWidget);
   });
 
-  testWidgets('Finish reports the attempt and goes back', (tester) async {
+  testWidgets('Finish reports the attempt and shows the fail screen', (
+    tester,
+  ) async {
     final finished = <QuizAttempt>[];
     await openQuestionScreen(tester, onFinished: finished.add);
 
@@ -109,7 +112,8 @@ void main() {
     expect(finished.length, 1);
     expect(finished.first.isSubmitted, true);
     expect(finished.first.correctCount, 1);
-    expect(find.text('open'), findsOneWidget);
+    expect(find.text('Failed'), findsOneWidget);
+    expect(find.text('1 / 2'), findsOneWidget);
     expect(find.text('Question 2 of 2'), findsNothing);
   });
 
@@ -137,7 +141,7 @@ void main() {
     expect(finished.length, 1);
     expect(finished.first.isSubmitted, true);
     expect(finished.first.correctCount, 0);
-    expect(find.text('open'), findsOneWidget);
+    expect(find.text('Failed'), findsOneWidget);
     expect(find.text('Question 1 of 2'), findsNothing);
   });
 
@@ -154,7 +158,7 @@ void main() {
 
     expect(finished.length, 1);
     expect(finished.first.correctCount, 1);
-    expect(find.text('open'), findsOneWidget);
+    expect(find.text('Failed'), findsOneWidget);
   });
 
   testWidgets('back asks to quit, Cancel stays, Quit leaves without saving', (
@@ -200,7 +204,26 @@ void main() {
       expect(finished.first.isSubmitted, true);
       expect(find.text('Quit quiz?'), findsNothing);
       expect(find.text('Question 1 of 2'), findsNothing);
-      expect(find.text('open'), findsOneWidget);
+      expect(find.text('Failed'), findsOneWidget);
     },
   );
+
+  testWidgets('Finish with every answer correct shows the pass screen', (
+    tester,
+  ) async {
+    await openQuestionScreen(tester);
+
+    await tester.tap(find.text('A'));
+    await tester.pump();
+    await tester.tap(find.text('Next'));
+    await tester.pump();
+    await tester.tap(find.text('A'));
+    await tester.pump();
+    await tester.tap(find.text('Finish'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Traffic Law Badge'), findsOneWidget);
+    expect(find.text('2 / 2'), findsOneWidget);
+    expect(find.text('Question 2 of 2'), findsNothing);
+  });
 }
