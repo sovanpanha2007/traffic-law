@@ -61,8 +61,9 @@ class _QuestionScreenState extends State<QuestionScreen> {
 
   void onOptionTap(String optionId) {
     if (secondsLeft <= 0 || finished) return;
+    final now = DateTime.now();
     // The timer can be paused while the app is in background.
-    if (service.isTimeUp(widget.quiz, attempt, DateTime.now())) {
+    if (service.isTimeUp(widget.quiz, attempt, now)) {
       autoSubmit();
       return;
     }
@@ -72,7 +73,7 @@ class _QuestionScreenState extends State<QuestionScreen> {
         attempt: attempt,
         questionId: question.id,
         optionId: optionId,
-        answeredAt: DateTime.now(),
+        answeredAt: now,
       );
       selectedOptionId = optionId;
     });
