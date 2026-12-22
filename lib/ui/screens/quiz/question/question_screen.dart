@@ -9,6 +9,7 @@ import '../../../../service/user_progress_service.dart';
 import '../../../theme/theme.dart';
 import '../../../widgets/answer_option_tile.dart';
 import '../../../widgets/app_button.dart';
+import '../../../widgets/explanation_box.dart';
 import '../../../widgets/quiz_timer.dart';
 import '../result/fail_screen.dart';
 import '../result/pass_screen.dart';
@@ -216,22 +217,7 @@ class _QuestionScreenState extends State<QuestionScreen> {
               const SizedBox(height: 16),
               ...optionTiles,
               if (answered) ...[
-                Container(
-                  width: double.infinity,
-                  padding: const EdgeInsets.all(12),
-                  decoration: BoxDecoration(
-                    color: AppTheme.surface,
-                    borderRadius: BorderRadius.circular(8),
-                  ),
-                  child: Row(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      const Icon(Icons.lightbulb_outline),
-                      const SizedBox(width: 12),
-                      Expanded(child: Text(question.explanation)),
-                    ],
-                  ),
-                ),
+                ExplanationBox(text: question.explanation),
                 const SizedBox(height: 16),
                 AppButton(
                   isLast ? 'Finish' : 'Next',

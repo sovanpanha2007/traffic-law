@@ -1,6 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:traffic_law/main.dart';
+import 'package:traffic_law/service/user_progress_service.dart';
+import 'package:traffic_law/ui/screens/quiz/dashboard/quiz_dashboard_screen.dart';
+import 'package:traffic_law/ui/screens/quiz/review/review_screen.dart';
 
 import '../support/fixtures.dart';
 
@@ -68,5 +71,50 @@ void main() {
 
     expect(find.text('Traffic Law Quiz'), findsOneWidget);
     expect(find.text('Attempts: 0'), findsOneWidget);
+  });
+
+  testWidgets('shows no stats or wrong answers before any attempt', (
+    tester,
+  ) async {
+    await tester.pumpWidget(MainApp(quiz: buildQuiz()));
+
+    expect(find.text('No results yet'), findsOneWidget);
+    expect(find.text('Wrong Answers'), findsNothing);
+  });
+
+  testWidgets('shows only the latest attempt and reviews a wrong question', (
+    tester,
+  ) async {
+    final service = UserProgressService();
+    var quiz = buildQuiz();
+    quiz = service.recordAttempt(
+      quiz,
+      answerAll(quiz, correct: 4, attemptId: 'attempt_1'),
+    );
+    quiz = service.recordAttempt(
+      quiz,
+      answerAll(quiz, correct: 1, attemptId: 'attempt_2'),
+    );
+
+    await tester.pumpWidget(MaterialApp(home: QuizDashboardScreen(quiz: quiz)));
+
+    expect(find.text('Attempts: 2'), findsOneWidget);
+    expect(find.text('25%'), findsOneWidget);
+    expect(find.text('XP earned'), findsOneWidget);
+    expect(find.text('Correct answers'), findsOneWidget);
+    expect(find.text('Wrong answers'), findsOneWidget);
+    expect(find.text('Wrong Answers'), findsOneWidget);
+    expect(find.text('Question 1'), findsNothing);
+    expect(find.text('Question 2'), findsOneWidget);
+    expect(find.text('Question 3'), findsOneWidget);
+    expect(find.text('Question 4'), findsOneWidget);
+    expect(find.text('review'), findsNWidgets(3));
+
+    await tester.tap(find.text('review').first);
+    await tester.pumpAndSettle();
+
+    expect(find.byType(ReviewScreen), findsOneWidget);
+    expect(find.text('Question 2'), findsOneWidget);
+    expect(find.text('Explanation 2'), findsOneWidget);
   });
 }
