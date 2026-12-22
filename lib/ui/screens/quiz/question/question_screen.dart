@@ -8,8 +8,10 @@ import '../../../../model/quiz/quiz_attempt.dart';
 import '../../../../service/user_progress_service.dart';
 import '../../../theme/theme.dart';
 import '../../../widgets/answer_option_tile.dart';
+import '../../../widgets/answer_options.dart';
 import '../../../widgets/app_button.dart';
 import '../../../widgets/explanation_box.dart';
+import '../../../widgets/question_prompt.dart';
 import '../../../widgets/quiz_timer.dart';
 import '../result/fail_screen.dart';
 import '../result/pass_screen.dart';
@@ -180,19 +182,6 @@ class _QuestionScreenState extends State<QuestionScreen> {
   Widget build(BuildContext context) {
     final answered = selectedOptionId != null;
 
-    List<Widget> optionTiles = [];
-    for (int i = 0; i < question.options.length; i++) {
-      final option = question.options[i];
-      optionTiles.add(
-        AnswerOptionTile(
-          number: i + 1,
-          text: option.text,
-          state: stateOf(option),
-          onTap: answered ? null : () => onOptionTap(option.id),
-        ),
-      );
-    }
-
     return PopScope(
       canPop: false,
       onPopInvokedWithResult: (didPop, result) {
@@ -213,9 +202,13 @@ class _QuestionScreenState extends State<QuestionScreen> {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Text(question.text, style: const TextStyle(fontSize: 18)),
+              QuestionPrompt(question: question),
               const SizedBox(height: 16),
-              ...optionTiles,
+              AnswerOptions(
+                options: question.options,
+                stateOf: stateOf,
+                onOptionTap: answered ? null : onOptionTap,
+              ),
               if (answered) ...[
                 ExplanationBox(text: question.explanation),
                 const SizedBox(height: 16),

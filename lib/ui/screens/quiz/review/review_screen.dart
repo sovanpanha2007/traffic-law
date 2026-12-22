@@ -3,7 +3,9 @@ import 'package:flutter/material.dart';
 import '../../../../model/quiz/question.dart';
 import '../../../theme/theme.dart';
 import '../../../widgets/answer_option_tile.dart';
+import '../../../widgets/answer_options.dart';
 import '../../../widgets/explanation_box.dart';
+import '../../../widgets/question_prompt.dart';
 
 class ReviewScreen extends StatelessWidget {
   const ReviewScreen({
@@ -23,19 +25,6 @@ class ReviewScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    List<Widget> optionTiles = [];
-    for (int i = 0; i < question.options.length; i++) {
-      final option = question.options[i];
-      optionTiles.add(
-        AnswerOptionTile(
-          number: i + 1,
-          text: option.text,
-          state: stateOf(option),
-          onTap: null,
-        ),
-      );
-    }
-
     return Scaffold(
       backgroundColor: AppTheme.background,
       appBar: AppBar(
@@ -48,7 +37,7 @@ class ReviewScreen extends StatelessWidget {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Text(question.text, style: const TextStyle(fontSize: 18)),
+            QuestionPrompt(question: question),
             const SizedBox(height: 16),
             if (selectedOptionId == null)
               const Padding(
@@ -61,7 +50,11 @@ class ReviewScreen extends StatelessWidget {
                   ],
                 ),
               ),
-            ...optionTiles,
+            AnswerOptions(
+              options: question.options,
+              stateOf: stateOf,
+              onOptionTap: null,
+            ),
             ExplanationBox(text: question.explanation),
           ],
         ),
