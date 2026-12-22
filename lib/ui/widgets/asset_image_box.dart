@@ -15,16 +15,19 @@ class AssetImageBox extends StatelessWidget {
       path,
       height: height,
       fit: BoxFit.contain,
-      errorBuilder: (context, error, stackTrace) => SizedBox(
-        height: height,
-        child: const Center(
-          child: Icon(
-            Icons.image_not_supported_outlined,
-            size: 40,
-            color: AppTheme.textSub,
+      errorBuilder: (context, error, stackTrace) {
+        debugPrint('Image not found: $path');
+        return SizedBox(
+          height: height,
+          child: const Center(
+            child: Icon(
+              Icons.image_not_supported_outlined,
+              size: 40,
+              color: AppTheme.textSub,
+            ),
           ),
-        ),
-      ),
+        );
+      },
     );
   }
 }

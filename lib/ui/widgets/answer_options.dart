@@ -31,7 +31,7 @@ class AnswerOptions extends StatelessWidget {
       final option = options[i];
       final VoidCallback? onTap = tap == null ? null : () => tap(option.id);
       final imagePath = option.imagePath;
-      if (hasImages && imagePath != null) {
+      if (imagePath != null) {
         tiles.add(
           ImageAnswerTile(
             number: i + 1,
