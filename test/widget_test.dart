@@ -2,13 +2,15 @@ import 'package:flutter_test/flutter_test.dart';
 
 import 'package:traffic_law/main.dart';
 
-void main() {
-  testWidgets('MainApp shows the quiz dashboard placeholder', (
-    WidgetTester tester,
-  ) async {
-    await tester.pumpWidget(const MainApp());
+import 'support/fixtures.dart';
 
-    expect(find.text('Quiz'), findsOneWidget);
+void main() {
+  testWidgets('MainApp shows the quiz dashboard', (WidgetTester tester) async {
+    await tester.pumpWidget(MainApp(quiz: buildQuiz()));
+
+    expect(find.text('Traffic Law Quiz'), findsOneWidget);
     expect(find.text('No results yet'), findsOneWidget);
+    expect(find.text('Attempts: 0'), findsOneWidget);
+    expect(find.text('Attempt Quiz'), findsOneWidget);
   });
 }
