@@ -20,6 +20,21 @@ class Quiz {
     this.attempts = const [],
   });
 
+  // attempts are not stored in json, they start empty
+  factory Quiz.fromJson(Map<String, dynamic> json) {
+    final questionsJson = json['questions'] as List<dynamic>;
+    final typeName = json['type'] as String?;
+    return Quiz(
+      id: json['id'] as String,
+      type: typeName == null
+          ? QuizType.topic
+          : QuizType.values.byName(typeName),
+      questions: questionsJson
+          .map((q) => Question.fromJson(q as Map<String, dynamic>))
+          .toList(),
+    );
+  }
+
   Duration get timeLimit => switch (type) {
     QuizType.topic => topicTimeLimit,
     QuizType.finalExam => finalExamTimeLimit,

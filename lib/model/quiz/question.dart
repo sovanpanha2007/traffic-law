@@ -4,6 +4,14 @@ class AnswerOption {
   final String? imagePath;
 
   const AnswerOption({required this.id, required this.text, this.imagePath});
+
+  factory AnswerOption.fromJson(Map<String, dynamic> json) {
+    return AnswerOption(
+      id: json['id'] as String,
+      text: json['text'] as String,
+      imagePath: json['imagePath'] as String?,
+    );
+  }
 }
 
 class Question {
@@ -24,4 +32,19 @@ class Question {
     required this.explanation,
     this.lessonPointId,
   });
+
+  factory Question.fromJson(Map<String, dynamic> json) {
+    final optionsJson = json['options'] as List<dynamic>;
+    return Question(
+      id: json['id'] as String,
+      text: json['text'] as String,
+      imagePath: json['imagePath'] as String?,
+      options: optionsJson
+          .map((o) => AnswerOption.fromJson(o as Map<String, dynamic>))
+          .toList(),
+      correctOptionId: json['correctOptionId'] as String,
+      explanation: json['explanation'] as String,
+      lessonPointId: json['lessonPointId'] as String?,
+    );
+  }
 }
