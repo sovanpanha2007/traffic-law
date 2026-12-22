@@ -10,22 +10,36 @@ void main() {
       var received = 0;
       await tester.pumpWidget(
         MaterialApp(
-          home: PassScreen(
-            correct: 8,
-            total: 10,
-            onReceiveBadge: () => received++,
+          home: Builder(
+            builder: (context) => ElevatedButton(
+              onPressed: () => Navigator.push(
+                context,
+                MaterialPageRoute(
+                  builder: (context) => PassScreen(
+                    correct: 8,
+                    total: 10,
+                    onReceiveBadge: () => received++,
+                  ),
+                ),
+              ),
+              child: const Text('home'),
+            ),
           ),
         ),
       );
+      await tester.tap(find.text('home'));
+      await tester.pumpAndSettle();
 
       expect(find.text('Traffic Law Badge'), findsOneWidget);
       expect(find.text('You passed!'), findsOneWidget);
       expect(find.text('8 / 10'), findsOneWidget);
 
       await tester.tap(find.text('Receive badge'));
-      await tester.pump();
+      await tester.pumpAndSettle();
 
       expect(received, 1);
+      expect(find.text('home'), findsOneWidget);
+      expect(find.text('Traffic Law Badge'), findsNothing);
     },
   );
 

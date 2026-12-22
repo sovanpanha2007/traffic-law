@@ -122,6 +122,7 @@ class _QuestionScreenState extends State<QuestionScreen> {
     final correct = result.correctCount;
     final total = widget.quiz.questions.length;
     final passed = widget.quiz.isPassedBy(result);
+    final onReceiveBadge = widget.onReceiveBadge;
     Navigator.pushReplacement(
       context,
       MaterialPageRoute(
@@ -129,10 +130,7 @@ class _QuestionScreenState extends State<QuestionScreen> {
             ? PassScreen(
                 correct: correct,
                 total: total,
-                onReceiveBadge: () {
-                  widget.onReceiveBadge();
-                  Navigator.pop(context);
-                },
+                onReceiveBadge: onReceiveBadge,
               )
             : FailScreen(correct: correct, total: total),
       ),

@@ -40,7 +40,13 @@ class PassScreen extends StatelessWidget {
               const SizedBox(height: 24),
               ScoreCircle(correct: correct, total: total),
               const SizedBox(height: 32),
-              AppButton('Receive badge', onTap: onReceiveBadge),
+              AppButton(
+                'Receive badge',
+                onTap: () {
+                  onReceiveBadge();
+                  Navigator.pop(context);
+                },
+              ),
             ],
           ),
         ),

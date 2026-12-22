@@ -21,12 +21,10 @@ class QuizDashboardScreen extends StatefulWidget {
 class _QuizDashboardScreenState extends State<QuizDashboardScreen> {
   late Quiz quiz = widget.quiz;
   List<UserBadge> badges = [];
-  QuizAttempt? lastAttempt;
 
   void onQuizFinished(QuizAttempt attempt) {
     setState(() {
       quiz = UserProgressService().recordAttempt(quiz, attempt);
-      lastAttempt = attempt;
     });
   }
 
@@ -35,7 +33,7 @@ class _QuizDashboardScreenState extends State<QuizDashboardScreen> {
       badges = UserAchievementService().awardBadge(
         earned: badges,
         quiz: quiz,
-        attempt: lastAttempt!,
+        attempt: UserProgressService().latestAttempt(quiz)!,
         earnedAt: DateTime.now(),
       );
     });
