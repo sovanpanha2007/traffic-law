@@ -1,3 +1,4 @@
+import 'package:traffic_law/model/learning/known_card.dart';
 import 'package:traffic_law/model/learning/learning_point.dart';
 import 'package:traffic_law/model/learning/learning_progress.dart';
 import 'package:traffic_law/model/learning/learning_topic.dart';
@@ -170,12 +171,14 @@ class UserProgressService {
   bool isPointCompleted(String pointId, List<LearningProgress> progress) =>
       progress.any((p) => p.pointId == pointId);
 
-  // records one lesson point as done
+  // records one lesson point as done, only once every card is known
   List<LearningProgress> completeLesson(
     List<LearningProgress> progress,
     LessonPoint point,
+    List<KnownCard> known,
     DateTime completedAt,
   ) {
+    if (!point.isFinishedBy(known)) return progress;
     if (isPointCompleted(point.id, progress)) return progress;
     return [
       ...progress,

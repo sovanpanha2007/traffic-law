@@ -1,4 +1,5 @@
-import 'package:traffic_law/model/learning/lesson_content.dart';
+import 'package:traffic_law/model/learning/known_card.dart';
+import 'package:traffic_law/model/learning/lesson_card.dart';
 import 'package:traffic_law/model/quiz/quiz.dart';
 
 abstract class LearningPoint {
@@ -9,13 +10,20 @@ abstract class LearningPoint {
 }
 
 class LessonPoint extends LearningPoint {
-  final LessonContent content;
+  final List<LessonCard> cards;
 
   const LessonPoint({
     required super.id,
     required super.title,
-    required this.content,
+    required this.cards,
   });
+
+  bool isCardKnown(String cardId, List<KnownCard> known) =>
+      known.any((k) => k.pointId == id && k.cardId == cardId);
+
+  // Finished = every card known; a lesson with no cards is finished at once.
+  bool isFinishedBy(List<KnownCard> known) =>
+      cards.every((card) => isCardKnown(card.id, known));
 }
 
 class QuizPoint extends LearningPoint {
