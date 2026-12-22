@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
-import 'package:traffic_law/screens/quiz-screens/quiz-screen.dart';
+
+import 'ui/screens/quiz/dashboard/quiz_dashboard_screen.dart';
 
 void main() {
   runApp(const MainApp());
@@ -11,7 +12,8 @@ class MainApp extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return const MaterialApp(
-      home: QuizScreen(),
+      debugShowCheckedModeBanner: false,
+      home: QuizDashboardScreen(),
     );
   }
 }
