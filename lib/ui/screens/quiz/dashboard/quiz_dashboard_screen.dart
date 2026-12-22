@@ -1,12 +1,39 @@
 import 'package:flutter/material.dart';
 
 import '../../../../model/quiz/quiz.dart';
+import '../../../../model/quiz/quiz_attempt.dart';
+import '../../../../service/user_progress_service.dart';
 import '../../../theme/theme.dart';
+import '../../../widgets/app_button.dart';
+import '../question/question_screen.dart';
 
-class QuizDashboardScreen extends StatelessWidget {
+class QuizDashboardScreen extends StatefulWidget {
   const QuizDashboardScreen({super.key, required this.quiz});
 
   final Quiz quiz;
+
+  @override
+  State<QuizDashboardScreen> createState() => _QuizDashboardScreenState();
+}
+
+class _QuizDashboardScreenState extends State<QuizDashboardScreen> {
+  late Quiz quiz = widget.quiz;
+
+  void onQuizFinished(QuizAttempt attempt) {
+    setState(() {
+      quiz = UserProgressService().recordAttempt(quiz, attempt);
+    });
+  }
+
+  void onAttemptQuiz() {
+    Navigator.push(
+      context,
+      MaterialPageRoute(
+        builder: (context) =>
+            QuestionScreen(quiz: quiz, onFinished: onQuizFinished),
+      ),
+    );
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -25,18 +52,7 @@ class QuizDashboardScreen extends StatelessWidget {
             Text('Attempts: ${quiz.attempts.length}'),
             const SizedBox(height: 16),
             const Expanded(child: Center(child: Text('No results yet'))),
-            SizedBox(
-              width: double.infinity,
-              height: 52,
-              child: ElevatedButton(
-                style: ElevatedButton.styleFrom(
-                  backgroundColor: AppTheme.primary,
-                  foregroundColor: Colors.white,
-                ),
-                onPressed: () {},
-                child: const Text('Attempt Quiz'),
-              ),
-            ),
+            AppButton('Attempt Quiz', onTap: onAttemptQuiz),
           ],
         ),
       ),
