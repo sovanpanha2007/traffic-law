@@ -1,4 +1,3 @@
-import 'package:traffic_law/model/common/unique_ids.dart';
 import 'package:traffic_law/model/learning/known_card.dart';
 import 'package:traffic_law/model/learning/learning_point.dart';
 import 'package:traffic_law/model/learning/learning_progress.dart';
@@ -15,15 +14,18 @@ class UserProgressService {
     if (quiz.questions.isEmpty) {
       throw ArgumentError('Quiz ${quiz.id} has no questions');
     }
-    requireUniqueIds(quiz.questions.map((q) => q.id), 'question id');
+    final seen = <String>{};
     for (final question in quiz.questions) {
+      if (!seen.add(question.id)) {
+        throw ArgumentError('Duplicate question id ${question.id}');
+      }
       if (question.options.isEmpty) {
         throw ArgumentError('Question ${question.id} has no options');
       }
-      requireUniqueIds(
-        question.options.map((o) => o.id),
-        'option id in question ${question.id}:',
-      );
+      final optionIds = question.options.map((o) => o.id).toSet();
+      if (optionIds.length != question.options.length) {
+        throw ArgumentError('Duplicate option id in question ${question.id}');
+      }
       if (!question.options.any((o) => o.id == question.correctOptionId)) {
         throw ArgumentError(
           'Correct option ${question.correctOptionId} is missing from question ${question.id}',
@@ -220,7 +222,11 @@ class UserProgressService {
     DateTime completedAt,
   ) {
     if (!point.isFinishedBy(known)) return progress;
-    return _addProgress(progress, point.id, completedAt);
+    if (isPointCompleted(point.id, progress)) return progress;
+    return [
+      ...progress,
+      LearningProgress(pointId: point.id, completedAt: completedAt),
+    ];
   }
 
   // record/add attempt only if it passed after each attempt's quiz
@@ -231,19 +237,10 @@ class UserProgressService {
     required DateTime completedAt,
   }) {
     if (!point.quiz.isPassedBy(attempt)) return progress;
-    return _addProgress(progress, point.id, completedAt);
-  }
-
-  // helper : one progress record per point, never twice
-  List<LearningProgress> _addProgress(
-    List<LearningProgress> progress,
-    String pointId,
-    DateTime completedAt,
-  ) {
-    if (isPointCompleted(pointId, progress)) return progress;
+    if (isPointCompleted(point.id, progress)) return progress;
     return [
       ...progress,
-      LearningProgress(pointId: pointId, completedAt: completedAt),
+      LearningProgress(pointId: point.id, completedAt: completedAt),
     ];
   }
 
