@@ -1,7 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:traffic_law/model/learning/learning_point.dart';
 import 'package:traffic_law/model/learning/learning_topic.dart';
-import 'package:traffic_law/model/learning/lesson_content.dart';
 
 void main() {
   final topicJson = {
@@ -12,12 +11,21 @@ void main() {
         'type': 'lesson',
         'id': 'article-1',
         'title': 'Article 1: Purpose',
-        'content': {
-          'blocks': [
-            {'type': 'text', 'text': 'Hello'},
-            {'type': 'image', 'imagePath': 'assets/images/a.png'},
-          ],
-        },
+        'cards': [
+          {
+            'id': 'article-1-1',
+            'title': 'Purpose',
+            'body': 'Hello',
+            'article': 'Article 1',
+          },
+          {
+            'id': 'article-1-2',
+            'title': 'Sign',
+            'body': 'A sign',
+            'imagePath': 'assets/images/a.png',
+            'article': 'Article 1',
+          },
+        ],
       },
       {
         'type': 'quiz',
@@ -51,11 +59,12 @@ void main() {
 
     final lesson = topic.points[0] as LessonPoint;
     expect(lesson.id, 'article-1');
-    expect(lesson.content.blocks.length, 2);
-    expect((lesson.content.blocks[0] as TextBlock).text, 'Hello');
-    final image = lesson.content.blocks[1] as ImageBlock;
-    expect(image.imagePath, 'assets/images/a.png');
-    expect(image.caption, isNull);
+    expect(lesson.cards.length, 2);
+    expect(lesson.cards[0].id, 'article-1-1');
+    expect(lesson.cards[0].body, 'Hello');
+    expect(lesson.cards[0].article, 'Article 1');
+    expect(lesson.cards[0].imagePath, isNull);
+    expect(lesson.cards[1].imagePath, 'assets/images/a.png');
 
     final quizPoint = topic.points[1] as QuizPoint;
     expect(quizPoint.title, 'Quiz 1');
@@ -67,9 +76,5 @@ void main() {
       () => LearningPoint.fromJson({'type': 'video', 'id': 'x', 'title': 'x'}),
       throwsArgumentError,
     );
-  });
-
-  test('unknown block type throws ArgumentError', () {
-    expect(() => ContentBlock.fromJson({'type': 'video'}), throwsArgumentError);
   });
 }

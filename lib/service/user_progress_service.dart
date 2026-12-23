@@ -1,3 +1,4 @@
+import 'package:traffic_law/model/learning/known_card.dart';
 import 'package:traffic_law/model/learning/learning_point.dart';
 import 'package:traffic_law/model/learning/learning_progress.dart';
 import 'package:traffic_law/model/learning/learning_topic.dart';
@@ -166,16 +167,61 @@ class UserProgressService {
     );
   }
 
+  // card ids still to learn, in law order
+  List<String> startLessonRound(LessonPoint point, List<KnownCard> known) {
+    point.validate();
+    return List.unmodifiable([
+      for (final card in point.cards)
+        if (!point.isCardKnown(card.id, known)) card.id,
+    ]);
+  }
+
+  // swipe right: the front card leaves the stack
+  List<String> swipeKnow(List<String> stack) {
+    _requireCard(stack);
+    return List.unmodifiable(stack.skip(1));
+  }
+
+  // swipe left: the front card goes to the back of the stack
+  List<String> swipeDontKnow(List<String> stack) {
+    _requireCard(stack);
+    return List.unmodifiable([...stack.skip(1), stack.first]);
+  }
+
+  // record one card as known, never twice (the lesson is validated in startLessonRound)
+  List<KnownCard> markCardKnown({
+    required List<KnownCard> known,
+    required LessonPoint point,
+    required String cardId,
+    required DateTime knownAt,
+  }) {
+    if (!point.hasCard(cardId)) {
+      throw ArgumentError('Card $cardId does not belong to lesson ${point.id}');
+    }
+    if (point.isCardKnown(cardId, known)) return known;
+    return List.unmodifiable([
+      ...known,
+      KnownCard(pointId: point.id, cardId: cardId, knownAt: knownAt),
+    ]);
+  }
+
+  // helper : a swipe needs a card on the stack
+  void _requireCard(List<String> stack) {
+    if (stack.isEmpty) throw StateError('No card left to swipe');
+  }
+
   // helper to check if that point is completed
   bool isPointCompleted(String pointId, List<LearningProgress> progress) =>
       progress.any((p) => p.pointId == pointId);
 
-  // records one lesson point as done
+  // records one lesson point as done, only once every card is known
   List<LearningProgress> completeLesson(
     List<LearningProgress> progress,
     LessonPoint point,
+    List<KnownCard> known,
     DateTime completedAt,
   ) {
+    if (!point.isFinishedBy(known)) return progress;
     if (isPointCompleted(point.id, progress)) return progress;
     return [
       ...progress,

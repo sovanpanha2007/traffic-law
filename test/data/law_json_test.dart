@@ -4,7 +4,6 @@ import 'dart:io';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:traffic_law/model/learning/learning_point.dart';
 import 'package:traffic_law/model/learning/learning_topic.dart';
-import 'package:traffic_law/model/learning/lesson_content.dart';
 
 void main() {
   final raw = File('assets/data/law.json').readAsStringSync();
@@ -34,12 +33,13 @@ void main() {
     }
   });
 
-  test('each lesson has a text block with non-empty text', () {
-    for (final p in points) {
-      final blocks = (p as LessonPoint).content.blocks;
-      final texts = blocks.whereType<TextBlock>();
-      expect(texts, isNotEmpty);
-      expect(texts.first.text, isNotEmpty);
+  test('each lesson has a valid card with text and its article', () {
+    for (var i = 0; i < points.length; i++) {
+      final lesson = points[i] as LessonPoint;
+      lesson.validate();
+      expect(lesson.cards, isNotEmpty);
+      expect(lesson.cards.first.body, isNotEmpty);
+      expect(lesson.cards.first.article, 'Article ${i + 1}');
     }
   });
 
