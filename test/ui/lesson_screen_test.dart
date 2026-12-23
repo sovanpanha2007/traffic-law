@@ -108,4 +108,70 @@ void main() {
     expect(find.text('All cards known'), findsNothing);
     expect(find.text('open'), findsOneWidget);
   });
+  Future<void> swipe(WidgetTester tester, Offset offset) async {
+    await tester.drag(find.byType(Dismissible), offset);
+    await tester.pumpAndSettle();
+  }
+
+  const know = Offset(-500, 0);
+  const dontKnow = Offset(500, 0);
+
+  testWidgets('swipe left marks the card known and shows the next', (
+    tester,
+  ) async {
+    await pumpLesson(tester, lesson('l1'));
+
+    await swipe(tester, know);
+
+    expect(find.text('Known 1 / 3'), findsOneWidget);
+    expect(find.text('Card 1'), findsNothing);
+    expect(find.text('Card 2'), findsOneWidget);
+  });
+
+  testWidgets('swipe right sends the card to the back, count unchanged', (
+    tester,
+  ) async {
+    await pumpLesson(tester, lesson('l1'));
+
+    await swipe(tester, dontKnow);
+
+    expect(find.text('Known 0 / 3'), findsOneWidget);
+    expect(find.text('Card 2'), findsOneWidget);
+
+    await swipe(tester, dontKnow);
+    await swipe(tester, dontKnow);
+
+    expect(find.text('Card 1'), findsOneWidget);
+  });
+
+  testWidgets('a card swiped right then left counts once', (tester) async {
+    await pumpLesson(tester, lesson('l1', cardCount: 2));
+
+    await swipe(tester, dontKnow);
+    await swipe(tester, dontKnow);
+    await swipe(tester, know);
+
+    expect(find.text('Known 1 / 2'), findsOneWidget);
+    expect(find.text('Card 2'), findsOneWidget);
+  });
+
+  testWidgets('a lone card swiped right stays on screen', (tester) async {
+    await pumpLesson(tester, lesson('l1', cardCount: 1));
+
+    await swipe(tester, dontKnow);
+
+    expect(find.text('Card 1'), findsOneWidget);
+    expect(find.text('Known 0 / 1'), findsOneWidget);
+  });
+
+  testWidgets('swiping the last card left shows All cards known', (
+    tester,
+  ) async {
+    await pumpLesson(tester, lesson('l1', cardCount: 1));
+
+    await swipe(tester, know);
+
+    expect(find.text('All cards known'), findsOneWidget);
+    expect(find.text('Known 1 / 1'), findsOneWidget);
+  });
 }
