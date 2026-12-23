@@ -18,38 +18,43 @@ class LessonCardView extends StatelessWidget {
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
         color: AppTheme.surface,
-        borderRadius: BorderRadius.circular(16),
+        borderRadius: BorderRadius.circular(20),
       ),
-      child: SingleChildScrollView(
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Text(
-              card.article,
-              style: const TextStyle(fontSize: 14, color: AppTheme.textSub),
-            ),
-            const SizedBox(height: 8),
-            if (imagePath != null)
-              Padding(
-                padding: const EdgeInsets.only(bottom: 12),
-                child: Center(
-                  child: AssetImageBox(path: imagePath, height: 160),
+      child: Center(
+        child: SingleChildScrollView(
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.center,
+            children: [
+              Text(
+                card.article,
+                style: const TextStyle(fontSize: 14, color: AppTheme.textSub),
+              ),
+              const SizedBox(height: 8),
+              if (imagePath != null)
+                Padding(
+                  padding: const EdgeInsets.only(bottom: 12),
+                  child: Center(
+                    child: AssetImageBox(path: imagePath, height: 160),
+                  ),
+                ),
+              Text(
+                card.title,
+                textAlign: TextAlign.center,
+                style: const TextStyle(
+                  fontSize: 20,
+                  fontWeight: FontWeight.bold,
+                  color: AppTheme.textMain,
                 ),
               ),
-            Text(
-              card.title,
-              style: const TextStyle(
-                fontSize: 20,
-                fontWeight: FontWeight.bold,
-                color: AppTheme.textMain,
+              const SizedBox(height: 8),
+              Text(
+                card.body,
+                textAlign: TextAlign.center,
+                style: const TextStyle(fontSize: 16, color: AppTheme.textMain),
               ),
-            ),
-            const SizedBox(height: 8),
-            Text(
-              card.body,
-              style: const TextStyle(fontSize: 16, color: AppTheme.textMain),
-            ),
-          ],
+            ],
+          ),
         ),
       ),
     );

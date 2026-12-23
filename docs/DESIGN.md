@@ -174,6 +174,25 @@ Minimum size: 13.
 Empty state: "No results yet" + [Start a quiz]
 ```
 
+### 10. Lesson card stack
+```
+┌──────────────────────────────┐
+│ ←  Lesson title  [Known 2 / 8]│
+│ ┌──────────────────────────┐ │
+│ │ Article 5                │ │
+│ │ [ image, only if set ]   │ │
+│ │ Card title               │ │
+│ │ Card body text …         │ │
+│ │ (scrolls if long)        │ │
+│ └──────────────────────────┘ │
+│                              │
+│  (empty space: swipe buttons │
+│   come in #24)               │
+└──────────────────────────────┘
+Empty (0 cards, or all known): "All cards known" + [Back]
+Missing image: grey icon placeholder
+```
+
 ## 7. Figma file structure
 
 - **Page "Styles":** color styles + text styles (section 2 and 3)
