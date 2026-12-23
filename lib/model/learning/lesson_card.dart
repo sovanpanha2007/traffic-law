@@ -13,4 +13,14 @@ class LessonCard {
     this.imagePath,
     required this.article,
   });
+
+  factory LessonCard.fromJson(Map<String, dynamic> json) {
+    return LessonCard(
+      id: json['id'] as String,
+      title: json['title'] as String,
+      body: json['body'] as String,
+      imagePath: json['imagePath'] as String?,
+      article: json['article'] as String,
+    );
+  }
 }

@@ -12,4 +12,16 @@ class LearningTopic {
     this.iconPath,
     required this.points,
   });
+
+  factory LearningTopic.fromJson(Map<String, dynamic> json) {
+    final pointsJson = json['points'] as List<dynamic>;
+    return LearningTopic(
+      id: json['id'] as String,
+      title: json['title'] as String,
+      iconPath: json['iconPath'] as String?,
+      points: pointsJson
+          .map((p) => LearningPoint.fromJson(p as Map<String, dynamic>))
+          .toList(),
+    );
+  }
 }

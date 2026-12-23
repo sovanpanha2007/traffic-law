@@ -8,6 +8,18 @@ abstract class LearningPoint {
   final String title;
 
   const LearningPoint({required this.id, required this.title});
+
+  factory LearningPoint.fromJson(Map<String, dynamic> json) {
+    final type = json['type'] as String;
+    switch (type) {
+      case 'lesson':
+        return LessonPoint.fromJson(json);
+      case 'quiz':
+        return QuizPoint.fromJson(json);
+      default:
+        throw ArgumentError('Unknown point type: $type');
+    }
+  }
 }
 
 class LessonPoint extends LearningPoint {
@@ -18,6 +30,16 @@ class LessonPoint extends LearningPoint {
     required super.title,
     required this.cards,
   });
+
+  factory LessonPoint.fromJson(Map<String, dynamic> json) {
+    return LessonPoint(
+      id: json['id'] as String,
+      title: json['title'] as String,
+      cards: (json['cards'] as List<dynamic>)
+          .map((c) => LessonCard.fromJson(c as Map<String, dynamic>))
+          .toList(),
+    );
+  }
 
   // check setup: card ids are unique
   void validate() => requireUniqueIds(cards.map((c) => c.id), 'card id');
@@ -44,4 +66,12 @@ class QuizPoint extends LearningPoint {
     required super.title,
     required this.quiz,
   });
+
+  factory QuizPoint.fromJson(Map<String, dynamic> json) {
+    return QuizPoint(
+      id: json['id'] as String,
+      title: json['title'] as String,
+      quiz: Quiz.fromJson(json['quiz'] as Map<String, dynamic>),
+    );
+  }
 }

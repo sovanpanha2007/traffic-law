@@ -7,10 +7,10 @@
 | Item | Decision | Status |
 |---|---|---|
 | Style | Dark blue + white: calm, official, trustworthy | ✅ |
-| Font | **Kantumruy Pro** (Khmer and English), files bundled in the app | ✅ |
+| Font | Flutter default font (Kantumruy Pro dropped with Khmer, D-002) | ✅ |
 | Figma frame | **390 × 844** (iPhone 14 size, fits most Android phones too) | ✅ |
 | Prototype | Clickable Figma prototype, all 9 screens, due **Sun Nov 8** | ✅ |
-| App language | Khmer only (English is a nice-to-have) | ✅ |
+| App language | English only | ✅ |
 
 ## 2. Colors 📝
 
@@ -32,7 +32,7 @@ All text/background pairs below pass **WCAG AA** (an accessibility rule: contras
 
 ## 3. Typography (text styles) 📝
 
-Khmer has vowels and subscript letters above and below the line, so it needs **more line height** than English. Use 1.5 or more, or the letters get cut off.
+Line height 1.5 or more keeps long explanations easy to read.
 
 | Style | Size | Weight | Line height | Use |
 |---|---|---|---|---|
@@ -42,7 +42,7 @@ Khmer has vowels and subscript letters above and below the line, so it needs **m
 | `label` | 14 | Medium | 1.5 | Buttons, chips, tags |
 | `caption` | 13 | Regular | 1.5 | Small info ("Question 3/10") |
 
-Minimum size: 13. Never write Khmer below 13 pt.
+Minimum size: 13.
 
 ## 4. Spacing, shape, touch 📝
 
@@ -63,7 +63,7 @@ Minimum size: 13. Never write Khmer below 13 pt.
 | **Sign card** | Sign image + name below | default, pressed | Sign grid |
 | **Category chip** | Rounded label | selected (`primaryLight`), not selected | Sign categories |
 | **Topic tile** | Topic name + progress bar + % + optional "weak" tag | not started, in progress, weak | Topic list, My Progress |
-| **Answer option** | Full-width box with letter (ក ខ គ ឃ) + text | default, selected, **correct ✓**, **wrong ✗**, disabled | Question screen |
+| **Answer option** | Full-width box with number (1 2 3 4) + text, or a numbered image card in a 2-column grid | default, selected, **correct ✓**, **wrong ✗**, disabled | Question screen |
 | **Explanation box** | `surface` box, 💡 icon, explanation text, "Law page 21" link (nice-to-have) | – | Question screen, mistakes list |
 | **Primary button** | Full width, `primary`, white text, height 52 | enabled, disabled, pressed | Next, Start, Try again |
 | **Secondary button** | White, `primary` border and text | enabled, pressed | My Progress, Reset |
@@ -71,8 +71,6 @@ Minimum size: 13. Never write Khmer below 13 pt.
 | **Confirm dialog** | Title + message + Cancel / Confirm | – | Quit quiz, reset progress |
 
 ## 6. Screens (wireframes) 📝
-
-In the app, all labels are in Khmer. They are written in English here so both of us can review quickly.
 
 ### Flagship screen: Question (design this first, Thu Nov 5)
 
@@ -185,6 +183,6 @@ Empty state: "No results yet" + [Start a quiz]
 
 ## 8. Open questions for our next design talk
 1. Approve the color hex values? (Section 2)
-2. Answer letters: Khmer **ក ខ គ ឃ** or **1 2 3 4**?
+2. ~~Answer letters~~ — decided: 1 2 3 4.
 3. App icon and name on the home screen: "Traffic Law KH" or a Khmer name?
 4. Sign categories: what are the exact official category names from your source?
