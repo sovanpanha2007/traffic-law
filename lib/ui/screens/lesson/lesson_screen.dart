@@ -8,7 +8,8 @@ import '../../theme/theme.dart';
 import '../../widgets/app_button.dart';
 import '../../widgets/lesson_card_view.dart';
 
-// Shows the cards of a lesson not yet known, front card first. Display only.
+// Shows the cards of a lesson not yet known, front card first.
+// Swipe left = known, swipe right = back of the stack. Kept in memory only.
 class LessonScreen extends StatefulWidget {
   const LessonScreen({super.key, required this.point, required this.known});
 
@@ -20,13 +21,34 @@ class LessonScreen extends StatefulWidget {
 }
 
 class _LessonScreenState extends State<LessonScreen> {
-  late final List<String> _stack = UserProgressService().startLessonRound(
+  final _service = UserProgressService();
+  late List<KnownCard> _known = widget.known;
+  late List<String> _stack = _service.startLessonRound(
     widget.point,
     widget.known,
   );
+  // New key per swipe, so a lone card swiped left can be shown again.
+  int _swipes = 0;
 
   LessonCard get _front =>
       widget.point.cards.firstWhere((c) => c.id == _stack.first);
+
+  void _onSwiped(DismissDirection direction) {
+    setState(() {
+      if (direction == DismissDirection.endToStart) {
+        _known = _service.markCardKnown(
+          known: _known,
+          point: widget.point,
+          cardId: _stack.first,
+          knownAt: DateTime.now(),
+        );
+        _stack = _service.swipeKnow(_stack);
+      } else {
+        _stack = _service.swipeDontKnow(_stack);
+      }
+      _swipes++;
+    });
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -41,7 +63,7 @@ class _LessonScreenState extends State<LessonScreen> {
             child: Padding(
               padding: const EdgeInsets.only(right: 16),
               child: _KnownPill(
-                known: widget.point.knownCardCount(widget.known),
+                known: widget.point.knownCardCount(_known),
                 total: widget.point.cards.length,
               ),
             ),
@@ -52,12 +74,19 @@ class _LessonScreenState extends State<LessonScreen> {
         padding: const EdgeInsets.all(16),
         child: _stack.isEmpty
             ? _AllKnown(onBack: () => Navigator.pop(context))
-            : Column(
-                children: [
-                  Expanded(child: LessonCardView(card: _front)),
-                  // Room for the swipe buttons (#24).
-                  const SizedBox(height: 96),
-                ],
+            : Center(
+                child: ConstrainedBox(
+                  constraints: BoxConstraints(
+                    maxWidth: 360,
+                    maxHeight: MediaQuery.sizeOf(context).height * 0.6,
+                  ),
+                  child: Dismissible(
+                    key: ValueKey('$_swipes-${_front.id}'),
+                    direction: DismissDirection.horizontal,
+                    onDismissed: _onSwiped,
+                    child: LessonCardView(card: _front),
+                  ),
+                ),
               ),
       ),
     );
@@ -75,15 +104,15 @@ class _KnownPill extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
       decoration: BoxDecoration(
-        color: AppTheme.correctBackground,
+        color: AppTheme.primary,
         borderRadius: BorderRadius.circular(16),
       ),
       child: Text(
-        'Known $known / $total',
+        ' $known / $total',
         style: const TextStyle(
           fontSize: 14,
-          color: AppTheme.correct,
           fontWeight: FontWeight.w600,
+          color: Colors.white
         ),
       ),
     );
