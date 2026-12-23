@@ -177,18 +177,23 @@ Empty state: "No results yet" + [Start a quiz]
 ### 10. Lesson card stack
 ```
 ┌──────────────────────────────┐
-│ ←  Lesson title  [Known 2 / 8]│
-│ ┌──────────────────────────┐ │
-│ │ Article 5                │ │
-│ │ [ image, only if set ]   │ │
-│ │ Card title               │ │
-│ │ Card body text …         │ │
-│ │ (scrolls if long)        │ │
-│ └──────────────────────────┘ │
+│ ←  Lesson title      [ 2 / 8 ]│
 │                              │
-│  (empty space: swipe buttons │
-│   come in #24)               │
+│   ┌──────────────────────┐   │
+│   │ Article 5            │   │
+│   │ [ image, only if set ]│  │
+│   │ Card title           │   │
+│   │ Card body text …     │   │
+│   │ (scrolls if long)    │   │
+│   └──────────────────────┘   │
+│  ← swipe left = known        │
+│    swipe right = back of     │
+│    the stack (no buttons yet,│
+│    see #33)                  │
 └──────────────────────────────┘
+Card: centered box, max width 360, 60% of screen height.
+Last card swiped left: lesson is done, then "All cards known" + [Back]
+Reopen: only cards not yet known, in law order
 Empty (0 cards, or all known): "All cards known" + [Back]
 Missing image: grey icon placeholder
 ```

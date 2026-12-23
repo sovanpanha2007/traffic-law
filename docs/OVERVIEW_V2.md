@@ -25,7 +25,7 @@ Pick a topic → read a lesson → take its quiz → pass → next point unlocks
 ## 4. Rules in the code
 
 - A point unlocks when the point before it is completed. The first one is always open.
-- A lesson is completed when it is marked as done.
+- A lesson is completed when every card is known (the last card is swiped left). It is recorded once.
 - A quiz point is completed when the attempt is passed. The pass mark is always **80%**.
 - Every question must be answered before submitting, unless time is up. Then the quiz is submitted as it is and unanswered questions count as wrong.
 - A quiz needs at least one question.
