@@ -247,15 +247,15 @@ Empty state: "No results yet" + [Start a quiz]
 │   │ Card body text …     │   │
 │   │ (scrolls if long)    │   │
 │   └──────────────────────┘   │
-│  ← swipe left = known        │
-│    swipe right = back of     │
-│    the stack (no buttons yet,│
-│    see #33)                  │
+│ [ Don't know ]  [  Know  ]   │
+│  swipe left = known          │
+│  swipe right = back of stack │
 └──────────────────────────────┘
 Card: centered box, max width 360, 60% of screen height.
 Swipe: the card follows the finger, tilts and fades; the next card shows behind it.
 Let go before 40% of the width (and no fling): the card springs back.
-Last card swiped left: lesson is done, then "All cards known" + [Back]
+Buttons: Don't know (left), Know (right). Know = swipe left, Don't know = swipe right. Hidden when the stack is empty.
+Last card known (swipe or button): lesson is done, then "All cards known" + [Back]
 Reopen: only cards not yet known, in law order
 Empty (0 cards, or all known): "All cards known" + [Back]
 Missing image: grey icon placeholder

@@ -10,7 +10,7 @@ import '../../widgets/app_button.dart';
 import '../../widgets/lesson_card_view.dart';
 
 // Shows the cards of a lesson not yet known, front card first.
-// Swipe left = known, swipe right = back of the stack.
+// Swipe left or tap Know = known; swipe right or tap Don't know = back of the stack.
 // Saving is the caller's job: onChanged reports the lists after each known card.
 class LessonScreen extends StatefulWidget {
   const LessonScreen({
@@ -97,21 +97,51 @@ class _LessonScreenState extends State<LessonScreen> {
         padding: const EdgeInsets.all(16),
         child: _stack.isEmpty
             ? _AllKnown(onBack: () => Navigator.pop(context))
-            : Center(
-                child: ConstrainedBox(
-                  constraints: BoxConstraints(
-                    maxWidth: 360,
-                    maxHeight: MediaQuery.sizeOf(context).height * 0.6,
+            : Column(
+                children: [
+                  Expanded(
+                    child: Center(
+                      child: ConstrainedBox(
+                        constraints: BoxConstraints(
+                          maxWidth: 360,
+                          maxHeight: MediaQuery.sizeOf(context).height * 0.6,
+                        ),
+                        child: _SwipeCard(
+                          key: ValueKey('$_swipes-${_front.id}'),
+                          onSwiped: _onSwiped,
+                          behind: _stack.length > 1
+                              ? LessonCardView(card: _next)
+                              : null,
+                          child: LessonCardView(card: _front),
+                        ),
+                      ),
+                    ),
                   ),
-                  child: _SwipeCard(
-                    key: ValueKey('$_swipes-${_front.id}'),
-                    onSwiped: _onSwiped,
-                    behind: _stack.length > 1
-                        ? LessonCardView(card: _next)
-                        : null,
-                    child: LessonCardView(card: _front),
+                  const SizedBox(height: 16),
+                  Center(
+                    child: ConstrainedBox(
+                      constraints: const BoxConstraints(maxWidth: 360),
+                      child: Row(
+                        children: [
+                          Expanded(
+                            child: AppButton(
+                              "Don't know",
+                              outlined: true,
+                              onTap: () => _onSwiped(false),
+                            ),
+                          ),
+                          const SizedBox(width: 12),
+                          Expanded(
+                            child: AppButton(
+                              'Know',
+                              onTap: () => _onSwiped(true),
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
                   ),
-                ),
+                ],
               ),
       ),
     );
