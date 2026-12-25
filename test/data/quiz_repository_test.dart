@@ -5,11 +5,11 @@ import 'package:traffic_law/service/user_progress_service.dart';
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
 
-  test('loadQuiz loads the 10 questions from the asset', () async {
+  test('loadQuiz loads the 20 questions from the asset', () async {
     final quiz = await QuizRepository().loadQuiz();
 
     expect(quiz.id, 'quiz-law-batch1');
-    expect(quiz.questions.length, 10);
+    expect(quiz.questions.length, 20);
     expect(() => UserProgressService().validateQuiz(quiz), returnsNormally);
   });
 }

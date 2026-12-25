@@ -1,6 +1,6 @@
 {
   "draft": true,
-  "source": "github.com/rinn7e/cambodia-law-dataset, Law on Road Traffic (2017)",
+  "source": "github.com/rinn7e/cambodia-law-dataset, Law on Road Traffic (2017); sign pictures and meanings: Wikimedia Commons, see docs/SIGN_CREDITS.md",
   "id": "quiz-law-batch1",
   "type": "topic",
   "questions": [
@@ -26,7 +26,8 @@
         }
       ],
       "correctOptionId": "c",
-      "explanation": "Article 6: Command signals of traffic agents have priority over traffic lights, road markings, road traffic signboards, and all traffic regulations."
+      "explanation": "Article 6: Command signals of traffic agents have priority over traffic lights, road markings, road traffic signboards, and all traffic regulations.",
+      "lessonPointId": "traffic-signs-lesson"
     },
     {
       "id": "law-002",
@@ -50,7 +51,8 @@
         }
       ],
       "correctOptionId": "a",
-      "explanation": "Article 7: Driving all types of vehicles in the Kingdom of Cambodia must always keep to the right. Every moving vehicle on the road must have a driver."
+      "explanation": "Article 7: Driving all types of vehicles in the Kingdom of Cambodia must always keep to the right. Every moving vehicle on the road must have a driver.",
+      "lessonPointId": "lanes-and-speed-lesson"
     },
     {
       "id": "law-003",
@@ -74,7 +76,8 @@
         }
       ],
       "correctOptionId": "b",
-      "explanation": "Article 8: Motor vehicles with cylinder capacity exceeding 125 (one hundred twenty-five) cubic centimeters or electric power exceeding 11 (eleven) kilowatts. For motor vehicles with cylinder capacity up to 125 (one hundred twenty-five) cubic centimeters or electric power up to 11 (eleven) kilowatts, drivers are not required to hold a driving license, but must be at least 15 (fifteen) years of age or older, holding a Khmer Nationality Identification Card or any identification document."
+      "explanation": "Article 8: Motor vehicles with cylinder capacity exceeding 125 (one hundred twenty-five) cubic centimeters or electric power exceeding 11 (eleven) kilowatts. For motor vehicles with cylinder capacity up to 125 (one hundred twenty-five) cubic centimeters or electric power up to 11 (eleven) kilowatts, drivers are not required to hold a driving license, but must be at least 15 (fifteen) years of age or older, holding a Khmer Nationality Identification Card or any identification document.",
+      "lessonPointId": "before-driving-lesson"
     },
     {
       "id": "law-004",
@@ -98,7 +101,8 @@
         }
       ],
       "correctOptionId": "a",
-      "explanation": "Article 8: It is prohibited to drink alcohol that leads to an alcohol rate starting from 0.25 (zero point two five) milligrams per liter of air, or starting from 0.50 (zero point five zero) grams per liter of blood and above."
+      "explanation": "Article 8: It is prohibited to drink alcohol that leads to an alcohol rate starting from 0.25 (zero point two five) milligrams per liter of air, or starting from 0.50 (zero point five zero) grams per liter of blood and above.",
+      "lessonPointId": "before-driving-lesson"
     },
     {
       "id": "law-005",
@@ -122,7 +126,8 @@
         }
       ],
       "correctOptionId": "d",
-      "explanation": "Article 8: It is prohibited to use a telephone while driving a vehicle without a hands-free device."
+      "explanation": "Article 8: It is prohibited to use a telephone while driving a vehicle without a hands-free device.",
+      "lessonPointId": "before-driving-lesson"
     },
     {
       "id": "law-006",
@@ -146,7 +151,8 @@
         }
       ],
       "correctOptionId": "b",
-      "explanation": "Article 8: Motorcycles may carry two people and can add one child. Drivers of motorcycles and passengers, as well as children aged 3 (three) years and above, must wear safety helmets properly. Drivers of tricycles and drivers of motorcycles with trailers must wear safety helmets properly."
+      "explanation": "Article 8: Motorcycles may carry two people and can add one child. Drivers of motorcycles and passengers, as well as children aged 3 (three) years and above, must wear safety helmets properly. Drivers of tricycles and drivers of motorcycles with trailers must wear safety helmets properly.",
+      "lessonPointId": "before-driving-lesson"
     },
     {
       "id": "law-007",
@@ -170,11 +176,13 @@
         }
       ],
       "correctOptionId": "c",
-      "explanation": "Article 8: Children under 10 (ten) years of age are prohibited from sitting in the front seat of a car."
+      "explanation": "Article 8: Children under 10 (ten) years of age are prohibited from sitting in the front seat of a car.",
+      "lessonPointId": "before-driving-lesson"
     },
     {
       "id": "law-008",
       "text": "What does a yellow traffic light mean?",
+      "imagePath": "assets/images/signs/w1-42.png",
       "options": [
         {
           "id": "a",
@@ -194,7 +202,8 @@
         }
       ],
       "correctOptionId": "c",
-      "explanation": "Article 11: A yellow traffic light indicates caution and the requirement to stop; a green light indicates permission for vehicles to proceed; a red light indicates an absolute prohibition to proceed."
+      "explanation": "Article 11: A yellow traffic light indicates caution and the requirement to stop; a green light indicates permission for vehicles to proceed; a red light indicates an absolute prohibition to proceed.",
+      "lessonPointId": "right-of-way-lesson"
     },
     {
       "id": "law-009",
@@ -218,11 +227,13 @@
         }
       ],
       "correctOptionId": "a",
-      "explanation": "Article 11: A red traffic light is a prohibition to proceed; drivers must stop in front of the solid stop line across the roadway or in front of the pedestrian crossing markings. If there is no obstacle ahead, the rightmost vehicle may turn right with caution, except when there is a red arrow signal prohibiting right turns."
+      "explanation": "Article 11: A red traffic light is a prohibition to proceed; drivers must stop in front of the solid stop line across the roadway or in front of the pedestrian crossing markings. If there is no obstacle ahead, the rightmost vehicle may turn right with caution, except when there is a red arrow signal prohibiting right turns.",
+      "lessonPointId": "right-of-way-lesson"
     },
     {
       "id": "law-010",
       "text": "At a roundabout, unless marked otherwise, which way must you go round?",
+      "imagePath": "assets/images/signs/w1-16.png",
       "options": [
         {
           "id": "a",
@@ -242,7 +253,280 @@
         }
       ],
       "correctOptionId": "a",
-      "explanation": "Article 12: Drivers must bypass to the right side of any roundabout or traffic dividing island that forms an obstacle to the straight movement of the vehicle, unless otherwise specified."
+      "explanation": "Article 12: Drivers must bypass to the right side of any roundabout or traffic dividing island that forms an obstacle to the straight movement of the vehicle, unless otherwise specified.",
+      "lessonPointId": "right-of-way-lesson"
+    },
+    {
+      "id": "sign-001",
+      "text": "What must you do at this sign?",
+      "imagePath": "assets/images/signs/r3-01.png",
+      "options": [
+        {
+          "id": "a",
+          "text": "Slow down and drive through"
+        },
+        {
+          "id": "b",
+          "text": "Stop only if a vehicle is coming"
+        },
+        {
+          "id": "c",
+          "text": "Stop completely before the line"
+        },
+        {
+          "id": "d",
+          "text": "Sound the horn and go first"
+        }
+      ],
+      "correctOptionId": "c",
+      "explanation": "Article 21: At an intersection with a STOP sign, the driver must stop completely before the line across the road, and cross only when there is no danger.",
+      "lessonPointId": "priority-signs-lesson"
+    },
+    {
+      "id": "sign-002",
+      "text": "What does this sign mean?",
+      "imagePath": "assets/images/signs/r1-19.png",
+      "options": [
+        {
+          "id": "a",
+          "text": "No stopping"
+        },
+        {
+          "id": "b",
+          "text": "No parking"
+        },
+        {
+          "id": "c",
+          "text": "No entry"
+        },
+        {
+          "id": "d",
+          "text": "End of no parking"
+        }
+      ],
+      "correctOptionId": "b",
+      "explanation": "Sign R1-19: No parking. It has one red line. The no stopping sign has two crossed red lines.",
+      "lessonPointId": "parking-signs-lesson"
+    },
+    {
+      "id": "sign-003",
+      "text": "Which sign means no overtaking?",
+      "options": [
+        {
+          "id": "a",
+          "text": "End of no overtaking",
+          "imagePath": "assets/images/signs/r1-26.png"
+        },
+        {
+          "id": "b",
+          "text": "No stopping",
+          "imagePath": "assets/images/signs/r1-20.png"
+        },
+        {
+          "id": "c",
+          "text": "No entry",
+          "imagePath": "assets/images/signs/r1-04.png"
+        },
+        {
+          "id": "d",
+          "text": "No overtaking",
+          "imagePath": "assets/images/signs/r1-25.png"
+        }
+      ],
+      "correctOptionId": "d",
+      "explanation": "Sign R1-25: No overtaking. Article 19 also prohibits overtaking in places with this sign.",
+      "lessonPointId": "parking-signs-lesson"
+    },
+    {
+      "id": "sign-004",
+      "text": "What does this sign tell you to do at the intersection?",
+      "imagePath": "assets/images/signs/r3-02.png",
+      "options": [
+        {
+          "id": "a",
+          "text": "Give way"
+        },
+        {
+          "id": "b",
+          "text": "Go first"
+        },
+        {
+          "id": "c",
+          "text": "Turn around"
+        },
+        {
+          "id": "d",
+          "text": "Park on the right"
+        }
+      ],
+      "correctOptionId": "a",
+      "explanation": "Sign R3-02: Give way at the intersection. Article 21: let vehicles on the priority road go first.",
+      "lessonPointId": "priority-signs-lesson"
+    },
+    {
+      "id": "sign-005",
+      "text": "Which sign warns of a railway crossing with gates?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Railway crossing without gates",
+          "imagePath": "assets/images/signs/w1-28.png"
+        },
+        {
+          "id": "b",
+          "text": "Railway crossing with gates",
+          "imagePath": "assets/images/signs/w1-27.png"
+        },
+        {
+          "id": "c",
+          "text": "Road narrows",
+          "imagePath": "assets/images/signs/w1-18.png"
+        },
+        {
+          "id": "d",
+          "text": "Falling rocks",
+          "imagePath": "assets/images/signs/w1-39.png"
+        }
+      ],
+      "correctOptionId": "b",
+      "explanation": "Sign W1-27: Railway crossing with gates. The sign with a train means a railway crossing without gates.",
+      "lessonPointId": "crossing-signs-lesson"
+    },
+    {
+      "id": "sign-006",
+      "text": "What does this sign mean?",
+      "imagePath": "assets/images/signs/r1-20.png",
+      "options": [
+        {
+          "id": "a",
+          "text": "No parking, but stopping is allowed"
+        },
+        {
+          "id": "b",
+          "text": "Intersection ahead"
+        },
+        {
+          "id": "c",
+          "text": "No stopping"
+        },
+        {
+          "id": "d",
+          "text": "Road closed"
+        }
+      ],
+      "correctOptionId": "c",
+      "explanation": "Sign R1-20: No stopping. It has two crossed red lines. The no parking sign has only one.",
+      "lessonPointId": "parking-signs-lesson"
+    },
+    {
+      "id": "sign-007",
+      "text": "Which sign tells you to give way to traffic from the opposite direction?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Give way to traffic from the opposite direction",
+          "imagePath": "assets/images/signs/r3-07.png"
+        },
+        {
+          "id": "b",
+          "text": "Priority over traffic from the opposite direction",
+          "imagePath": "assets/images/signs/r3-08.png"
+        },
+        {
+          "id": "c",
+          "text": "Two-way traffic",
+          "imagePath": "assets/images/signs/w1-17.png"
+        },
+        {
+          "id": "d",
+          "text": "Main road",
+          "imagePath": "assets/images/signs/r3-05.png"
+        }
+      ],
+      "correctOptionId": "a",
+      "explanation": "Sign R3-07: Give way to all traffic from the opposite direction. The blue square sign (R3-08) means you have priority.",
+      "lessonPointId": "priority-signs-lesson"
+    },
+    {
+      "id": "sign-008",
+      "text": "What does this sign mean?",
+      "imagePath": "assets/images/signs/r1-41-50.png",
+      "options": [
+        {
+          "id": "a",
+          "text": "Minimum speed 50 km/h"
+        },
+        {
+          "id": "b",
+          "text": "End of the 50 km/h limit"
+        },
+        {
+          "id": "c",
+          "text": "Next town in 50 km"
+        },
+        {
+          "id": "d",
+          "text": "Maximum speed 50 km/h"
+        }
+      ],
+      "correctOptionId": "d",
+      "explanation": "Sign R1-41: Maximum speed limit, here 50 km/h.",
+      "lessonPointId": "limit-signs-lesson"
+    },
+    {
+      "id": "sign-009",
+      "text": "Which sign shows a minimum speed?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Maximum speed 50 km/h",
+          "imagePath": "assets/images/signs/r1-41-50.png"
+        },
+        {
+          "id": "b",
+          "text": "End of the 50 km/h speed limit",
+          "imagePath": "assets/images/signs/r1-42-50.png"
+        },
+        {
+          "id": "c",
+          "text": "Minimum speed 30 km/h",
+          "imagePath": "assets/images/signs/r2-17-30.png"
+        },
+        {
+          "id": "d",
+          "text": "Height limit 3.5 m",
+          "imagePath": "assets/images/signs/r1-09.png"
+        }
+      ],
+      "correctOptionId": "c",
+      "explanation": "Sign R2-17: Minimum speed limit, here 30 km/h. It is blue. The maximum speed sign has a red ring.",
+      "lessonPointId": "special-way-signs-lesson"
+    },
+    {
+      "id": "sign-010",
+      "text": "You see this sign and people are about to cross at the marked crossing. What must you do?",
+      "imagePath": "assets/images/signs/w1-34.png",
+      "options": [
+        {
+          "id": "a",
+          "text": "Sound the horn and continue"
+        },
+        {
+          "id": "b",
+          "text": "Stop and let them cross"
+        },
+        {
+          "id": "c",
+          "text": "Overtake the vehicle in front"
+        },
+        {
+          "id": "d",
+          "text": "Speed up to pass before them"
+        }
+      ],
+      "correctOptionId": "b",
+      "explanation": "Article 26: In all cases, the driver must stop when pedestrians are crossing or about to cross at a designated pedestrian crossing.",
+      "lessonPointId": "crossing-signs-lesson"
     }
   ]
 }
