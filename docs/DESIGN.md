@@ -22,7 +22,7 @@ All text/background pairs below pass **WCAG AA** (an accessibility rule: contras
 | `primaryLight` | `#1F4E8C` | Links, selected tab, progress bar fill | On white: 8.3 |
 | `background` | `#FFFFFF` | Screen background | – |
 | `surface` | `#F4F6FA` | Lesson cards, list tiles, explanation box | `primary` on it: 13.0 |
-| `line` | `#D5DCE6` | Dividers, empty part of the score bar, badge circle | Decoration only |
+| `line` | `#D5DCE6` | Dividers, empty part of the score bar, locked badge, locked frames | Decoration only |
 | `textMain` | `#1A1A1A` | Body text | On white: 17.4 |
 | `textSub` | `#5B6573` | Secondary text, captions | On white: 5.9 |
 | `correct` | `#1B7F3A` | Correct answer: border and icon on white | On white: 5.1 |
@@ -70,7 +70,9 @@ Minimum size: 13.
 | **Secondary button** | White, `primary` border and text | enabled, pressed | My Progress, Reset |
 | **Score summary** | Big "7 of 10", one line about passing, a solid bar with a "Pass" mark at 80%. Works for any number of questions. | passed, not passed | Quiz dashboard |
 | **Review tile** | Question text + › arrow, thin line below. No red. | to review, reviewed (grey with ✓) | Quiz dashboard |
-| **Badge image** | Grey X in a circle until the real badge pictures are ready | – | Pass screen, quiz dashboard |
+| **Badge image** | Round `primary` badge with a white ring, like a road sign. White X until the real badge pictures are ready. Locked: `line` colour with a lock. The screen gives the size. | earned, locked | Pass screen, quiz dashboard, Badges |
+| **Badge tile** | Card with a border: badge image, quiz title, then the score or "Locked". 3 in a row, 8 apart. | earned, locked | Badges |
+| **Certificate card** | Double frame, title, name on a line. Locked: grey, "Your name", and what is left to do. Earned: `primary` frame, holder name, practice-only text. | locked, earned | Badges |
 | **Empty state** | Icon + short message + one button | – | My Progress (no results), errors |
 | **Confirm dialog** | Title + message + Cancel / Confirm | – | Quit quiz, reset progress |
 
@@ -180,6 +182,39 @@ Minimum size: 13.
 - The badge is given as soon as the learner passes and is never lost. It keeps the attempt that earned it: "Earned on attempt 2 with 9 of 10".
 - Failed retry after the badge: "Attempt 3. Below the 8 needed to pass.", never "Not passed yet".
 - Before the first quiz: number of questions, time, pass score, and "Start quiz".
+
+### 8c. Badges → Badge details
+```
+┌──────────────────────────────┐   ┌──────────────────────────────┐
+│ Badges                       │   │ (Badges, dimmed)             │
+│ Total XP                     │   │┌────────────────────────────┐│
+│ 2625                         │   ││           (lock)           ││
+│ ▬▬▬ ▬▬▬ ▬▬▬ ─── ─── ───      │   ││      Road signs Badge      ││
+│ 3 of 6 badges                │   ││  Get 8 of 10 right in this ││
+├──────────────────────────────┤   ││  quiz to earn the badge.   ││
+│ Your badges                  │   ││ [       Go to quiz       ] ││
+│ ┌──────┐ ┌────────┐ ┌──────┐ │   │└────────────────────────────┘│
+│ │ (X)  │ │  (X)   │ │ (X)  │ │   └──────────────────────────────┘
+│ │Speed │ │Right of│ │Park- │ │
+│ │      │ │  way   │ │ing   │ │
+│ │9of10 │ │ 9of10  │ │9of10 │ │
+│ └──────┘ └────────┘ └──────┘ │
+│ (3 more cards, locked)       │
+│ Certificate                  │
+│ ╔══════════════════════════╗ │
+│ ║ (lock) Certificate of    ║ │
+│ ║        Completion        ║ │
+│ ║        Your name         ║ │
+│ ║     ───────────────      ║ │
+│ ║ Pass 3 more quizzes,     ║ │
+│ ║ then the final exam.     ║ │
+│ ╚══════════════════════════╝ │
+└──────────────────────────────┘
+```
+- The top bar goes on into a `primary` header with the XP and a road line: one dash for each badge, white when earned.
+- Will be a tab in the bottom bar. Not linked from the quiz dashboard, so nothing opens it yet.
+- One badge for each quiz. XP comes only from quizzes. No streak.
+- Earned badge details: "Earned with 9 of 10 on 25/12/2026" and "Close".
 
 ### 9. My Progress
 ```

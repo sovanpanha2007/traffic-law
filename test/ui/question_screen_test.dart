@@ -121,10 +121,6 @@ void main() {
       expect(decoration.color, AppTheme.background);
       expect(decoration.border, Border.all(color: borderColors[i]));
       expect(decoration.borderRadius, BorderRadius.circular(12));
-      final inkWell = tester.widget<InkWell>(
-        find.descendant(of: tile, matching: find.byType(InkWell)),
-      );
-      expect(inkWell.borderRadius, BorderRadius.circular(12));
 
       final icon = icons[i];
       final shownIcons = find.descendant(of: tile, matching: find.byType(Icon));

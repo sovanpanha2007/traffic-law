@@ -36,55 +36,35 @@ class ScoreSummary extends StatelessWidget {
           style: const TextStyle(fontSize: 16, color: AppTheme.textSub),
         ),
         const SizedBox(height: 12),
-        LayoutBuilder(
-          builder: (context, constraints) {
-            final passX = constraints.maxWidth * Quiz.passPercent / 100;
-            return Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                SizedBox(
-                  height: 16,
-                  child: Stack(
-                    alignment: Alignment.center,
-                    children: [
-                      LinearProgressIndicator(
-                        value: correct / total,
-                        minHeight: 8,
-                        color: AppTheme.primary,
-                        backgroundColor: AppTheme.line,
-                        borderRadius: BorderRadius.circular(4),
-                      ),
-                      Positioned(
-                        left: passX - 2,
-                        top: 0,
-                        bottom: 0,
-                        child: Container(
-                          width: 4,
-                          decoration: BoxDecoration(
-                            color: AppTheme.textSub,
-                            border: Border.symmetric(
-                              vertical: BorderSide(color: AppTheme.background),
-                            ),
-                          ),
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-                Padding(
-                  padding: EdgeInsets.only(left: passX - 30),
-                  child: const SizedBox(
-                    width: 60,
-                    child: Text(
-                      'Pass',
-                      textAlign: TextAlign.center,
-                      style: TextStyle(fontSize: 13, color: AppTheme.textSub),
-                    ),
-                  ),
-                ),
-              ],
-            );
-          },
+        // Each part of the bar is as wide as its number of questions.
+        Row(
+          children: [
+            if (correct > 0)
+              Expanded(
+                flex: correct,
+                child: Container(height: 8, color: AppTheme.primary),
+              ),
+            if (correct < total)
+              Expanded(
+                flex: total - correct,
+                child: Container(height: 8, color: AppTheme.line),
+              ),
+          ],
+        ),
+        // The pass mark, under the bar at 80%.
+        Row(
+          children: [
+            const Expanded(
+              flex: Quiz.passPercent,
+              child: Text(
+                'Pass ',
+                textAlign: TextAlign.end,
+                style: TextStyle(fontSize: 13, color: AppTheme.textSub),
+              ),
+            ),
+            Container(width: 2, height: 16, color: AppTheme.textSub),
+            const Expanded(flex: 100 - Quiz.passPercent, child: SizedBox()),
+          ],
         ),
       ],
     );

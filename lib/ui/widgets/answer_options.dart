@@ -4,7 +4,7 @@ import '../../model/quiz/question.dart';
 import 'answer_option_tile.dart';
 import 'image_answer_tile.dart';
 
-// The options of a question: a 2-column grid when any option has an image,
+// The options of a question: rows of 2 pictures when any option has an image,
 // otherwise a list of text tiles. onOptionTap null = not tappable.
 class AnswerOptions extends StatelessWidget {
   const AnswerOptions({
@@ -50,16 +50,28 @@ class AnswerOptions extends StatelessWidget {
       }
     }
 
-    if (!hasImages) return Column(children: tiles);
+    if (!hasImages) {
+      return Column(children: tiles);
+    }
 
-    return GridView.count(
-      crossAxisCount: 2,
-      padding: const EdgeInsets.only(bottom: 12), // same gap as text tiles
-      shrinkWrap: true,
-      physics: const NeverScrollableScrollPhysics(),
-      mainAxisSpacing: 12,
-      crossAxisSpacing: 12,
-      children: tiles,
-    );
+    // Rows of 2 pictures. An odd last picture gets an empty place next to it.
+    List<Widget> rows = [];
+    for (int i = 0; i < tiles.length; i += 2) {
+      rows.add(
+        Padding(
+          padding: const EdgeInsets.only(bottom: 12), // same gap as text tiles
+          child: Row(
+            children: [
+              Expanded(child: tiles[i]),
+              const SizedBox(width: 12),
+              Expanded(
+                child: i + 1 < tiles.length ? tiles[i + 1] : const SizedBox(),
+              ),
+            ],
+          ),
+        ),
+      );
+    }
+    return Column(children: rows);
   }
 }

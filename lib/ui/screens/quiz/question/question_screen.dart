@@ -49,8 +49,12 @@ class _QuestionScreenState extends State<QuestionScreen> {
       startedAt: DateTime.now(),
     );
     timer = Timer.periodic(const Duration(seconds: 1), (t) {
-      setState(() => secondsLeft--);
-      if (secondsLeft <= 0) autoSubmit();
+      setState(() {
+        secondsLeft--;
+      });
+      if (secondsLeft <= 0) {
+        autoSubmit();
+      }
     });
   }
 
@@ -122,14 +126,15 @@ class _QuestionScreenState extends State<QuestionScreen> {
     }
     final correct = result.correctCount;
     final total = widget.quiz.questions.length;
-    final passed = widget.quiz.isPassedBy(result);
+    Widget resultScreen;
+    if (widget.quiz.isPassedBy(result)) {
+      resultScreen = PassScreen(correct: correct, total: total);
+    } else {
+      resultScreen = FailScreen(correct: correct, total: total);
+    }
     Navigator.pushReplacement(
       context,
-      MaterialPageRoute(
-        builder: (context) => passed
-            ? PassScreen(correct: correct, total: total)
-            : FailScreen(correct: correct, total: total),
-      ),
+      MaterialPageRoute(builder: (context) => resultScreen),
     );
   }
 

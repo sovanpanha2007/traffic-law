@@ -14,7 +14,7 @@ class ScoreCircle extends StatelessWidget {
       width: 160,
       height: 160,
       decoration: BoxDecoration(
-        shape: BoxShape.circle,
+        borderRadius: BorderRadius.circular(80), // half the size = a circle
         border: Border.all(color: AppTheme.primary, width: 6),
       ),
       child: Column(

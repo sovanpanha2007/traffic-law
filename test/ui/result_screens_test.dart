@@ -60,8 +60,14 @@ void main() {
     final viewShape = tester.widget<ElevatedButton>(viewBoard).style!.shape!;
     final reviewShape = tester.widget<OutlinedButton>(review).style!.shape!;
 
-    expect(viewShape.resolve({}), isA<StadiumBorder>());
-    expect(reviewShape.resolve({}), isA<StadiumBorder>());
+    expect(
+      viewShape.resolve({}),
+      RoundedRectangleBorder(borderRadius: BorderRadius.circular(40)),
+    );
+    expect(
+      reviewShape.resolve({}),
+      RoundedRectangleBorder(borderRadius: BorderRadius.circular(40)),
+    );
     expect(tester.getSize(viewBoard), tester.getSize(review));
   });
 
