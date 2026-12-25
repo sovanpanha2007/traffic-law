@@ -6,9 +6,14 @@ import 'asset_image_box.dart';
 
 // One lesson card: article, title, optional image, and a body that scrolls when long.
 class LessonCardView extends StatelessWidget {
-  const LessonCardView({super.key, required this.card});
+  const LessonCardView({
+    super.key,
+    required this.card,
+    this.color = AppTheme.surface,
+  });
 
   final LessonCard card;
+  final Color color;
 
   @override
   Widget build(BuildContext context) {
@@ -17,7 +22,7 @@ class LessonCardView extends StatelessWidget {
       width: double.infinity,
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
-        color: AppTheme.surface,
+        color: color,
         borderRadius: BorderRadius.circular(20),
       ),
       child: Center(

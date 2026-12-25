@@ -5,6 +5,7 @@ import 'package:traffic_law/model/learning/learning_point.dart';
 import 'package:traffic_law/model/learning/learning_progress.dart';
 import 'package:traffic_law/model/learning/lesson_card.dart';
 import 'package:traffic_law/ui/screens/lesson/lesson_screen.dart';
+import 'package:traffic_law/ui/theme/theme.dart';
 import 'package:traffic_law/ui/widgets/lesson_card_view.dart';
 
 import '../support/fixtures.dart';
@@ -309,6 +310,44 @@ void main() {
 
       expect(tester.getCenter(find.text('Card 1')), start);
       expect(pill(0, 3), findsOneWidget);
+    });
+
+    Color cardColor(WidgetTester tester) =>
+        tester.widget<LessonCardView>(front()).color;
+
+    testWidgets('dragging left turns the card green, stronger when further', (
+      tester,
+    ) async {
+      await pumpLesson(tester, lesson('l1'));
+      expect(cardColor(tester), AppTheme.surface);
+
+      final gesture = await tester.startGesture(tester.getCenter(front()));
+      await gesture.moveBy(const Offset(-60, 0));
+      await tester.pump();
+      final near = cardColor(tester);
+      await gesture.moveBy(const Offset(-60, 0));
+      await tester.pump();
+      final far = cardColor(tester);
+
+      expect(near.g, greaterThan(near.r));
+      expect(far.g - far.r, greaterThan(near.g - near.r));
+      await gesture.up();
+      await tester.pumpAndSettle();
+    });
+
+    testWidgets('dragging right turns the card red, spring back clears it', (
+      tester,
+    ) async {
+      await pumpLesson(tester, lesson('l1'));
+
+      final gesture = await tester.startGesture(tester.getCenter(front()));
+      await gesture.moveBy(const Offset(60, 0));
+      await tester.pump();
+      expect(cardColor(tester).r, greaterThan(cardColor(tester).g));
+
+      await gesture.up();
+      await tester.pumpAndSettle();
+      expect(cardColor(tester), AppTheme.surface);
     });
   });
 
