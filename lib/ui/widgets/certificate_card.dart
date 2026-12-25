@@ -3,65 +3,80 @@ import 'package:flutter/material.dart';
 import '../../model/achievement/certificate.dart';
 import '../theme/theme.dart';
 
-// The certificate, or how to get it while there is none.
+// The certificate with its double frame. While locked it is a grey preview
+// that says what is left to do.
 class CertificateCard extends StatelessWidget {
-  const CertificateCard({super.key, required this.certificate});
+  const CertificateCard({
+    super.key,
+    required this.certificate,
+    required this.quizzesLeft,
+  });
 
   final Certificate? certificate;
+  final int quizzesLeft; // quizzes to pass before the final exam
+
+  String get howToEarn {
+    if (quizzesLeft == 0) return 'Pass the final exam to get it.';
+    final quizzes = quizzesLeft == 1 ? 'quiz' : 'quizzes';
+    return 'Pass $quizzesLeft more $quizzes, then the final exam.';
+  }
 
   @override
   Widget build(BuildContext context) {
     final earned = certificate;
+    final color = earned == null ? AppTheme.textSub : AppTheme.primary;
+    final frame = earned == null ? AppTheme.line : AppTheme.primary;
+
     return Container(
-      width: double.infinity,
-      padding: const EdgeInsets.all(24),
+      padding: const EdgeInsets.all(6),
       decoration: BoxDecoration(
         color: earned == null ? AppTheme.surface : AppTheme.background,
         borderRadius: BorderRadius.circular(12),
-        border: earned == null
-            ? null
-            : Border.all(color: AppTheme.primary, width: 2),
+        border: Border.all(color: frame, width: 2),
       ),
-      child: Column(
-        children: [
-          Icon(
-            earned == null
-                ? Icons.lock_outline
-                : Icons.workspace_premium_outlined,
-            size: 32,
-            color: earned == null ? AppTheme.textSub : AppTheme.primary,
-          ),
-          const SizedBox(height: 8),
-          const Text(
-            Certificate.title,
-            textAlign: TextAlign.center,
-            style: TextStyle(fontSize: 16, fontWeight: FontWeight.w500),
-          ),
-          const SizedBox(height: 4),
-          if (earned == null)
-            const Text(
-              'Pass every quiz, then the final exam.',
-              textAlign: TextAlign.center,
-              style: TextStyle(fontSize: 14, color: AppTheme.textSub),
-            )
-          else ...[
+      child: Container(
+        padding: const EdgeInsets.all(16),
+        decoration: BoxDecoration(
+          borderRadius: BorderRadius.circular(6),
+          border: Border.all(color: frame),
+        ),
+        child: Column(
+          children: [
+            Icon(
+              earned == null ? Icons.lock_outline : Icons.workspace_premium,
+              size: 32,
+              color: color,
+            ),
+            const SizedBox(height: 4),
             Text(
-              earned.holderName,
+              Certificate.title,
               textAlign: TextAlign.center,
-              style: const TextStyle(
-                fontSize: 22,
+              style: TextStyle(
+                fontSize: 18,
                 fontWeight: FontWeight.bold,
-                color: AppTheme.primary,
+                color: color,
               ),
             ),
             const SizedBox(height: 8),
-            const Text(
-              Certificate.description,
+            Text(
+              earned == null ? 'Your name' : earned.holderName,
               textAlign: TextAlign.center,
-              style: TextStyle(fontSize: 13, color: AppTheme.textSub),
+              style: TextStyle(fontSize: 22, color: color),
+            ),
+            // the line under the name
+            Container(
+              width: 200,
+              height: 1,
+              margin: const EdgeInsets.only(top: 4, bottom: 12),
+              color: color,
+            ),
+            Text(
+              earned == null ? howToEarn : Certificate.description,
+              textAlign: TextAlign.center,
+              style: const TextStyle(fontSize: 14, color: AppTheme.textSub),
             ),
           ],
-        ],
+        ),
       ),
     );
   }

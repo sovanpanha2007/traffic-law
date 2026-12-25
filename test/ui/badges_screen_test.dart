@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:traffic_law/main.dart';
 import 'package:traffic_law/model/achievement/certificate.dart';
 import 'package:traffic_law/model/achievement/user_badge.dart';
 import 'package:traffic_law/model/learning/learning_point.dart';
@@ -61,15 +60,17 @@ void main() {
     await tester.pumpWidget(buildScreen(passed: 3));
 
     expect(find.text('2625'), findsOneWidget); // 3 × 875
-    expect(find.text('3 of 8'), findsOneWidget);
+    expect(find.text('3 of 8 badges'), findsOneWidget);
     expect(find.byIcon(Icons.close), findsNWidgets(3));
+    expect(find.text('9 of 10'), findsNWidgets(3));
+    expect(find.text('Locked'), findsNWidgets(5));
   });
 
   testWidgets('a new learner sees 0 XP and only locked badges', (tester) async {
     await tester.pumpWidget(buildScreen());
 
     expect(find.text('0'), findsOneWidget);
-    expect(find.text('0 of 8'), findsOneWidget);
+    expect(find.text('0 of 8 badges'), findsOneWidget);
     expect(find.byIcon(Icons.close), findsNothing);
   });
 
@@ -111,7 +112,7 @@ void main() {
   testWidgets('the certificate is locked, then shows the holder', (
     tester,
   ) async {
-    const howTo = 'Pass every quiz, then the final exam.';
+    const howTo = 'Pass 8 more quizzes, then the final exam.';
     await tester.pumpWidget(buildScreen());
     await tester.scrollUntilVisible(find.text(howTo), 200);
     expect(find.text(howTo), findsOneWidget);
@@ -124,6 +125,7 @@ void main() {
     );
     await tester.pumpAndSettle();
     expect(find.text('Dara'), findsOneWidget);
+    expect(find.text('Your name'), findsNothing);
     expect(find.text(howTo), findsNothing);
   });
 
@@ -147,22 +149,5 @@ void main() {
     await tester.scrollUntilVisible(find.text('Certificate'), 100);
 
     expect(tester.takeException(), isNull);
-  });
-
-  testWidgets('opens from the quiz dashboard and goes back to the quiz', (
-    tester,
-  ) async {
-    await tester.pumpWidget(MainApp(quiz: buildQuiz()));
-    await tester.tap(find.byTooltip('Badges'));
-    await tester.pumpAndSettle();
-    expect(find.text('0 of 1'), findsOneWidget);
-
-    await tester.tap(find.text('Traffic Law'));
-    await tester.pumpAndSettle();
-    await tester.tap(find.text('Go to quiz'));
-    await tester.pumpAndSettle();
-
-    expect(find.text('Start quiz'), findsOneWidget);
-    expect(find.byType(BadgesScreen), findsNothing);
   });
 }

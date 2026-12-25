@@ -15,15 +15,22 @@ class BadgeImage extends StatelessWidget {
     return Container(
       width: size,
       height: size,
+      padding: EdgeInsets.all(size / 14),
       decoration: BoxDecoration(
         shape: BoxShape.circle,
-        color: earned ? AppTheme.background : AppTheme.surface,
-        border: earned ? Border.all(color: AppTheme.primary, width: 2) : null,
+        color: earned ? AppTheme.primary : AppTheme.line,
       ),
-      child: Icon(
-        earned ? Icons.close : Icons.lock_outline,
-        size: earned ? size / 2 : size / 3,
-        color: earned ? AppTheme.primary : AppTheme.textSub,
+      // the thin ring inside the edge, like on a round road sign
+      child: Container(
+        decoration: BoxDecoration(
+          shape: BoxShape.circle,
+          border: Border.all(color: AppTheme.background, width: size / 28),
+        ),
+        child: Icon(
+          earned ? Icons.close : Icons.lock_outline,
+          size: earned ? size / 2 : size / 2.6,
+          color: earned ? AppTheme.background : AppTheme.textSub,
+        ),
       ),
     );
   }
