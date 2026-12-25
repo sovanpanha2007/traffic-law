@@ -4,6 +4,7 @@ import '../../../../model/quiz/question.dart';
 import '../../../theme/theme.dart';
 import '../../../widgets/answer_option_tile.dart';
 import '../../../widgets/answer_options.dart';
+import '../../../widgets/app_button.dart';
 import '../../../widgets/explanation_box.dart';
 import '../../../widgets/question_prompt.dart';
 
@@ -12,10 +13,12 @@ class ReviewScreen extends StatelessWidget {
     super.key,
     required this.question,
     required this.selectedOptionId, // null = not answered
+    required this.onMarkReviewed, // null = already reviewed, no button
   });
 
   final Question question;
   final String? selectedOptionId;
+  final VoidCallback? onMarkReviewed;
 
   AnswerState stateOf(AnswerOption option) {
     if (option.id == question.correctOptionId) return AnswerState.correct;
@@ -25,6 +28,8 @@ class ReviewScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final onMark = onMarkReviewed;
+
     return Scaffold(
       backgroundColor: AppTheme.background,
       appBar: AppBar(
@@ -59,6 +64,18 @@ class ReviewScreen extends StatelessWidget {
           ],
         ),
       ),
+      bottomNavigationBar: onMark == null
+          ? null
+          : SafeArea(
+              minimum: const EdgeInsets.all(16),
+              child: AppButton(
+                'Mark as reviewed',
+                onTap: () {
+                  onMark();
+                  Navigator.pop(context);
+                },
+              ),
+            ),
     );
   }
 }

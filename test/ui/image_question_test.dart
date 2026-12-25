@@ -2,12 +2,17 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:traffic_law/model/quiz/question.dart';
 import 'package:traffic_law/model/quiz/quiz.dart';
+import 'package:traffic_law/service/user_progress_service.dart';
+import 'package:traffic_law/ui/screens/quiz/dashboard/quiz_dashboard_screen.dart';
 import 'package:traffic_law/ui/screens/quiz/question/question_screen.dart';
 import 'package:traffic_law/ui/screens/quiz/review/review_screen.dart';
 import 'package:traffic_law/ui/theme/theme.dart';
 import 'package:traffic_law/ui/widgets/answer_option_tile.dart';
 import 'package:traffic_law/ui/widgets/asset_image_box.dart';
+import 'package:traffic_law/ui/widgets/explanation_box.dart';
 import 'package:traffic_law/ui/widgets/image_answer_tile.dart';
+
+import '../support/fixtures.dart';
 
 // The image files do not exist: the fallback icon is shown instead.
 const questionWithImage = Question(
@@ -39,11 +44,7 @@ Future<void> openQuestion(WidgetTester tester, Question question) async {
   final quiz = Quiz(id: 'quiz_1', questions: [question]);
   await tester.pumpWidget(
     MaterialApp(
-      home: QuestionScreen(
-        quiz: quiz,
-        onFinished: (attempt) {},
-        onReceiveBadge: () {},
-      ),
+      home: QuestionScreen(quiz: quiz, onFinished: (attempt) {}),
     ),
   );
   // Let the missing image fail to load so the fallback icon appears.
@@ -79,6 +80,10 @@ void main() {
     expect(find.byIcon(Icons.check_circle), findsOneWidget);
     expect(find.byIcon(Icons.cancel), findsNothing);
     expect(find.text('The first sign is stop.'), findsOneWidget);
+    final gap =
+        tester.getTopLeft(find.byType(ExplanationBox)).dy -
+        tester.getBottomLeft(find.byType(ImageAnswerTile).last).dy;
+    expect(gap, 12);
   });
 
   testWidgets('wrong image tap shows cross and check, second tap is ignored', (
@@ -173,6 +178,7 @@ void main() {
         home: ReviewScreen(
           question: questionWithImageOptions,
           selectedOptionId: 'b',
+          onMarkReviewed: null,
         ),
       ),
     );
@@ -186,11 +192,52 @@ void main() {
   testWidgets('review shows the question image above the text', (tester) async {
     await tester.pumpWidget(
       const MaterialApp(
-        home: ReviewScreen(question: questionWithImage, selectedOptionId: 'a'),
+        home: ReviewScreen(
+          question: questionWithImage,
+          selectedOptionId: 'a',
+          onMarkReviewed: null,
+        ),
       ),
     );
 
     expect(find.byType(AssetImageBox), findsOneWidget);
     expect(find.byType(GridView), findsNothing);
   });
+
+  testWidgets('screen readers hear picture numbers, not the answer', (
+    tester,
+  ) async {
+    final handle = tester.ensureSemantics();
+    await openQuestion(tester, questionWithImageOptions);
+
+    for (var i = 1; i <= 4; i++) {
+      expect(find.bySemanticsLabel(RegExp('Picture $i')), findsOneWidget);
+    }
+    expect(find.bySemanticsLabel(RegExp('Yield')), findsNothing);
+    handle.dispose();
+  });
+
+  for (final question in [questionWithImage, questionWithImageOptions]) {
+    testWidgets('"${question.text}" can be reviewed from the dashboard', (
+      tester,
+    ) async {
+      var quiz = Quiz(id: 'quiz_1', questions: [question]);
+      quiz = UserProgressService().recordAttempt(
+        quiz,
+        answerAll(quiz, correct: 0),
+      );
+      await tester.pumpWidget(
+        MaterialApp(home: QuizDashboardScreen(quiz: quiz)),
+      );
+
+      await tester.tap(find.text(question.text));
+      await tester.pumpAndSettle();
+      expect(find.byIcon(Icons.cancel), findsOneWidget);
+      expect(find.byIcon(Icons.check_circle), findsOneWidget);
+      await tester.tap(find.text('Mark as reviewed'));
+      await tester.pumpAndSettle();
+
+      expect(find.text('All mistakes reviewed'), findsOneWidget);
+    });
+  }
 }

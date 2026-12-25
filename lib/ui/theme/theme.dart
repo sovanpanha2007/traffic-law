@@ -5,6 +5,7 @@ class AppTheme {
   static const Color primaryLight = Color(0xFF1F4E8C);
   static const Color background = Color(0xFFFFFFFF);
   static const Color surface = Color(0xFFF4F6FA);
+  static const Color line = Color(0xFFD5DCE6);
   static const Color textMain = Color(0xFF1A1A1A);
   static const Color textSub = Color(0xFF5B6573);
   static const Color correct = Color(0xFF1B7F3A);

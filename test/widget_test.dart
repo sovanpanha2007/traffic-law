@@ -9,8 +9,7 @@ void main() {
     await tester.pumpWidget(MainApp(quiz: buildQuiz()));
 
     expect(find.text('Traffic Law Quiz'), findsOneWidget);
-    expect(find.text('No results yet'), findsOneWidget);
-    expect(find.text('Attempts: 0'), findsOneWidget);
-    expect(find.text('Attempt Quiz'), findsOneWidget);
+    expect(find.text('4 questions'), findsOneWidget);
+    expect(find.text('Start quiz'), findsOneWidget);
   });
 }

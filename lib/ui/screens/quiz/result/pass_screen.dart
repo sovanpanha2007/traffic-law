@@ -2,19 +2,14 @@ import 'package:flutter/material.dart';
 
 import '../../../theme/theme.dart';
 import '../../../widgets/app_button.dart';
+import '../../../widgets/badge_image.dart';
 import '../../../widgets/score_circle.dart';
 
 class PassScreen extends StatelessWidget {
-  const PassScreen({
-    super.key,
-    required this.correct,
-    required this.total,
-    required this.onReceiveBadge,
-  });
+  const PassScreen({super.key, required this.correct, required this.total});
 
   final int correct;
   final int total;
-  final VoidCallback onReceiveBadge;
 
   @override
   Widget build(BuildContext context) {
@@ -26,7 +21,7 @@ class PassScreen extends StatelessWidget {
           child: Column(
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
-              const Icon(Icons.emoji_events, size: 120, color: AppTheme.weak),
+              const BadgeImage(size: 120),
               const SizedBox(height: 8),
               const Text(
                 'Traffic Law Badge',
@@ -41,9 +36,8 @@ class PassScreen extends StatelessWidget {
               ScoreCircle(correct: correct, total: total),
               const SizedBox(height: 32),
               AppButton(
-                'Receive badge',
+                'Continue',
                 onTap: () {
-                  onReceiveBadge();
                   Navigator.pop(context);
                 },
               ),

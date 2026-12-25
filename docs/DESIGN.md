@@ -22,6 +22,7 @@ All text/background pairs below pass **WCAG AA** (an accessibility rule: contras
 | `primaryLight` | `#1F4E8C` | Links, selected tab, progress bar fill | On white: 8.3 |
 | `background` | `#FFFFFF` | Screen background | – |
 | `surface` | `#F4F6FA` | Lesson cards, list tiles, explanation box | `primary` on it: 13.0 |
+| `line` | `#D5DCE6` | Dividers, empty part of the score bar, badge circle | Decoration only |
 | `textMain` | `#1A1A1A` | Body text | On white: 17.4 |
 | `textSub` | `#5B6573` | Secondary text, captions | On white: 5.9 |
 | `correct` | `#1B7F3A` | Correct answer: border and icon on white | On white: 5.1 |
@@ -48,9 +49,9 @@ Minimum size: 13.
 
 - **Spacing scale:** 4 · 8 · 12 · 16 · 24 · 32 (use only these numbers)
 - **Screen side padding:** 16
-- **Corner radius:** 12 (cards, buttons, answer options), 8 (chips, tags)
+- **Corner radius:** fully rounded (buttons), 12 (cards, answer options), 8 (chips, tags)
 - **Touch targets:** at least **48 × 48** (easy to tap with a thumb)
-- **Shadows:** none or very light. Use the `surface` color to separate cards. Quiz tiles and the quiz stats card stay white.
+- **Shadows:** none or very light. Use the `surface` color to separate cards. Quiz tiles and the quiz dashboard stay white.
 - **Icons:** Material Icons (built into Flutter), outlined style
 
 ## 5. Reusable components 📝
@@ -67,6 +68,9 @@ Minimum size: 13.
 | **Explanation box** | `surface` box, 💡 icon, explanation text, "Law page 21" link (nice-to-have) | – | Question screen, mistakes list |
 | **Primary button** | Full width, `primary`, white text, height 52 | enabled, disabled, pressed | Next, Start, Try again |
 | **Secondary button** | White, `primary` border and text | enabled, pressed | My Progress, Reset |
+| **Score summary** | Big "7 of 10", one line about passing, a solid bar with a "Pass" mark at 80%. Works for any number of questions. | passed, not passed | Quiz dashboard |
+| **Review tile** | Question text + › arrow, thin line below. No red. | to review, reviewed (grey with ✓) | Quiz dashboard |
+| **Badge image** | Grey X in a circle until the real badge pictures are ready | – | Pass screen, quiz dashboard |
 | **Empty state** | Icon + short message + one button | – | My Progress (no results), errors |
 | **Confirm dialog** | Title + message + Cancel / Confirm | – | Quit quiz, reset progress |
 
@@ -154,6 +158,28 @@ Minimum size: 13.
 │ Parking        not started › │   │ [       My Progress       ]  │
 └──────────────────────────────┘   └──────────────────────────────┘
 ```
+
+### 8b. Quiz dashboard → Review
+```
+┌──────────────────────────────┐   ┌──────────────────────────────┐
+│ Traffic Law Quiz             │   │ ←  Review                    │
+│ 7 of 10                      │   │ (picture, only if set)       │
+│ Not passed yet. You need 8.. │   │ Question text                │
+│ ▓▓▓▓▓▓▓▓▓▓▓▓▓▓░░|░░░         │   │ [ answers: list, or 2-column │
+│                Pass          │   │   grid when they are images ]│
+│ (X) Badge, only when earned  │   │ 💡 Explanation               │
+│ Questions to review   3 left │   │                              │
+│ Question text              › │   │ [     Mark as reviewed     ] │
+│ ✓ Reviewed (1)             ⌄ │   └──────────────────────────────┘
+│ [        Try again         ] │
+└──────────────────────────────┘
+```
+- "Mark as reviewed" moves the question to "Reviewed". Back does not mark it. A new attempt starts a new list.
+- "Try again" is outlined while mistakes are left, filled when all are reviewed.
+- The score, bar and review list always show the latest attempt.
+- The badge is given as soon as the learner passes and is never lost. It keeps the attempt that earned it: "Earned on attempt 2 with 9 of 10".
+- Failed retry after the badge: "Attempt 3. Below the 8 needed to pass.", never "Not passed yet".
+- Before the first quiz: number of questions, time, pass score, and "Start quiz".
 
 ### 9. My Progress
 ```

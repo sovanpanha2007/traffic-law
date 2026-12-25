@@ -26,7 +26,10 @@ class UserAchievementService {
       throw StateError('Attempt ${attempt.id} did not pass quiz ${quiz.id}');
     }
     if (hasBadge(quiz.id, earned)) return earned;
-    return [...earned, UserBadge(quizId: quiz.id, earnedAt: earnedAt)];
+    return [
+      ...earned,
+      UserBadge(quizId: quiz.id, attemptId: attempt.id, earnedAt: earnedAt),
+    ];
   }
 
   Certificate issueCertificate({

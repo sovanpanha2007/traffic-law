@@ -40,6 +40,9 @@ class Quiz {
     QuizType.finalExam => finalExamTimeLimit,
   };
 
+  // correct answers needed to pass, rounded up
+  int get passCount => (questions.length * passPercent / 100).ceil();
+
   // passed = submitted and at least passPercent correct
   bool isPassedBy(QuizAttempt attempt) {
     final total = questions.length;

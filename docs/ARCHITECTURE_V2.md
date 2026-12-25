@@ -122,7 +122,7 @@ Progress is a list of `LearningProgress` records. `completeLesson` and `recordQu
 | Method | In simple words |
 |---|---|
 | `hasBadge` | Is the badge for this quiz earned? |
-| `awardBadge` | Add the badge after a passed topic quiz; an existing badge is kept, never added twice |
+| `awardBadge` | Add the badge after a passed topic quiz; an existing badge is kept, never added twice. The badge stores the id of the attempt that earned it |
 | `issueCertificate` | Make the certificate after a passed final exam; the name must not be empty |
 | `attemptExp` | EXP of one try: combo streak in question order (25, 50, 75, 100, then 125 each); 0 if failed or final exam |
 | `totalExp` | Sum of the best try of each quiz; worked out each time, not saved |

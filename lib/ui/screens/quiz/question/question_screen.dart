@@ -21,12 +21,10 @@ class QuestionScreen extends StatefulWidget {
     super.key,
     required this.quiz,
     required this.onFinished,
-    required this.onReceiveBadge,
   });
 
   final Quiz quiz;
   final ValueChanged<QuizAttempt> onFinished;
-  final VoidCallback onReceiveBadge;
 
   @override
   State<QuestionScreen> createState() => _QuestionScreenState();
@@ -125,16 +123,11 @@ class _QuestionScreenState extends State<QuestionScreen> {
     final correct = result.correctCount;
     final total = widget.quiz.questions.length;
     final passed = widget.quiz.isPassedBy(result);
-    final onReceiveBadge = widget.onReceiveBadge;
     Navigator.pushReplacement(
       context,
       MaterialPageRoute(
         builder: (context) => passed
-            ? PassScreen(
-                correct: correct,
-                total: total,
-                onReceiveBadge: onReceiveBadge,
-              )
+            ? PassScreen(correct: correct, total: total)
             : FailScreen(correct: correct, total: total),
       ),
     );

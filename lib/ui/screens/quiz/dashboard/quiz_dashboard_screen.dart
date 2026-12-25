@@ -4,13 +4,13 @@ import '../../../../model/achievement/user_badge.dart';
 import '../../../../model/quiz/question.dart';
 import '../../../../model/quiz/quiz.dart';
 import '../../../../model/quiz/quiz_attempt.dart';
-import '../../../../model/quiz/user_answer.dart';
 import '../../../../service/user_achievement_service.dart';
 import '../../../../service/user_progress_service.dart';
 import '../../../theme/theme.dart';
 import '../../../widgets/app_button.dart';
-import '../../../widgets/attempt_stats_card.dart';
-import '../../../widgets/wrong_answer_tile.dart';
+import '../../../widgets/badge_image.dart';
+import '../../../widgets/review_tile.dart';
+import '../../../widgets/score_summary.dart';
 import '../question/question_screen.dart';
 import '../review/review_screen.dart';
 
@@ -26,21 +26,24 @@ class QuizDashboardScreen extends StatefulWidget {
 class _QuizDashboardScreenState extends State<QuizDashboardScreen> {
   late Quiz quiz = widget.quiz;
   List<UserBadge> badges = [];
+  Set<String> reviewedIds = {}; // wrong questions already reviewed
+  bool showReviewed = false;
 
   void onQuizFinished(QuizAttempt attempt) {
     setState(() {
       quiz = UserProgressService().recordAttempt(quiz, attempt);
-    });
-  }
-
-  void onReceiveBadge() {
-    setState(() {
-      badges = UserAchievementService().awardBadge(
-        earned: badges,
-        quiz: quiz,
-        attempt: UserProgressService().latestAttempt(quiz)!,
-        earnedAt: DateTime.now(),
-      );
+      // A pass earns the badge right away; one already earned is kept.
+      if (quiz.type == QuizType.topic && quiz.isPassedBy(attempt)) {
+        badges = UserAchievementService().awardBadge(
+          earned: badges,
+          quiz: quiz,
+          attempt: attempt,
+          earnedAt: attempt.submittedAt!,
+        );
+      }
+      // A new attempt starts a new review list.
+      reviewedIds = {};
+      showReviewed = false;
     });
   }
 
@@ -48,71 +51,180 @@ class _QuizDashboardScreenState extends State<QuizDashboardScreen> {
     Navigator.push(
       context,
       MaterialPageRoute(
-        builder: (context) => QuestionScreen(
-          quiz: quiz,
-          onFinished: onQuizFinished,
-          onReceiveBadge: onReceiveBadge,
-        ),
+        builder: (context) =>
+            QuestionScreen(quiz: quiz, onFinished: onQuizFinished),
       ),
     );
   }
 
-  void onReview(Question question, String? selectedOptionId) {
+  void onReview(Question question) {
+    String? selectedOptionId; // stays null when time ran out
+    for (final answer in UserProgressService().latestReview(quiz)) {
+      if (answer.questionId == question.id) {
+        selectedOptionId = answer.selectedOptionId;
+      }
+    }
     Navigator.push(
       context,
       MaterialPageRoute(
         builder: (context) => ReviewScreen(
           question: question,
           selectedOptionId: selectedOptionId,
+          onMarkReviewed: reviewedIds.contains(question.id)
+              ? null
+              : () => onMarkReviewed(question.id),
         ),
       ),
     );
   }
 
-  // A question is wrong if it has no answer (time ran out) or a wrong one.
-  List<Widget> buildWrongTiles(List<UserAnswer> review) {
-    List<Widget> tiles = [];
-    for (final question in quiz.questions) {
-      UserAnswer? answer;
-      for (final a in review) {
-        if (a.questionId == question.id) answer = a;
-      }
-      if (answer != null && answer.isCorrect) continue;
-      final selectedOptionId = answer?.selectedOptionId;
-      tiles.add(
-        WrongAnswerTile(
-          text: question.text,
-          onTap: () => onReview(question, selectedOptionId),
-        ),
-      );
-    }
-    if (tiles.isEmpty) tiles.add(const Text('No wrong answers'));
-    return tiles;
+  void onMarkReviewed(String questionId) {
+    setState(() => reviewedIds = {...reviewedIds, questionId});
   }
 
-  List<Widget> buildResult(QuizAttempt attempt) {
-    final total = quiz.questions.length;
-    final correct = attempt.correctCount;
+  // A question is wrong if it has no answer (time ran out) or a wrong one.
+  List<Question> wrongQuestions(QuizAttempt attempt) {
+    final correctIds = [
+      for (final answer in attempt.answers)
+        if (answer.isCorrect) answer.questionId,
+    ];
     return [
-      AttemptStatsCard(
-        percent: total == 0 ? 0 : correct * 100 ~/ total,
-        exp: UserAchievementService().attemptExp(quiz, attempt),
-        correct: correct,
-        wrong: total - correct,
-      ),
-      const SizedBox(height: 16),
-      const Text(
-        'Wrong Answers',
-        style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
-      ),
-      const SizedBox(height: 8),
-      ...buildWrongTiles(UserProgressService().latestReview(quiz)),
+      for (final question in quiz.questions)
+        if (!correctIds.contains(question.id)) question,
+    ];
+  }
+
+  Widget buildHeading(String text) {
+    return Text(
+      text,
+      style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w500),
+    );
+  }
+
+  Widget buildStart() {
+    return ListView(
+      children: [
+        Text(
+          '${quiz.questions.length} questions',
+          style: const TextStyle(
+            fontSize: 40,
+            fontWeight: FontWeight.bold,
+            color: AppTheme.primary,
+          ),
+        ),
+        Text(
+          'You have ${quiz.timeLimit.inMinutes} minutes. '
+          'Get ${quiz.passCount} right to pass.',
+          style: const TextStyle(fontSize: 16, color: AppTheme.textSub),
+        ),
+      ],
+    );
+  }
+
+  // The line under the latest score. After the badge is earned, a failed
+  // retry must not say "not passed yet".
+  String scoreMessage(QuizAttempt attempt) {
+    final need = quiz.passCount;
+    if (badges.isEmpty) {
+      return quiz.isPassedBy(attempt)
+          ? 'Passed'
+          : 'Not passed yet. You need $need to pass.';
+    }
+    final number = quiz.attempts.length;
+    return quiz.isPassedBy(attempt)
+        ? 'Attempt $number. Passed'
+        : 'Attempt $number. Below the $need needed to pass.';
+  }
+
+  // "Earned on attempt 2 with 9 of 10"
+  String badgeMessage(UserBadge badge) {
+    final index = quiz.attempts.indexWhere((a) => a.id == badge.attemptId);
+    final correct = quiz.attempts[index].correctCount;
+    return 'Earned on attempt ${index + 1} '
+        'with $correct of ${quiz.questions.length}';
+  }
+
+  Widget buildBadge(UserBadge badge) {
+    return Row(
+      children: [
+        const BadgeImage(size: 72),
+        const SizedBox(width: 16),
+        Expanded(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              buildHeading('Traffic Law Badge'),
+              Text(
+                badgeMessage(badge),
+                style: const TextStyle(fontSize: 16, color: AppTheme.textSub),
+              ),
+            ],
+          ),
+        ),
+      ],
+    );
+  }
+
+  List<Widget> buildReviewList(List<Question> left, List<Question> reviewed) {
+    return [
+      if (left.isNotEmpty)
+        Row(
+          children: [
+            Expanded(child: buildHeading('Questions to review')),
+            Text(
+              '${left.length} left',
+              style: const TextStyle(color: AppTheme.textSub),
+            ),
+          ],
+        )
+      else if (reviewed.isNotEmpty)
+        buildHeading('All mistakes reviewed')
+      else
+        buildHeading('No mistakes'),
+      for (final question in left)
+        ReviewTile(
+          text: question.text,
+          reviewed: false,
+          onTap: () => onReview(question),
+        ),
+      if (reviewed.isNotEmpty)
+        ListTile(
+          contentPadding: EdgeInsets.zero,
+          leading: const Icon(Icons.check, color: AppTheme.correct),
+          title: Text(
+            'Reviewed (${reviewed.length})',
+            style: const TextStyle(fontSize: 16, color: AppTheme.textSub),
+          ),
+          trailing: Icon(
+            showReviewed ? Icons.expand_less : Icons.expand_more,
+            color: AppTheme.textSub,
+          ),
+          onTap: () => setState(() => showReviewed = !showReviewed),
+        ),
+      if (showReviewed)
+        for (final question in reviewed)
+          ReviewTile(
+            text: question.text,
+            reviewed: true,
+            onTap: () => onReview(question),
+          ),
     ];
   }
 
   @override
   Widget build(BuildContext context) {
     final attempt = UserProgressService().latestAttempt(quiz);
+    List<Question> left = [];
+    List<Question> reviewed = [];
+    if (attempt != null) {
+      for (final question in wrongQuestions(attempt)) {
+        if (reviewedIds.contains(question.id)) {
+          reviewed.add(question);
+        } else {
+          left.add(question);
+        }
+      }
+    }
 
     return Scaffold(
       backgroundColor: AppTheme.background,
@@ -120,37 +232,33 @@ class _QuizDashboardScreenState extends State<QuizDashboardScreen> {
         backgroundColor: AppTheme.primary,
         foregroundColor: Colors.white,
         title: const Text('Traffic Law Quiz'),
-        actions: [
-          Padding(
-            padding: const EdgeInsets.only(right: 16),
-            child: Center(child: Text('Attempts: ${quiz.attempts.length}')),
-          ),
-        ],
       ),
       body: Padding(
-        padding: const EdgeInsets.all(16),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            if (badges.isNotEmpty)
-              const Padding(
-                padding: EdgeInsets.only(bottom: 16),
-                child: Row(
-                  children: [
-                    Icon(Icons.emoji_events, color: AppTheme.weak),
-                    SizedBox(width: 8),
-                    Text('Badge earned'),
+        padding: const EdgeInsets.fromLTRB(16, 24, 16, 0),
+        child: attempt == null
+            ? buildStart()
+            : ListView(
+                children: [
+                  ScoreSummary(
+                    quiz: quiz,
+                    correct: attempt.correctCount,
+                    message: scoreMessage(attempt),
+                  ),
+                  const SizedBox(height: 24),
+                  if (badges.isNotEmpty) ...[
+                    buildBadge(badges.first),
+                    const SizedBox(height: 24),
                   ],
-                ),
+                  ...buildReviewList(left, reviewed),
+                ],
               ),
-            Expanded(
-              child: attempt == null
-                  ? const Center(child: Text('No results yet'))
-                  : ListView(children: buildResult(attempt)),
-            ),
-            const SizedBox(height: 16),
-            AppButton('Attempt Quiz', onTap: onAttemptQuiz),
-          ],
+      ),
+      bottomNavigationBar: SafeArea(
+        minimum: const EdgeInsets.all(16),
+        child: AppButton(
+          attempt == null ? 'Start quiz' : 'Try again',
+          outlined: left.isNotEmpty, // reviewing comes first
+          onTap: onAttemptQuiz,
         ),
       ),
     );

@@ -8,7 +8,11 @@ Future<void> pumpReview(WidgetTester tester, String? selected) {
   final question = buildQuiz(questionCount: 1).questions.first;
   return tester.pumpWidget(
     MaterialApp(
-      home: ReviewScreen(question: question, selectedOptionId: selected),
+      home: ReviewScreen(
+        question: question,
+        selectedOptionId: selected,
+        onMarkReviewed: null,
+      ),
     ),
   );
 }
@@ -24,6 +28,7 @@ void main() {
     expect(find.byIcon(Icons.cancel), findsOneWidget);
     expect(find.byIcon(Icons.check_circle), findsOneWidget);
     expect(find.text('Explanation 1'), findsOneWidget);
+    expect(find.text('Mark as reviewed'), findsNothing);
     expect(find.text('Not answered'), findsNothing);
   });
 

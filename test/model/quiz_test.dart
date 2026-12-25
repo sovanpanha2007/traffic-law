@@ -40,4 +40,15 @@ void main() {
       expect(quiz.isPassedBy(attempt), isFalse);
     });
   });
+
+  test('passCount rounds up and matches the pass rule', () {
+    expect(buildQuiz(questionCount: 4).passCount, 4);
+    expect(buildQuiz(questionCount: 10).passCount, 8);
+    expect(buildQuiz(questionCount: 40).passCount, 32);
+
+    final quiz = buildQuiz(questionCount: 7);
+    expect(quiz.passCount, 6);
+    expect(quiz.isPassedBy(answerAll(quiz, correct: 6)), isTrue);
+    expect(quiz.isPassedBy(answerAll(quiz, correct: 5)), isFalse);
+  });
 }
