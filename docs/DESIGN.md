@@ -49,7 +49,7 @@ Minimum size: 13.
 
 - **Spacing scale:** 4 · 8 · 12 · 16 · 24 · 32 (use only these numbers)
 - **Screen side padding:** 16
-- **Corner radius:** 12 (cards, buttons, answer options), 8 (chips, tags)
+- **Corner radius:** fully rounded (buttons), 12 (cards, answer options), 8 (chips, tags)
 - **Touch targets:** at least **48 × 48** (easy to tap with a thumb)
 - **Shadows:** none or very light. Use the `surface` color to separate cards. Quiz tiles and the quiz dashboard stay white.
 - **Icons:** Material Icons (built into Flutter), outlined style

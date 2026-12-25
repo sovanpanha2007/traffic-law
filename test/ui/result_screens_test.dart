@@ -48,6 +48,23 @@ void main() {
     expect(find.text('3 / 10'), findsOneWidget);
   });
 
+  testWidgets('View board and Review content have the same shape and size', (
+    tester,
+  ) async {
+    await tester.pumpWidget(
+      const MaterialApp(home: FailScreen(correct: 3, total: 10)),
+    );
+
+    final viewBoard = find.widgetWithText(ElevatedButton, 'View board');
+    final review = find.widgetWithText(OutlinedButton, 'Review content');
+    final viewShape = tester.widget<ElevatedButton>(viewBoard).style!.shape!;
+    final reviewShape = tester.widget<OutlinedButton>(review).style!.shape!;
+
+    expect(viewShape.resolve({}), isA<StadiumBorder>());
+    expect(reviewShape.resolve({}), isA<StadiumBorder>());
+    expect(tester.getSize(viewBoard), tester.getSize(review));
+  });
+
   testWidgets('Review content shows a Coming soon message', (tester) async {
     await tester.pumpWidget(
       const MaterialApp(home: FailScreen(correct: 3, total: 10)),

@@ -36,17 +36,14 @@ class FailScreen extends StatelessWidget {
               const SizedBox(height: 32),
               AppButton('View board', onTap: () => Navigator.pop(context)),
               const SizedBox(height: 12),
-              SizedBox(
-                width: double.infinity,
-                height: 52,
-                child: OutlinedButton(
-                  onPressed: () {
-                    ScaffoldMessenger.of(context).showSnackBar(
-                      const SnackBar(content: Text('Coming soon')),
-                    );
-                  },
-                  child: const Text('Review content'),
-                ),
+              AppButton(
+                'Review content',
+                outlined: true,
+                onTap: () {
+                  ScaffoldMessenger.of(
+                    context,
+                  ).showSnackBar(const SnackBar(content: Text('Coming soon')));
+                },
               ),
             ],
           ),

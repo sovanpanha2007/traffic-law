@@ -16,9 +16,7 @@ class AppButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final shape = RoundedRectangleBorder(
-      borderRadius: BorderRadius.circular(12),
-    );
+    const shape = StadiumBorder();
     return SizedBox(
       width: double.infinity,
       height: 52,
