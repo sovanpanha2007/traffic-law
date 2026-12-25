@@ -21,11 +21,11 @@ All text/background pairs below pass **WCAG AA** (an accessibility rule: contras
 | `primary` | `#0D2B55` | Top bar, primary buttons, headings | White text on it: 14.1 |
 | `primaryLight` | `#1F4E8C` | Links, selected tab, progress bar fill | On white: 8.3 |
 | `background` | `#FFFFFF` | Screen background | – |
-| `surface` | `#F4F6FA` | Cards, list tiles | `primary` on it: 13.0 |
+| `surface` | `#F4F6FA` | Lesson cards, list tiles, explanation box | `primary` on it: 13.0 |
 | `textMain` | `#1A1A1A` | Body text | On white: 17.4 |
 | `textSub` | `#5B6573` | Secondary text, captions | On white: 5.9 |
-| `correct` | `#1B7F3A` on `#E8F5EC` | Correct answer | 4.5 |
-| `wrong` | `#C62828` on `#FDECEC` | Wrong answer | 4.9 |
+| `correct` | `#1B7F3A` | Correct answer: border and icon on white | On white: 5.1 |
+| `wrong` | `#C62828` | Wrong answer: border and icon on white | On white: 5.6 |
 | `weak` | `#8A5A00` on `#FFF4D6` | "Weak topic" tag (under 70%) | 5.4 |
 
 **Rule:** never use color alone to show right or wrong. Always add an icon too (✓ / ✗).
@@ -50,7 +50,7 @@ Minimum size: 13.
 - **Screen side padding:** 16
 - **Corner radius:** 12 (cards, buttons, answer options), 8 (chips, tags)
 - **Touch targets:** at least **48 × 48** (easy to tap with a thumb)
-- **Shadows:** none or very light. Use the `surface` color to separate cards.
+- **Shadows:** none or very light. Use the `surface` color to separate cards. Quiz tiles and the quiz stats card stay white.
 - **Icons:** Material Icons (built into Flutter), outlined style
 
 ## 5. Reusable components 📝
@@ -63,7 +63,7 @@ Minimum size: 13.
 | **Sign card** | Sign image + name below | default, pressed | Sign grid |
 | **Category chip** | Rounded label | selected (`primaryLight`), not selected | Sign categories |
 | **Topic tile** | Topic name + progress bar + % + optional "weak" tag | not started, in progress, weak | Topic list, My Progress |
-| **Answer option** | Full-width box with number (1 2 3 4) + text, or a numbered image card in a 2-column grid | default, selected, **correct ✓**, **wrong ✗**, disabled | Question screen |
+| **Answer option** | Full-width white box with text, or a white image card in a 2-column grid. No numbers. After answering, only the border and icon change. | default, **correct ✓** (green border), **wrong ✗** (red border), disabled | Question screen |
 | **Explanation box** | `surface` box, 💡 icon, explanation text, "Law page 21" link (nice-to-have) | – | Question screen, mistakes list |
 | **Primary button** | Full width, `primary`, white text, height 52 | enabled, disabled, pressed | Next, Start, Try again |
 | **Secondary button** | White, `primary` border and text | enabled, pressed | My Progress, Reset |
@@ -85,13 +85,13 @@ Minimum size: 13.
 │  │      (optional image)  │  │
 │  └────────────────────────┘  │
 │  ┌────────────────────────┐  │
-│  │ ក  30 km/h              │  │  answer option
+│  │ 30 km/h                │  │  answer option
 │  └────────────────────────┘  │
 │  ┌────────────────────────┐  │
-│  │ ខ  40 km/h          ✓  │  │  correct (green)
+│  │ 40 km/h             ✓  │  │  correct (green border)
 │  └────────────────────────┘  │
 │  ┌────────────────────────┐  │
-│  │ គ  60 km/h          ✗  │  │  user's wrong choice (red)
+│  │ 60 km/h             ✗  │  │  user's wrong choice (red border)
 │  └────────────────────────┘  │
 │  ┌ 💡 ───────────────────┐   │
 │  │ Explanation text …     │   │  shows after answering
@@ -207,6 +207,6 @@ Missing image: grey icon placeholder
 
 ## 8. Open questions for our next design talk
 1. Approve the color hex values? (Section 2)
-2. ~~Answer letters~~ — decided: 1 2 3 4.
+2. ~~Answer letters~~ — decided: none (was 1 2 3 4).
 3. App icon and name on the home screen: "Traffic Law KH" or a Khmer name?
 4. Sign categories: what are the exact official category names from your source?

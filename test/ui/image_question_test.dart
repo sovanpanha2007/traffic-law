@@ -4,6 +4,7 @@ import 'package:traffic_law/model/quiz/question.dart';
 import 'package:traffic_law/model/quiz/quiz.dart';
 import 'package:traffic_law/ui/screens/quiz/question/question_screen.dart';
 import 'package:traffic_law/ui/screens/quiz/review/review_screen.dart';
+import 'package:traffic_law/ui/theme/theme.dart';
 import 'package:traffic_law/ui/widgets/answer_option_tile.dart';
 import 'package:traffic_law/ui/widgets/asset_image_box.dart';
 import 'package:traffic_law/ui/widgets/image_answer_tile.dart';
@@ -96,6 +97,72 @@ void main() {
 
     expect(find.byIcon(Icons.cancel), findsOneWidget);
     expect(find.byIcon(Icons.check_circle), findsOneWidget);
+  });
+
+  testWidgets('after a wrong tap image tiles stay white with no numbers', (
+    tester,
+  ) async {
+    await openQuestion(tester, questionWithImageOptions);
+    final tiles = find.byType(ImageAnswerTile);
+
+    await tester.tap(tiles.at(1));
+    await tester.pump();
+
+    const borderColors = [
+      AppTheme.correct,
+      AppTheme.wrong,
+      AppTheme.textSub,
+      AppTheme.textSub,
+    ];
+    const icons = [Icons.check_circle, Icons.cancel, null, null];
+    for (var i = 0; i < 4; i++) {
+      final tile = tiles.at(i);
+      final container = tester.widget<Container>(
+        find.descendant(of: tile, matching: find.byType(Container)),
+      );
+      final decoration = container.decoration! as BoxDecoration;
+      expect(decoration.color, AppTheme.background);
+      expect(decoration.border, Border.all(color: borderColors[i]));
+      expect(decoration.borderRadius, BorderRadius.circular(12));
+      final inkWell = tester.widget<InkWell>(
+        find.descendant(of: tile, matching: find.byType(InkWell)),
+      );
+      expect(inkWell.borderRadius, BorderRadius.circular(12));
+
+      // The missing image shows its own fallback icon, so look for the mark.
+      for (final mark in [Icons.check_circle, Icons.cancel]) {
+        expect(
+          find.descendant(of: tile, matching: find.byIcon(mark)),
+          mark == icons[i] ? findsOneWidget : findsNothing,
+        );
+      }
+    }
+    for (final number in ['1', '2', '3', '4']) {
+      expect(find.text(number), findsNothing);
+    }
+  });
+
+  testWidgets('answering does not move the picture, the mark is top right', (
+    tester,
+  ) async {
+    await openQuestion(tester, questionWithImageOptions);
+    final tiles = find.byType(ImageAnswerTile);
+    final pictures = find.byType(AssetImageBox);
+    List<Rect> rects() => [
+      for (var i = 0; i < 4; i++) tester.getRect(tiles.at(i)),
+      for (var i = 0; i < 4; i++) tester.getRect(pictures.at(i)),
+    ];
+    final before = rects();
+
+    await tester.tap(tiles.at(1));
+    await tester.pump();
+
+    expect(rects(), before);
+    final tile = tester.getRect(tiles.first);
+    expect(tester.getCenter(pictures.first), tile.center);
+    final mark = tester.getRect(find.byIcon(Icons.check_circle));
+    expect(mark.top, tile.top + 5); // 4 from the edge, inside the 1px border
+    expect(mark.right, tile.right - 5);
   });
 
   testWidgets('review shows image options in a grid with the answer marks', (

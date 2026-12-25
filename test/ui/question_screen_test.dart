@@ -1,18 +1,44 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:traffic_law/model/quiz/question.dart';
 import 'package:traffic_law/model/quiz/quiz.dart';
 import 'package:traffic_law/model/quiz/quiz_attempt.dart';
 import 'package:traffic_law/ui/screens/quiz/question/question_screen.dart';
+import 'package:traffic_law/ui/theme/theme.dart';
+import 'package:traffic_law/ui/widgets/answer_option_tile.dart';
 
 import '../support/fixtures.dart';
+
+// Long enough to wrap onto several lines.
+const longOption =
+    'Slow down, give way to every vehicle already on the road, and continue '
+    'only when it is safe to do so without forcing another driver to brake';
+
+const threeOptionQuiz = Quiz(
+  id: 'quiz_1',
+  questions: [
+    Question(
+      id: 'q1',
+      text: 'What must a driver do?',
+      options: [
+        AnswerOption(id: 'a', text: 'A'),
+        AnswerOption(id: 'b', text: 'B'),
+        AnswerOption(id: 'c', text: longOption),
+      ],
+      correctOptionId: 'a',
+      explanation: 'Explanation 1',
+    ),
+  ],
+);
 
 // buildQuiz: every question has options A (correct) and B (wrong).
 Future<void> openQuestionScreen(
   WidgetTester tester, {
   int questionCount = 2,
   ValueChanged<QuizAttempt>? onFinished,
+  Quiz? quiz,
 }) async {
-  final quiz = buildQuiz(questionCount: questionCount);
+  final shownQuiz = quiz ?? buildQuiz(questionCount: questionCount);
   await tester.pumpWidget(
     MaterialApp(
       home: Builder(
@@ -21,7 +47,7 @@ Future<void> openQuestionScreen(
             context,
             MaterialPageRoute(
               builder: (context) => QuestionScreen(
-                quiz: quiz,
+                quiz: shownQuiz,
                 onFinished: onFinished ?? (attempt) {},
                 onReceiveBadge: () {},
               ),
@@ -74,6 +100,70 @@ void main() {
 
     expect(find.byIcon(Icons.cancel), findsOneWidget);
     expect(find.byIcon(Icons.check_circle), findsOneWidget);
+  });
+
+  testWidgets('after a wrong tap tiles stay white, only borders and icons', (
+    tester,
+  ) async {
+    await openQuestionScreen(tester, quiz: threeOptionQuiz);
+
+    await tester.tap(find.text('B'));
+    await tester.pump();
+
+    final tiles = find.byType(AnswerOptionTile);
+    const borderColors = [AppTheme.correct, AppTheme.wrong, AppTheme.textSub];
+    const icons = [Icons.check_circle, Icons.cancel, null];
+    for (var i = 0; i < 3; i++) {
+      final tile = tiles.at(i);
+      final container = tester.widget<Container>(
+        find.descendant(of: tile, matching: find.byType(Container)),
+      );
+      final decoration = container.decoration! as BoxDecoration;
+      expect(decoration.color, AppTheme.background);
+      expect(decoration.border, Border.all(color: borderColors[i]));
+      expect(decoration.borderRadius, BorderRadius.circular(12));
+      final inkWell = tester.widget<InkWell>(
+        find.descendant(of: tile, matching: find.byType(InkWell)),
+      );
+      expect(inkWell.borderRadius, BorderRadius.circular(12));
+
+      final icon = icons[i];
+      final shownIcons = find.descendant(of: tile, matching: find.byType(Icon));
+      if (icon == null) {
+        expect(shownIcons, findsNothing);
+      } else {
+        expect(tester.widget<Icon>(shownIcons).icon, icon);
+      }
+    }
+  });
+
+  testWidgets('tiles have no numbers', (tester) async {
+    await openQuestionScreen(tester, quiz: threeOptionQuiz);
+
+    for (final number in ['1', '2', '3', '4']) {
+      expect(find.text(number), findsNothing);
+    }
+  });
+
+  testWidgets('answering does not move or rewrap the tiles', (tester) async {
+    await openQuestionScreen(tester, quiz: threeOptionQuiz);
+    final tiles = find.byType(AnswerOptionTile);
+    List<Rect> rects() => [
+      for (var i = 0; i < 3; i++) tester.getRect(tiles.at(i)),
+      for (final text in ['A', 'B', longOption])
+        tester.getRect(find.text(text)),
+    ];
+    // The long option really wraps.
+    expect(
+      tester.getSize(find.text(longOption)).height,
+      greaterThan(tester.getSize(find.text('A')).height),
+    );
+    final before = rects();
+
+    await tester.tap(find.text('B'));
+    await tester.pump();
+
+    expect(rects(), before);
   });
 
   testWidgets('tapping another option after answering changes nothing', (
