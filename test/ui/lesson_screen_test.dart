@@ -311,4 +311,65 @@ void main() {
       expect(pill(0, 3), findsOneWidget);
     });
   });
+
+  group("Know / Don't know buttons", () {
+    testWidgets('Know marks the card known, same as a left swipe', (
+      tester,
+    ) async {
+      await pumpLesson(tester, lesson('l1'));
+
+      await tester.tap(find.text('Know'));
+      await tester.pumpAndSettle();
+
+      expect(pill(1, 3), findsOneWidget);
+      expect(find.text('Card 1'), findsNothing);
+      expect(find.text('Card 2'), findsOneWidget);
+    });
+
+    testWidgets("Don't know sends the card to the back, count unchanged", (
+      tester,
+    ) async {
+      await pumpLesson(tester, lesson('l1'));
+
+      await tester.tap(find.text("Don't know"));
+      await tester.pumpAndSettle();
+
+      expect(pill(0, 3), findsOneWidget);
+      expect(find.text('Card 2'), findsOneWidget);
+      await tester.tap(find.text("Don't know"));
+      await tester.tap(find.text("Don't know"));
+      await tester.pumpAndSettle();
+      expect(find.text('Card 1'), findsOneWidget);
+    });
+
+    testWidgets('Know on the last card records the lesson done', (
+      tester,
+    ) async {
+      List<LearningProgress>? progress;
+      await pumpLesson(tester, lesson('l1', cardCount: 1), const [], const [], (
+        _,
+        p,
+      ) {
+        progress = p;
+      });
+
+      await tester.tap(find.text('Know'));
+      await tester.pumpAndSettle();
+
+      expect(find.text('All cards known'), findsOneWidget);
+      expect(find.text('Know'), findsNothing);
+      expect(find.text("Don't know"), findsNothing);
+      expect(progress, hasLength(1));
+    });
+
+    testWidgets('no buttons with 0 cards or all cards known', (tester) async {
+      await pumpLesson(tester, lesson('l1', cardCount: 0));
+      expect(find.text('Know'), findsNothing);
+      expect(find.text("Don't know"), findsNothing);
+
+      final point = lesson('l1');
+      await pumpLesson(tester, point, allKnown(point));
+      expect(find.text('Know'), findsNothing);
+    });
+  });
 }
