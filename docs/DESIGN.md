@@ -176,6 +176,9 @@ Minimum size: 13.
 ```
 - "Mark as reviewed" moves the question to "Reviewed". Back does not mark it. A new attempt starts a new list.
 - "Try again" is outlined while mistakes are left, filled when all are reviewed.
+- The score, bar and review list always show the latest attempt.
+- The badge is given as soon as the learner passes and is never lost. It keeps the attempt that earned it: "Earned on attempt 2 with 9 of 10".
+- Failed retry after the badge: "Attempt 3. Below the 8 needed to pass.", never "Not passed yet".
 - Before the first quiz: number of questions, time, pass score, and "Start quiz".
 
 ### 9. My Progress
