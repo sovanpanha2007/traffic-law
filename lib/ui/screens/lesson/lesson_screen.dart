@@ -42,12 +42,15 @@ class _LessonScreenState extends State<LessonScreen> {
   // New key per swipe, so a lone card swiped left can be shown again.
   int _swipes = 0;
 
-  LessonCard get _front =>
-      widget.point.cards.firstWhere((c) => c.id == _stack.first);
+  LessonCard _card(String id) =>
+      widget.point.cards.firstWhere((c) => c.id == id);
 
-  void _onSwiped(DismissDirection direction) {
+  LessonCard get _front => _card(_stack.first);
+  LessonCard get _next => _card(_stack[1]);
+
+  void _onSwiped(bool isKnown) {
     setState(() {
-      if (direction == DismissDirection.endToStart) {
+      if (isKnown) {
         final now = DateTime.now();
         _known = _service.markCardKnown(
           known: _known,
@@ -100,15 +103,115 @@ class _LessonScreenState extends State<LessonScreen> {
                     maxWidth: 360,
                     maxHeight: MediaQuery.sizeOf(context).height * 0.6,
                   ),
-                  child: Dismissible(
+                  child: _SwipeCard(
                     key: ValueKey('$_swipes-${_front.id}'),
-                    direction: DismissDirection.horizontal,
-                    onDismissed: _onSwiped,
+                    onSwiped: _onSwiped,
+                    behind: _stack.length > 1
+                        ? LessonCardView(card: _next)
+                        : null,
                     child: LessonCardView(card: _front),
                   ),
                 ),
               ),
       ),
+    );
+  }
+}
+
+// The front card follows the finger, tilts and fades; the next card waits behind.
+// Dragged past 40% of its width (or flung) it leaves, else it springs back.
+class _SwipeCard extends StatefulWidget {
+  const _SwipeCard({
+    super.key,
+    required this.child,
+    required this.onSwiped,
+    this.behind,
+  });
+
+  final Widget child;
+  final Widget? behind;
+  final void Function(bool isKnown) onSwiped;
+
+  @override
+  State<_SwipeCard> createState() => _SwipeCardState();
+}
+
+class _SwipeCardState extends State<_SwipeCard>
+    with SingleTickerProviderStateMixin {
+  static const _leaveFraction = 0.4;
+  static const _flingSpeed = 700.0;
+  static const _maxTilt = 0.2;
+
+  late final _controller = AnimationController(
+    vsync: this,
+    duration: const Duration(milliseconds: 200),
+  );
+  double _dx = 0;
+  bool _leaving = false;
+
+  @override
+  void dispose() {
+    _controller.dispose();
+    super.dispose();
+  }
+
+  Future<void> _moveTo(double target) async {
+    final from = _dx;
+    void step() => setState(() {
+      _dx =
+          from + (target - from) * Curves.easeOut.transform(_controller.value);
+    });
+    _controller.addListener(step);
+    await _controller.forward(from: 0);
+    _controller.removeListener(step);
+  }
+
+  Future<void> _onDragEnd(DragEndDetails details, double width) async {
+    final speed = details.velocity.pixelsPerSecond.dx;
+    final flung = speed.abs() > _flingSpeed && speed.sign == _dx.sign;
+    if (_dx.abs() > width * _leaveFraction || flung) {
+      _leaving = true;
+      await _moveTo(_dx.sign * width * 1.5);
+      widget.onSwiped(_dx < 0);
+    } else {
+      _leaving = true;
+      await _moveTo(0);
+      _leaving = false;
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        final width = constraints.maxWidth;
+        final progress = (_dx.abs() / width).clamp(0.0, 1.0);
+        final behind = widget.behind;
+        return Stack(
+          children: [
+            if (behind != null)
+              Transform.scale(scale: 0.95 + 0.05 * progress, child: behind),
+            GestureDetector(
+              onHorizontalDragUpdate: (d) {
+                if (!_leaving) setState(() => _dx += d.delta.dx);
+              },
+              onHorizontalDragEnd: (d) {
+                if (!_leaving) _onDragEnd(d, width);
+              },
+              child: Opacity(
+                opacity: 1 - progress,
+                child: Transform.translate(
+                  offset: Offset(_dx, 0),
+                  child: Transform.rotate(
+                    angle: _dx / width * _maxTilt,
+                    child: widget.child,
+                  ),
+                ),
+              ),
+            ),
+          ],
+        );
+      },
     );
   }
 }

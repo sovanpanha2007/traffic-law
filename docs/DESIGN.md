@@ -253,6 +253,8 @@ Empty state: "No results yet" + [Start a quiz]
 │    see #33)                  │
 └──────────────────────────────┘
 Card: centered box, max width 360, 60% of screen height.
+Swipe: the card follows the finger, tilts and fades; the next card shows behind it.
+Let go before 40% of the width (and no fling): the card springs back.
 Last card swiped left: lesson is done, then "All cards known" + [Back]
 Reopen: only cards not yet known, in law order
 Empty (0 cards, or all known): "All cards known" + [Back]
