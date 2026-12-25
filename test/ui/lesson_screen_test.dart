@@ -5,6 +5,7 @@ import 'package:traffic_law/model/learning/learning_point.dart';
 import 'package:traffic_law/model/learning/learning_progress.dart';
 import 'package:traffic_law/model/learning/lesson_card.dart';
 import 'package:traffic_law/ui/screens/lesson/lesson_screen.dart';
+import 'package:traffic_law/ui/widgets/lesson_card_view.dart';
 
 import '../support/fixtures.dart';
 
@@ -37,7 +38,8 @@ void main() {
     expect(find.text('Article 1'), findsOneWidget);
     expect(find.text('Card 1'), findsOneWidget);
     expect(find.text('Body 1'), findsOneWidget);
-    expect(find.text('Card 2'), findsNothing);
+    // The next card waits behind the front one.
+    expect(find.text('Card 2'), findsOneWidget);
   });
 
   testWidgets('Known N / M with no cards known', (tester) async {
@@ -120,7 +122,7 @@ void main() {
     expect(find.text('open'), findsOneWidget);
   });
   Future<void> swipe(WidgetTester tester, Offset offset) async {
-    await tester.drag(find.byType(Dismissible), offset);
+    await tester.drag(find.byType(LessonCardView).last, offset);
     await tester.pumpAndSettle();
   }
 
@@ -258,6 +260,55 @@ void main() {
       await swipe(tester, dontKnow);
 
       expect(calls, 0);
+    });
+  });
+
+  group('card follows the finger', () {
+    Finder front() => find.byType(LessonCardView).last;
+
+    testWidgets('mid-drag the card moves, tilts and fades, next card shows', (
+      tester,
+    ) async {
+      await pumpLesson(tester, lesson('l1'));
+      final start = tester.getCenter(find.text('Card 1'));
+
+      final gesture = await tester.startGesture(tester.getCenter(front()));
+      await gesture.moveBy(const Offset(-60, 0));
+      await tester.pump();
+
+      expect(tester.getCenter(find.text('Card 1')).dx, lessThan(start.dx));
+      final up = find.ancestor(
+        of: find.text('Card 1'),
+        matching: find.byType(Transform),
+      );
+      expect(
+        tester
+            .widgetList<Transform>(up)
+            .any((t) => t.transform.storage[1] != 0),
+        isTrue,
+      );
+      final fade = find
+          .ancestor(of: find.text('Card 1'), matching: find.byType(Opacity))
+          .first;
+      expect(tester.widget<Opacity>(fade).opacity, lessThan(1));
+      expect(find.text('Card 2'), findsOneWidget);
+      await gesture.up();
+      await tester.pumpAndSettle();
+    });
+
+    testWidgets('let go too early: the card springs back, nothing changes', (
+      tester,
+    ) async {
+      await pumpLesson(tester, lesson('l1'));
+      final start = tester.getCenter(find.text('Card 1'));
+
+      final gesture = await tester.startGesture(tester.getCenter(front()));
+      await gesture.moveBy(const Offset(-60, 0));
+      await gesture.up();
+      await tester.pumpAndSettle();
+
+      expect(tester.getCenter(find.text('Card 1')), start);
+      expect(pill(0, 3), findsOneWidget);
     });
   });
 }
