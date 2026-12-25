@@ -14,7 +14,11 @@ void main() {
             onPressed: () => Navigator.push(
               context,
               MaterialPageRoute(
-                builder: (context) => PassScreen(correct: 8, total: 10),
+                builder: (context) => PassScreen(
+                  quizId: 'quiz-law-batch1',
+                  correct: 8,
+                  total: 10,
+                ),
               ),
             ),
             child: const Text('home'),

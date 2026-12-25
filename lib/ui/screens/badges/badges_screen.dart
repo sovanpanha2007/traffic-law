@@ -84,6 +84,7 @@ class BadgesScreen extends StatelessWidget {
       backgroundColor: AppTheme.background,
       isScrollControlled: true, // as tall as its content
       builder: (sheetContext) => _BadgeDetails(
+        quizId: point.quiz.id,
         title: '${point.title} Badge',
         message: messageOf(point),
         earned: badgeOf(point) != null,
@@ -112,6 +113,7 @@ class BadgesScreen extends StatelessWidget {
           cards.add(
             Expanded(
               child: BadgeTile(
+                quizId: point.quiz.id,
                 title: point.title,
                 score: scoreOf(point),
                 onTap: () => onBadgeTap(context, point),
@@ -230,6 +232,7 @@ class _BadgesHeader extends StatelessWidget {
 // What opens from the bottom when a badge is tapped.
 class _BadgeDetails extends StatelessWidget {
   const _BadgeDetails({
+    required this.quizId,
     required this.title,
     required this.message,
     required this.earned,
@@ -237,6 +240,7 @@ class _BadgeDetails extends StatelessWidget {
     required this.onOpenQuiz,
   });
 
+  final String quizId;
   final String title;
   final String message;
   final bool earned;
@@ -250,7 +254,7 @@ class _BadgeDetails extends StatelessWidget {
         padding: const EdgeInsets.fromLTRB(16, 32, 16, 16),
         child: Column(
           children: [
-            BadgeImage(size: 120, earned: earned),
+            BadgeImage(quizId: quizId, size: 120, earned: earned),
             const SizedBox(height: 16),
             Text(
               title,

@@ -1347,7 +1347,7 @@
         {
           "type": "lesson",
           "id": "parking-signs-lesson",
-          "title": "Parking, Overtaking and Horn Signs",
+          "title": "Parking and Overtaking",
           "cards": [
             {
               "id": "parking-signs-01",
@@ -1452,7 +1452,7 @@
         {
           "type": "quiz",
           "id": "parking-signs-quiz",
-          "title": "Parking, Overtaking and Horn Signs",
+          "title": "Parking and Overtaking",
           "quiz": {
             "id": "quiz-parking-signs",
             "type": "topic",
@@ -1844,7 +1844,7 @@
         {
           "type": "lesson",
           "id": "special-way-signs-lesson",
-          "title": "Special Ways and Minimum Speed",
+          "title": "Special Ways",
           "cards": [
             {
               "id": "special-way-signs-01",
@@ -1935,7 +1935,7 @@
         {
           "type": "quiz",
           "id": "special-way-signs-quiz",
-          "title": "Special Ways and Minimum Speed",
+          "title": "Special Ways",
           "quiz": {
             "id": "quiz-special-way-signs",
             "type": "topic",
@@ -4010,7 +4010,7 @@
         {
           "type": "lesson",
           "id": "turning-and-parking-lesson",
-          "title": "Turning, Stopping and Parking",
+          "title": "Turning and Parking",
           "cards": [
             {
               "id": "turning-and-parking-01",
@@ -4094,7 +4094,7 @@
         {
           "type": "quiz",
           "id": "turning-and-parking-quiz",
-          "title": "Turning, Stopping and Parking",
+          "title": "Turning and Parking",
           "quiz": {
             "id": "quiz-turning-and-parking",
             "type": "topic",

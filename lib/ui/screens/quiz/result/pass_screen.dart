@@ -6,8 +6,14 @@ import '../../../widgets/badge_image.dart';
 import '../../../widgets/score_circle.dart';
 
 class PassScreen extends StatelessWidget {
-  const PassScreen({super.key, required this.correct, required this.total});
+  const PassScreen({
+    super.key,
+    required this.quizId,
+    required this.correct,
+    required this.total,
+  });
 
+  final String quizId;
   final int correct;
   final int total;
 
@@ -21,7 +27,7 @@ class PassScreen extends StatelessWidget {
           child: Column(
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
-              const BadgeImage(size: 120),
+              BadgeImage(quizId: quizId, size: 120),
               const SizedBox(height: 8),
               const Text(
                 'Traffic Law Badge',
