@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../../../theme/theme.dart';
 import '../../../widgets/app_button.dart';
+import '../../../widgets/badge_image.dart';
 import '../../../widgets/score_circle.dart';
 
 class PassScreen extends StatelessWidget {
@@ -26,7 +27,7 @@ class PassScreen extends StatelessWidget {
           child: Column(
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
-              const Icon(Icons.emoji_events, size: 120, color: AppTheme.weak),
+              const BadgeImage(size: 120),
               const SizedBox(height: 8),
               const Text(
                 'Traffic Law Badge',
