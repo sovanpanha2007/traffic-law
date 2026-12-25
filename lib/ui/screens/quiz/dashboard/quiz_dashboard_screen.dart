@@ -11,6 +11,7 @@ import '../../../widgets/app_button.dart';
 import '../../../widgets/badge_image.dart';
 import '../../../widgets/review_tile.dart';
 import '../../../widgets/score_summary.dart';
+import '../../../widgets/section_heading.dart';
 import '../question/question_screen.dart';
 import '../review/review_screen.dart';
 
@@ -26,7 +27,7 @@ class QuizDashboardScreen extends StatefulWidget {
 class _QuizDashboardScreenState extends State<QuizDashboardScreen> {
   late Quiz quiz = widget.quiz;
   List<UserBadge> badges = [];
-  Set<String> reviewedIds = {}; // wrong questions already reviewed
+  List<String> reviewedIds = []; // wrong questions already reviewed
   bool showReviewed = false;
 
   void onQuizFinished(QuizAttempt attempt) {
@@ -42,7 +43,7 @@ class _QuizDashboardScreenState extends State<QuizDashboardScreen> {
         );
       }
       // A new attempt starts a new review list.
-      reviewedIds = {};
+      reviewedIds = [];
       showReviewed = false;
     });
   }
@@ -79,46 +80,27 @@ class _QuizDashboardScreenState extends State<QuizDashboardScreen> {
   }
 
   void onMarkReviewed(String questionId) {
-    setState(() => reviewedIds = {...reviewedIds, questionId});
+    setState(() {
+      reviewedIds.add(questionId);
+    });
   }
 
   // A question is wrong if it has no answer (time ran out) or a wrong one.
   List<Question> wrongQuestions(QuizAttempt attempt) {
-    final correctIds = [
-      for (final answer in attempt.answers)
-        if (answer.isCorrect) answer.questionId,
-    ];
-    return [
-      for (final question in quiz.questions)
-        if (!correctIds.contains(question.id)) question,
-    ];
-  }
+    List<String> correctIds = [];
+    for (final answer in attempt.answers) {
+      if (answer.isCorrect) {
+        correctIds.add(answer.questionId);
+      }
+    }
 
-  Widget buildHeading(String text) {
-    return Text(
-      text,
-      style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w500),
-    );
-  }
-
-  Widget buildStart() {
-    return ListView(
-      children: [
-        Text(
-          '${quiz.questions.length} questions',
-          style: const TextStyle(
-            fontSize: 40,
-            fontWeight: FontWeight.bold,
-            color: AppTheme.primary,
-          ),
-        ),
-        Text(
-          'You have ${quiz.timeLimit.inMinutes} minutes. '
-          'Get ${quiz.passCount} right to pass.',
-          style: const TextStyle(fontSize: 16, color: AppTheme.textSub),
-        ),
-      ],
-    );
+    List<Question> wrong = [];
+    for (final question in quiz.questions) {
+      if (!correctIds.contains(question.id)) {
+        wrong.add(question);
+      }
+    }
+    return wrong;
   }
 
   // The line under the latest score. After the badge is earned, a failed
@@ -138,49 +120,33 @@ class _QuizDashboardScreenState extends State<QuizDashboardScreen> {
 
   // "Earned on attempt 2 with 9 of 10"
   String badgeMessage(UserBadge badge) {
-    final index = quiz.attempts.indexWhere((a) => a.id == badge.attemptId);
-    final correct = quiz.attempts[index].correctCount;
-    return 'Earned on attempt ${index + 1} '
-        'with $correct of ${quiz.questions.length}';
+    for (int i = 0; i < quiz.attempts.length; i++) {
+      final attempt = quiz.attempts[i];
+      if (attempt.id == badge.attemptId) {
+        return 'Earned on attempt ${i + 1} '
+            'with ${attempt.correctCount} of ${quiz.questions.length}';
+      }
+    }
+    return '';
   }
 
-  Widget buildBadge(UserBadge badge) {
-    return Row(
-      children: [
-        const BadgeImage(size: 72),
-        const SizedBox(width: 16),
-        Expanded(
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              buildHeading('Traffic Law Badge'),
-              Text(
-                badgeMessage(badge),
-                style: const TextStyle(fontSize: 16, color: AppTheme.textSub),
-              ),
-            ],
-          ),
-        ),
-      ],
-    );
-  }
+  List<Widget> reviewList(List<Question> left, List<Question> reviewed) {
+    String heading = 'Questions to review';
+    if (left.isEmpty) {
+      heading = reviewed.isEmpty ? 'No mistakes' : 'All mistakes reviewed';
+    }
 
-  List<Widget> buildReviewList(List<Question> left, List<Question> reviewed) {
     return [
-      if (left.isNotEmpty)
-        Row(
-          children: [
-            Expanded(child: buildHeading('Questions to review')),
+      Row(
+        children: [
+          Expanded(child: SectionHeading(heading)),
+          if (left.isNotEmpty)
             Text(
               '${left.length} left',
               style: const TextStyle(color: AppTheme.textSub),
             ),
-          ],
-        )
-      else if (reviewed.isNotEmpty)
-        buildHeading('All mistakes reviewed')
-      else
-        buildHeading('No mistakes'),
+        ],
+      ),
       for (final question in left)
         ReviewTile(
           text: question.text,
@@ -199,7 +165,11 @@ class _QuizDashboardScreenState extends State<QuizDashboardScreen> {
             showReviewed ? Icons.expand_less : Icons.expand_more,
             color: AppTheme.textSub,
           ),
-          onTap: () => setState(() => showReviewed = !showReviewed),
+          onTap: () {
+            setState(() {
+              showReviewed = !showReviewed;
+            });
+          },
         ),
       if (showReviewed)
         for (final question in reviewed)
@@ -236,7 +206,7 @@ class _QuizDashboardScreenState extends State<QuizDashboardScreen> {
       body: Padding(
         padding: const EdgeInsets.fromLTRB(16, 24, 16, 0),
         child: attempt == null
-            ? buildStart()
+            ? _QuizInfo(quiz: quiz)
             : ListView(
                 children: [
                   ScoreSummary(
@@ -246,10 +216,10 @@ class _QuizDashboardScreenState extends State<QuizDashboardScreen> {
                   ),
                   const SizedBox(height: 24),
                   if (badges.isNotEmpty) ...[
-                    buildBadge(badges.first),
+                    _EarnedBadge(message: badgeMessage(badges.first)),
                     const SizedBox(height: 24),
                   ],
-                  ...buildReviewList(left, reviewed),
+                  ...reviewList(left, reviewed),
                 ],
               ),
       ),
@@ -261,6 +231,62 @@ class _QuizDashboardScreenState extends State<QuizDashboardScreen> {
           onTap: onAttemptQuiz,
         ),
       ),
+    );
+  }
+}
+
+// What the learner sees before the first attempt.
+class _QuizInfo extends StatelessWidget {
+  const _QuizInfo({required this.quiz});
+
+  final Quiz quiz;
+
+  @override
+  Widget build(BuildContext context) {
+    return ListView(
+      children: [
+        Text(
+          '${quiz.questions.length} questions',
+          style: const TextStyle(
+            fontSize: 40,
+            fontWeight: FontWeight.bold,
+            color: AppTheme.primary,
+          ),
+        ),
+        Text(
+          'You have ${quiz.timeLimit.inMinutes} minutes. '
+          'Get ${quiz.passCount} right to pass.',
+          style: const TextStyle(fontSize: 16, color: AppTheme.textSub),
+        ),
+      ],
+    );
+  }
+}
+
+class _EarnedBadge extends StatelessWidget {
+  const _EarnedBadge({required this.message});
+
+  final String message;
+
+  @override
+  Widget build(BuildContext context) {
+    return Row(
+      children: [
+        const BadgeImage(size: 72),
+        const SizedBox(width: 16),
+        Expanded(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              const SectionHeading('Traffic Law Badge'),
+              Text(
+                message,
+                style: const TextStyle(fontSize: 16, color: AppTheme.textSub),
+              ),
+            ],
+          ),
+        ),
+      ],
     );
   }
 }

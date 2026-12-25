@@ -3,12 +3,14 @@ import 'package:flutter/material.dart';
 import '../../../model/achievement/certificate.dart';
 import '../../../model/achievement/user_badge.dart';
 import '../../../model/learning/learning_point.dart';
+import '../../../model/quiz/quiz.dart';
 import '../../../service/user_achievement_service.dart';
 import '../../theme/theme.dart';
 import '../../widgets/app_button.dart';
 import '../../widgets/badge_image.dart';
 import '../../widgets/badge_tile.dart';
 import '../../widgets/certificate_card.dart';
+import '../../widgets/section_heading.dart';
 
 // Everything the learner earned: XP, badges and the certificate.
 class BadgesScreen extends StatelessWidget {
@@ -25,165 +27,109 @@ class BadgesScreen extends StatelessWidget {
   final ValueChanged<QuizPoint> onOpenQuiz;
   final Certificate? certificate;
 
+  int get totalXp {
+    List<Quiz> quizzes = [];
+    for (final point in points) {
+      quizzes.add(point.quiz);
+    }
+    return UserAchievementService().totalExp(quizzes);
+  }
+
+  int get earnedCount {
+    int count = 0;
+    for (final point in points) {
+      if (badgeOf(point) != null) {
+        count++;
+      }
+    }
+    return count;
+  }
+
   // null while the badge is locked
   UserBadge? badgeOf(QuizPoint point) {
     for (final badge in badges) {
-      if (badge.quizId == point.quiz.id) return badge;
+      if (badge.quizId == point.quiz.id) {
+        return badge;
+      }
     }
     return null;
   }
 
-  // "9 of 10" from the attempt that earned the badge
-  String scoreOf(QuizPoint point, UserBadge badge) {
-    final quiz = point.quiz;
-    final attempt = quiz.attempts.firstWhere((a) => a.id == badge.attemptId);
-    return '${attempt.correctCount} of ${quiz.questions.length}';
+  // "9 of 10" from the attempt that earned the badge, null while locked
+  String? scoreOf(QuizPoint point) {
+    final badge = badgeOf(point);
+    for (final attempt in point.quiz.attempts) {
+      if (attempt.id == badge?.attemptId) {
+        return '${attempt.correctCount} of ${point.quiz.questions.length}';
+      }
+    }
+    return null;
   }
 
   // "Earned with 9 of 10 on 25/12/2026", or how to earn it
-  String badgeMessage(QuizPoint point, UserBadge? badge) {
-    final quiz = point.quiz;
+  String messageOf(QuizPoint point) {
+    final badge = badgeOf(point);
     if (badge == null) {
-      return 'Get ${quiz.passCount} of ${quiz.questions.length} right in this quiz '
-          'to earn the badge.';
+      return 'Get ${point.quiz.passCount} of ${point.quiz.questions.length} '
+          'right in this quiz to earn the badge.';
     }
     final date = badge.earnedAt;
-    return 'Earned with ${scoreOf(point, badge)} '
+    return 'Earned with ${scoreOf(point)} '
         'on ${date.day}/${date.month}/${date.year}';
   }
 
   void onBadgeTap(BuildContext context, QuizPoint point) {
-    final badge = badgeOf(point);
     showModalBottomSheet(
       context: context,
       backgroundColor: AppTheme.background,
       isScrollControlled: true, // as tall as its content
-      builder: (sheetContext) => SafeArea(
-        child: SingleChildScrollView(
-          padding: const EdgeInsets.fromLTRB(16, 32, 16, 16),
-          child: Column(
-            children: [
-              BadgeImage(size: 120, earned: badge != null),
-              const SizedBox(height: 16),
-              Text(
-                '${point.title} Badge',
-                textAlign: TextAlign.center,
-                style: const TextStyle(
-                  fontSize: 22,
-                  fontWeight: FontWeight.bold,
-                ),
-              ),
-              const SizedBox(height: 8),
-              Text(
-                badgeMessage(point, badge),
-                textAlign: TextAlign.center,
-                style: const TextStyle(fontSize: 16, color: AppTheme.textSub),
-              ),
-              const SizedBox(height: 24),
-              AppButton(
-                badge == null ? 'Go to quiz' : 'Close',
-                outlined: badge != null,
-                onTap: () {
-                  Navigator.pop(sheetContext);
-                  if (badge == null) onOpenQuiz(point);
-                },
-              ),
-            ],
-          ),
-        ),
+      builder: (sheetContext) => _BadgeDetails(
+        title: '${point.title} Badge',
+        message: messageOf(point),
+        earned: badgeOf(point) != null,
+        onClose: () {
+          Navigator.pop(sheetContext);
+        },
+        onOpenQuiz: () {
+          Navigator.pop(sheetContext);
+          onOpenQuiz(point);
+        },
       ),
     );
   }
 
-  Widget buildHeading(String text) {
-    return Text(
-      text,
-      style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w500),
-    );
-  }
-
-  // The top bar goes on into this block, so XP and progress stand out.
-  Widget buildHeader(int earnedCount) {
-    final quizzes = [for (final point in points) point.quiz];
-    const small = TextStyle(fontSize: 16, color: Colors.white);
-    return Container(
-      color: AppTheme.primary,
-      padding: const EdgeInsets.fromLTRB(16, 0, 16, 20),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          const Text('Total XP', style: small),
-          Text(
-            '${UserAchievementService().totalExp(quizzes)}',
-            style: const TextStyle(
-              fontSize: 40,
-              height: 1.2,
-              fontWeight: FontWeight.bold,
-              color: Colors.white,
+  // Rows of 3 cards. The last row is filled up with empty places.
+  List<Widget> badgeRows(BuildContext context) {
+    List<Widget> rows = [];
+    for (int start = 0; start < points.length; start += 3) {
+      List<Widget> cards = [];
+      for (int i = start; i < start + 3; i++) {
+        if (i > start) {
+          cards.add(const SizedBox(width: 8));
+        }
+        if (i < points.length) {
+          final point = points[i];
+          cards.add(
+            Expanded(
+              child: BadgeTile(
+                title: point.title,
+                score: scoreOf(point),
+                onTap: () => onBadgeTap(context, point),
+              ),
             ),
-          ),
-          const SizedBox(height: 12),
-          buildRoadLine(earnedCount),
-          const SizedBox(height: 8),
-          Text('$earnedCount of ${points.length} badges', style: small),
-        ],
-      ),
-    );
-  }
-
-  // The dashes of a road, one for each badge. Earned ones are white.
-  Widget buildRoadLine(int earnedCount) {
-    return Row(
-      spacing: 6,
-      children: [
-        for (var i = 0; i < points.length; i++)
-          Expanded(
-            child: Container(
-              height: 6,
-              color: i < earnedCount ? Colors.white : AppTheme.primaryLight,
-            ),
-          ),
-      ],
-    );
-  }
-
-  Widget buildTile(BuildContext context, QuizPoint point) {
-    final badge = badgeOf(point);
-    return BadgeTile(
-      title: point.title,
-      score: badge == null ? null : scoreOf(point, badge),
-      onTap: () => onBadgeTap(context, point),
-    );
-  }
-
-  // Rows of 3 cards. The cards in a row are as tall as the tallest one.
-  Widget buildGrid(BuildContext context) {
-    return Column(
-      spacing: 8,
-      children: [
-        for (var start = 0; start < points.length; start += 3)
-          IntrinsicHeight(
-            child: Row(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              spacing: 8,
-              children: [
-                for (var i = start; i < start + 3; i++)
-                  Expanded(
-                    child: i < points.length
-                        ? buildTile(context, points[i])
-                        : const SizedBox(),
-                  ),
-              ],
-            ),
-          ),
-      ],
-    );
+          );
+        } else {
+          cards.add(const Expanded(child: SizedBox()));
+        }
+      }
+      rows.add(Row(children: cards));
+      rows.add(const SizedBox(height: 8));
+    }
+    return rows;
   }
 
   @override
   Widget build(BuildContext context) {
-    final earnedCount = points.where((p) => badgeOf(p) != null).length;
-
     return Scaffold(
       backgroundColor: AppTheme.background,
       appBar: AppBar(
@@ -194,17 +140,21 @@ class BadgesScreen extends StatelessWidget {
       ),
       body: ListView(
         children: [
-          buildHeader(earnedCount),
+          _BadgesHeader(
+            totalXp: totalXp,
+            earned: earnedCount,
+            total: points.length,
+          ),
           Padding(
             padding: const EdgeInsets.all(16),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                buildHeading('Your badges'),
+                const SectionHeading('Your badges'),
                 const SizedBox(height: 8),
-                buildGrid(context),
-                const SizedBox(height: 16),
-                buildHeading('Certificate'),
+                ...badgeRows(context),
+                const SizedBox(height: 8),
+                const SectionHeading('Certificate'),
                 const SizedBox(height: 8),
                 CertificateCard(
                   certificate: certificate,
@@ -214,6 +164,112 @@ class BadgesScreen extends StatelessWidget {
             ),
           ),
         ],
+      ),
+    );
+  }
+}
+
+// The top bar goes on into this block, so XP and progress stand out.
+class _BadgesHeader extends StatelessWidget {
+  const _BadgesHeader({
+    required this.totalXp,
+    required this.earned,
+    required this.total,
+  });
+
+  final int totalXp;
+  final int earned;
+  final int total;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      color: AppTheme.primary,
+      padding: const EdgeInsets.fromLTRB(16, 0, 16, 20),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          const Text(
+            'Total XP',
+            style: TextStyle(fontSize: 16, color: Colors.white),
+          ),
+          Text(
+            '$totalXp',
+            style: const TextStyle(
+              fontSize: 40,
+              height: 1.2,
+              fontWeight: FontWeight.bold,
+              color: Colors.white,
+            ),
+          ),
+          const SizedBox(height: 12),
+          // The dashes of a road, one for each badge. Earned ones are white.
+          Row(
+            children: [
+              for (int i = 0; i < total; i++)
+                Expanded(
+                  child: Container(
+                    height: 6,
+                    margin: EdgeInsets.only(right: i == total - 1 ? 0 : 6),
+                    color: i < earned ? Colors.white : AppTheme.primaryLight,
+                  ),
+                ),
+            ],
+          ),
+          const SizedBox(height: 8),
+          Text(
+            '$earned of $total badges',
+            style: const TextStyle(fontSize: 16, color: Colors.white),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+// What opens from the bottom when a badge is tapped.
+class _BadgeDetails extends StatelessWidget {
+  const _BadgeDetails({
+    required this.title,
+    required this.message,
+    required this.earned,
+    required this.onClose,
+    required this.onOpenQuiz,
+  });
+
+  final String title;
+  final String message;
+  final bool earned;
+  final VoidCallback onClose;
+  final VoidCallback onOpenQuiz;
+
+  @override
+  Widget build(BuildContext context) {
+    return SafeArea(
+      child: SingleChildScrollView(
+        padding: const EdgeInsets.fromLTRB(16, 32, 16, 16),
+        child: Column(
+          children: [
+            BadgeImage(size: 120, earned: earned),
+            const SizedBox(height: 16),
+            Text(
+              title,
+              textAlign: TextAlign.center,
+              style: const TextStyle(fontSize: 22, fontWeight: FontWeight.bold),
+            ),
+            const SizedBox(height: 8),
+            Text(
+              message,
+              textAlign: TextAlign.center,
+              style: const TextStyle(fontSize: 16, color: AppTheme.textSub),
+            ),
+            const SizedBox(height: 24),
+            if (earned)
+              AppButton('Close', outlined: true, onTap: onClose)
+            else
+              AppButton('Go to quiz', onTap: onOpenQuiz),
+          ],
+        ),
       ),
     );
   }

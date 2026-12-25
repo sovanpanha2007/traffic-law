@@ -12,24 +12,29 @@ class BadgeImage extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Container(
-      width: size,
-      height: size,
-      padding: EdgeInsets.all(size / 14),
-      decoration: BoxDecoration(
-        shape: BoxShape.circle,
-        color: earned ? AppTheme.primary : AppTheme.line,
-      ),
-      // the thin ring inside the edge, like on a round road sign
-      child: Container(
-        decoration: BoxDecoration(
-          shape: BoxShape.circle,
-          border: Border.all(color: AppTheme.background, width: size / 28),
-        ),
-        child: Icon(
-          earned ? Icons.close : Icons.lock_outline,
-          size: earned ? size / 2 : size / 2.6,
-          color: earned ? AppTheme.background : AppTheme.textSub,
+    Color color = AppTheme.line;
+    Widget icon = Icon(
+      Icons.lock_outline,
+      size: size * 0.4,
+      color: AppTheme.textSub,
+    );
+
+    if (earned) {
+      color = AppTheme.primary;
+      icon = Icon(Icons.close, size: size * 0.5, color: Colors.white);
+    }
+
+    // Three circles on top of each other make the white ring.
+    return CircleAvatar(
+      radius: size * 0.5,
+      backgroundColor: color,
+      child: CircleAvatar(
+        radius: size * 0.43,
+        backgroundColor: Colors.white,
+        child: CircleAvatar(
+          radius: size * 0.39,
+          backgroundColor: color,
+          child: icon,
         ),
       ),
     );

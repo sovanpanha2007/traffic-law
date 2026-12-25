@@ -52,6 +52,20 @@ Future<void> openQuestion(WidgetTester tester, Question question) async {
   await tester.pump();
 }
 
+// 4 pictures of the same size: 2 next to each other, then 2 below.
+void expectTwoInARow(WidgetTester tester) {
+  final tiles = find.byType(ImageAnswerTile);
+  expect(tiles, findsNWidgets(4));
+  final first = tester.getRect(tiles.at(0));
+  final second = tester.getRect(tiles.at(1));
+  final third = tester.getRect(tiles.at(2));
+  expect(second.top, first.top);
+  expect(second.left, first.right + 12);
+  expect(second.size, first.size);
+  expect(third.left, first.left);
+  expect(third.top, first.bottom + 12);
+}
+
 void main() {
   testWidgets('image question with text options shows one image and a list', (
     tester,
@@ -61,7 +75,7 @@ void main() {
     expect(find.byType(AssetImageBox), findsOneWidget);
     expect(find.byIcon(Icons.image_not_supported_outlined), findsOneWidget);
     expect(find.byType(AnswerOptionTile), findsNWidgets(2));
-    expect(find.byType(GridView), findsNothing);
+    expect(find.byType(ImageAnswerTile), findsNothing);
     expect(find.text('What does this sign mean?'), findsOneWidget);
   });
 
@@ -70,8 +84,7 @@ void main() {
   ) async {
     await openQuestion(tester, questionWithImageOptions);
 
-    expect(find.byType(GridView), findsOneWidget);
-    expect(find.byType(ImageAnswerTile), findsNWidgets(4));
+    expectTwoInARow(tester);
     expect(find.byIcon(Icons.image_not_supported_outlined), findsNWidgets(4));
 
     await tester.tap(find.byType(ImageAnswerTile).first);
@@ -129,10 +142,6 @@ void main() {
       expect(decoration.color, AppTheme.background);
       expect(decoration.border, Border.all(color: borderColors[i]));
       expect(decoration.borderRadius, BorderRadius.circular(12));
-      final inkWell = tester.widget<InkWell>(
-        find.descendant(of: tile, matching: find.byType(InkWell)),
-      );
-      expect(inkWell.borderRadius, BorderRadius.circular(12));
 
       // The missing image shows its own fallback icon, so look for the mark.
       for (final mark in [Icons.check_circle, Icons.cancel]) {
@@ -183,8 +192,7 @@ void main() {
       ),
     );
 
-    expect(find.byType(GridView), findsOneWidget);
-    expect(find.byType(ImageAnswerTile), findsNWidgets(4));
+    expectTwoInARow(tester);
     expect(find.byIcon(Icons.check_circle), findsOneWidget);
     expect(find.byIcon(Icons.cancel), findsOneWidget);
   });
@@ -201,7 +209,7 @@ void main() {
     );
 
     expect(find.byType(AssetImageBox), findsOneWidget);
-    expect(find.byType(GridView), findsNothing);
+    expect(find.byType(ImageAnswerTile), findsNothing);
   });
 
   testWidgets('screen readers hear picture numbers, not the answer', (

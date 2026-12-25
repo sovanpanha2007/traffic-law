@@ -23,7 +23,8 @@ class ImageAnswerTile extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     Color borderColor = AppTheme.textSub;
-    Widget icon = const SizedBox();
+    // Same size as the icon, so nothing moves when the answer is revealed.
+    Widget icon = const SizedBox(width: 24, height: 24);
 
     if (state == AnswerState.correct) {
       borderColor = AppTheme.correct;
@@ -33,26 +34,23 @@ class ImageAnswerTile extends StatelessWidget {
       icon = const Icon(Icons.cancel, color: AppTheme.wrong);
     }
 
-    return InkWell(
+    return GestureDetector(
       onTap: onTap,
-      borderRadius: BorderRadius.circular(12),
       child: Container(
+        padding: const EdgeInsets.all(4),
         decoration: BoxDecoration(
           color: AppTheme.background,
           border: Border.all(color: borderColor),
           borderRadius: BorderRadius.circular(12),
         ),
-        child: Stack(
-          fit: StackFit.expand,
+        child: Column(
           children: [
-            Padding(
-              padding: const EdgeInsets.all(24),
-              child: Semantics(
-                label: label,
-                child: AssetImageBox(path: imagePath),
-              ),
+            Align(alignment: Alignment.centerRight, child: icon),
+            Semantics(
+              label: label,
+              child: AssetImageBox(path: imagePath),
             ),
-            Positioned(top: 4, right: 4, child: icon),
+            const SizedBox(height: 24), // keeps the picture in the middle
           ],
         ),
       ),

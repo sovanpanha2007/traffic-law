@@ -19,22 +19,24 @@ class BadgeTile extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final earned = score != null;
-    return Material(
-      color: earned ? AppTheme.background : AppTheme.surface,
-      shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(12),
-        side: BorderSide(color: earned ? AppTheme.primary : AppTheme.line),
-      ),
-      clipBehavior: Clip.antiAlias,
-      child: InkWell(
-        onTap: onTap,
-        child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 12),
-          child: Column(
-            children: [
-              BadgeImage(size: 56, earned: earned),
-              const SizedBox(height: 8),
-              Text(
+
+    return GestureDetector(
+      onTap: onTap,
+      child: Container(
+        padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 12),
+        decoration: BoxDecoration(
+          color: earned ? AppTheme.background : AppTheme.surface,
+          borderRadius: BorderRadius.circular(12),
+          border: Border.all(color: earned ? AppTheme.primary : AppTheme.line),
+        ),
+        child: Column(
+          children: [
+            BadgeImage(size: 56, earned: earned),
+            const SizedBox(height: 8),
+            // Room for 2 lines, so every card has the same height.
+            SizedBox(
+              height: 36,
+              child: Text(
                 title,
                 textAlign: TextAlign.center,
                 maxLines: 2,
@@ -46,13 +48,13 @@ class BadgeTile extends StatelessWidget {
                   color: earned ? AppTheme.textMain : AppTheme.textSub,
                 ),
               ),
-              const SizedBox(height: 4),
-              Text(
-                score ?? 'Locked',
-                style: const TextStyle(fontSize: 13, color: AppTheme.textSub),
-              ),
-            ],
-          ),
+            ),
+            const SizedBox(height: 4),
+            Text(
+              score ?? 'Locked',
+              style: const TextStyle(fontSize: 13, color: AppTheme.textSub),
+            ),
+          ],
         ),
       ),
     );
