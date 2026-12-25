@@ -34,6 +34,7 @@ class AnswerOptions extends StatelessWidget {
         tiles.add(
           ImageAnswerTile(
             imagePath: imagePath,
+            label: 'Picture ${tiles.length + 1}',
             state: stateOf(option),
             onTap: onTap,
           ),
@@ -53,6 +54,7 @@ class AnswerOptions extends StatelessWidget {
 
     return GridView.count(
       crossAxisCount: 2,
+      padding: const EdgeInsets.only(bottom: 12), // same gap as text tiles
       shrinkWrap: true,
       physics: const NeverScrollableScrollPhysics(),
       mainAxisSpacing: 12,

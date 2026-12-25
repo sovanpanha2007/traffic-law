@@ -10,11 +10,13 @@ class ImageAnswerTile extends StatelessWidget {
   const ImageAnswerTile({
     super.key,
     required this.imagePath,
+    required this.label,
     required this.state,
     required this.onTap,
   });
 
   final String imagePath;
+  final String label; // for screen readers, never the answer itself
   final AnswerState state;
   final VoidCallback? onTap; // null = already answered, not tappable
 
@@ -45,7 +47,10 @@ class ImageAnswerTile extends StatelessWidget {
           children: [
             Padding(
               padding: const EdgeInsets.all(24),
-              child: AssetImageBox(path: imagePath),
+              child: Semantics(
+                label: label,
+                child: AssetImageBox(path: imagePath),
+              ),
             ),
             Positioned(top: 4, right: 4, child: icon),
           ],
