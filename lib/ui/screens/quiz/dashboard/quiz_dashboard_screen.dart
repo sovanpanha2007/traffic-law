@@ -32,20 +32,18 @@ class _QuizDashboardScreenState extends State<QuizDashboardScreen> {
   void onQuizFinished(QuizAttempt attempt) {
     setState(() {
       quiz = UserProgressService().recordAttempt(quiz, attempt);
+      // A pass earns the badge right away; one already earned is kept.
+      if (quiz.type == QuizType.topic && quiz.isPassedBy(attempt)) {
+        badges = UserAchievementService().awardBadge(
+          earned: badges,
+          quiz: quiz,
+          attempt: attempt,
+          earnedAt: attempt.submittedAt!,
+        );
+      }
       // A new attempt starts a new review list.
       reviewedIds = {};
       showReviewed = false;
-    });
-  }
-
-  void onReceiveBadge() {
-    setState(() {
-      badges = UserAchievementService().awardBadge(
-        earned: badges,
-        quiz: quiz,
-        attempt: UserProgressService().latestAttempt(quiz)!,
-        earnedAt: DateTime.now(),
-      );
     });
   }
 
@@ -53,11 +51,8 @@ class _QuizDashboardScreenState extends State<QuizDashboardScreen> {
     Navigator.push(
       context,
       MaterialPageRoute(
-        builder: (context) => QuestionScreen(
-          quiz: quiz,
-          onFinished: onQuizFinished,
-          onReceiveBadge: onReceiveBadge,
-        ),
+        builder: (context) =>
+            QuestionScreen(quiz: quiz, onFinished: onQuizFinished),
       ),
     );
   }
@@ -126,7 +121,30 @@ class _QuizDashboardScreenState extends State<QuizDashboardScreen> {
     );
   }
 
-  Widget buildBadge() {
+  // The line under the latest score. After the badge is earned, a failed
+  // retry must not say "not passed yet".
+  String scoreMessage(QuizAttempt attempt) {
+    final need = quiz.passCount;
+    if (badges.isEmpty) {
+      return quiz.isPassedBy(attempt)
+          ? 'Passed'
+          : 'Not passed yet. You need $need to pass.';
+    }
+    final number = quiz.attempts.length;
+    return quiz.isPassedBy(attempt)
+        ? 'Attempt $number. Passed'
+        : 'Attempt $number. Below the $need needed to pass.';
+  }
+
+  // "Earned on attempt 2 with 9 of 10"
+  String badgeMessage(UserBadge badge) {
+    final index = quiz.attempts.indexWhere((a) => a.id == badge.attemptId);
+    final correct = quiz.attempts[index].correctCount;
+    return 'Earned on attempt ${index + 1} '
+        'with $correct of ${quiz.questions.length}';
+  }
+
+  Widget buildBadge(UserBadge badge) {
     return Row(
       children: [
         const BadgeImage(size: 72),
@@ -136,9 +154,9 @@ class _QuizDashboardScreenState extends State<QuizDashboardScreen> {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               buildHeading('Traffic Law Badge'),
-              const Text(
-                'Badge earned',
-                style: TextStyle(fontSize: 16, color: AppTheme.textSub),
+              Text(
+                badgeMessage(badge),
+                style: const TextStyle(fontSize: 16, color: AppTheme.textSub),
               ),
             ],
           ),
@@ -221,10 +239,14 @@ class _QuizDashboardScreenState extends State<QuizDashboardScreen> {
             ? buildStart()
             : ListView(
                 children: [
-                  ScoreSummary(quiz: quiz, correct: attempt.correctCount),
+                  ScoreSummary(
+                    quiz: quiz,
+                    correct: attempt.correctCount,
+                    message: scoreMessage(attempt),
+                  ),
                   const SizedBox(height: 24),
                   if (badges.isNotEmpty) ...[
-                    buildBadge(),
+                    buildBadge(badges.first),
                     const SizedBox(height: 24),
                   ],
                   ...buildReviewList(left, reviewed),

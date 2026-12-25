@@ -5,15 +5,20 @@ import '../theme/theme.dart';
 
 // The latest score, and a bar with a mark at the pass score.
 class ScoreSummary extends StatelessWidget {
-  const ScoreSummary({super.key, required this.quiz, required this.correct});
+  const ScoreSummary({
+    super.key,
+    required this.quiz,
+    required this.correct,
+    required this.message,
+  });
 
   final Quiz quiz;
   final int correct;
+  final String message;
 
   @override
   Widget build(BuildContext context) {
     final total = quiz.questions.length;
-    final passed = correct >= quiz.passCount;
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -27,9 +32,7 @@ class ScoreSummary extends StatelessWidget {
           ),
         ),
         Text(
-          passed
-              ? 'Passed'
-              : 'Not passed yet. You need ${quiz.passCount} to pass.',
+          message,
           style: const TextStyle(fontSize: 16, color: AppTheme.textSub),
         ),
         const SizedBox(height: 12),

@@ -49,7 +49,6 @@ Future<void> openQuestionScreen(
               builder: (context) => QuestionScreen(
                 quiz: shownQuiz,
                 onFinished: onFinished ?? (attempt) {},
-                onReceiveBadge: () {},
               ),
             ),
           ),

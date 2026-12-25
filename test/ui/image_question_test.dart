@@ -44,11 +44,7 @@ Future<void> openQuestion(WidgetTester tester, Question question) async {
   final quiz = Quiz(id: 'quiz_1', questions: [question]);
   await tester.pumpWidget(
     MaterialApp(
-      home: QuestionScreen(
-        quiz: quiz,
-        onFinished: (attempt) {},
-        onReceiveBadge: () {},
-      ),
+      home: QuestionScreen(quiz: quiz, onFinished: (attempt) {}),
     ),
   );
   // Let the missing image fail to load so the fallback icon appears.

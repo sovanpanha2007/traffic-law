@@ -6,16 +6,10 @@ import '../../../widgets/badge_image.dart';
 import '../../../widgets/score_circle.dart';
 
 class PassScreen extends StatelessWidget {
-  const PassScreen({
-    super.key,
-    required this.correct,
-    required this.total,
-    required this.onReceiveBadge,
-  });
+  const PassScreen({super.key, required this.correct, required this.total});
 
   final int correct;
   final int total;
-  final VoidCallback onReceiveBadge;
 
   @override
   Widget build(BuildContext context) {
@@ -42,9 +36,8 @@ class PassScreen extends StatelessWidget {
               ScoreCircle(correct: correct, total: total),
               const SizedBox(height: 32),
               AppButton(
-                'Receive badge',
+                'Continue',
                 onTap: () {
-                  onReceiveBadge();
                   Navigator.pop(context);
                 },
               ),

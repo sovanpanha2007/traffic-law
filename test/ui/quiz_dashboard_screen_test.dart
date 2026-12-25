@@ -29,6 +29,26 @@ Future<void> markReviewed(WidgetTester tester, String question) async {
   await tester.pumpAndSettle();
 }
 
+// Retakes the 4 question quiz with the same option every time: A passes, B fails.
+Future<void> takeQuiz(
+  WidgetTester tester,
+  String option, {
+  bool leave = true,
+}) async {
+  await tester.tap(find.text('Try again'));
+  await tester.pumpAndSettle();
+  for (var i = 1; i <= 4; i++) {
+    await tester.tap(find.text(option));
+    await tester.pump();
+    await tester.tap(find.text(i == 4 ? 'Finish' : 'Next'));
+    await tester.pump();
+  }
+  await tester.pumpAndSettle();
+  if (!leave) return;
+  await tester.tap(find.text(option == 'A' ? 'Continue' : 'View board'));
+  await tester.pumpAndSettle();
+}
+
 void main() {
   testWidgets('finishing a quiz adds an attempt on the dashboard', (
     tester,
@@ -47,12 +67,13 @@ void main() {
     await tester.tap(find.text('Finish'));
     await tester.pumpAndSettle();
     expect(find.text('Traffic Law Badge'), findsOneWidget);
-    await tester.tap(find.text('Receive badge'));
+    await tester.tap(find.text('Continue'));
     await tester.pumpAndSettle();
 
     expect(find.text('Traffic Law Quiz'), findsOneWidget);
     expect(find.text('2 of 2'), findsOneWidget);
-    expect(find.text('Badge earned'), findsOneWidget);
+    expect(find.text('Attempt 1. Passed'), findsOneWidget);
+    expect(find.text('Earned on attempt 1 with 2 of 2'), findsOneWidget);
     expect(find.byType(BadgeImage), findsOneWidget);
   });
 
@@ -94,6 +115,42 @@ void main() {
 
     expect(find.text('Traffic Law Quiz'), findsOneWidget);
     expect(find.text('Start quiz'), findsOneWidget);
+  });
+
+  testWidgets('a failed retry keeps the badge and the attempt it came from', (
+    tester,
+  ) async {
+    await openFailedQuiz(tester, correct: 3);
+    expect(find.byType(BadgeImage), findsNothing);
+
+    // Attempt 2 passes, attempt 3 fails, attempt 4 passes again.
+    await takeQuiz(tester, 'A');
+    expect(find.text('4 of 4'), findsOneWidget);
+    expect(find.text('Attempt 2. Passed'), findsOneWidget);
+    expect(find.text('Earned on attempt 2 with 4 of 4'), findsOneWidget);
+
+    await takeQuiz(tester, 'B');
+    expect(find.text('0 of 4'), findsOneWidget);
+    expect(find.text('Attempt 3. Below the 4 needed to pass.'), findsOneWidget);
+    expect(find.text('4 left'), findsOneWidget);
+    expect(find.text('Earned on attempt 2 with 4 of 4'), findsOneWidget);
+
+    await takeQuiz(tester, 'A');
+    expect(find.text('Attempt 4. Passed'), findsOneWidget);
+    expect(find.text('Earned on attempt 2 with 4 of 4'), findsOneWidget);
+  });
+
+  testWidgets('leaving the pass screen with system back keeps the badge', (
+    tester,
+  ) async {
+    await openFailedQuiz(tester, correct: 3);
+
+    await takeQuiz(tester, 'A', leave: false);
+    await tester.binding.handlePopRoute();
+    await tester.pumpAndSettle();
+
+    expect(find.byType(BadgeImage), findsOneWidget);
+    expect(find.text('Earned on attempt 2 with 4 of 4'), findsOneWidget);
   });
 
   testWidgets('before any attempt it explains the quiz', (tester) async {
@@ -168,17 +225,7 @@ void main() {
     await openFailedQuiz(tester, correct: 3);
     await markReviewed(tester, 'Question 4');
 
-    await tester.tap(find.text('Try again'));
-    await tester.pumpAndSettle();
-    for (var i = 1; i <= 4; i++) {
-      await tester.tap(find.text('B'));
-      await tester.pump();
-      await tester.tap(find.text(i == 4 ? 'Finish' : 'Next'));
-      await tester.pump();
-    }
-    await tester.pumpAndSettle();
-    await tester.tap(find.text('View board'));
-    await tester.pumpAndSettle();
+    await takeQuiz(tester, 'B');
 
     expect(find.text('4 left'), findsOneWidget);
     expect(find.text('Reviewed (1)'), findsNothing);

@@ -22,7 +22,9 @@ void main() {
 
   group('hasBadge', () {
     test('is true only for an earned quiz', () {
-      final earned = [UserBadge(quizId: 'quiz_1', earnedAt: earnedAt)];
+      final earned = [
+        UserBadge(quizId: 'quiz_1', attemptId: 'attempt_0', earnedAt: earnedAt),
+      ];
 
       expect(service.hasBadge('quiz_1', earned), isTrue);
       expect(service.hasBadge('quiz_2', earned), isFalse);
@@ -45,6 +47,7 @@ void main() {
       );
 
       expect(badges.single.quizId, 'quiz_1');
+      expect(badges.single.attemptId, 'attempt_1');
       expect(badges.single.earnedAt, earnedAt);
     });
 
@@ -91,7 +94,9 @@ void main() {
 
     test('keeps the existing badge and does not add a second one', () {
       final quiz = buildQuiz();
-      final first = [UserBadge(quizId: 'quiz_1', earnedAt: earnedAt)];
+      final first = [
+        UserBadge(quizId: 'quiz_1', attemptId: 'attempt_0', earnedAt: earnedAt),
+      ];
 
       final badges = service.awardBadge(
         earned: first,
@@ -101,6 +106,7 @@ void main() {
       );
 
       expect(badges, hasLength(1));
+      expect(badges.single.attemptId, 'attempt_0');
       expect(badges.single.earnedAt, earnedAt);
     });
 

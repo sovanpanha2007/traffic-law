@@ -4,44 +4,37 @@ import 'package:traffic_law/ui/screens/quiz/result/fail_screen.dart';
 import 'package:traffic_law/ui/screens/quiz/result/pass_screen.dart';
 
 void main() {
-  testWidgets(
-    'PassScreen shows the badge and score, Receive badge calls back',
-    (tester) async {
-      var received = 0;
-      await tester.pumpWidget(
-        MaterialApp(
-          home: Builder(
-            builder: (context) => ElevatedButton(
-              onPressed: () => Navigator.push(
-                context,
-                MaterialPageRoute(
-                  builder: (context) => PassScreen(
-                    correct: 8,
-                    total: 10,
-                    onReceiveBadge: () => received++,
-                  ),
-                ),
+  testWidgets('PassScreen shows the badge and score, Continue goes back', (
+    tester,
+  ) async {
+    await tester.pumpWidget(
+      MaterialApp(
+        home: Builder(
+          builder: (context) => ElevatedButton(
+            onPressed: () => Navigator.push(
+              context,
+              MaterialPageRoute(
+                builder: (context) => PassScreen(correct: 8, total: 10),
               ),
-              child: const Text('home'),
             ),
+            child: const Text('home'),
           ),
         ),
-      );
-      await tester.tap(find.text('home'));
-      await tester.pumpAndSettle();
+      ),
+    );
+    await tester.tap(find.text('home'));
+    await tester.pumpAndSettle();
 
-      expect(find.text('Traffic Law Badge'), findsOneWidget);
-      expect(find.text('You passed!'), findsOneWidget);
-      expect(find.text('8 / 10'), findsOneWidget);
+    expect(find.text('Traffic Law Badge'), findsOneWidget);
+    expect(find.text('You passed!'), findsOneWidget);
+    expect(find.text('8 / 10'), findsOneWidget);
 
-      await tester.tap(find.text('Receive badge'));
-      await tester.pumpAndSettle();
+    await tester.tap(find.text('Continue'));
+    await tester.pumpAndSettle();
 
-      expect(received, 1);
-      expect(find.text('home'), findsOneWidget);
-      expect(find.text('Traffic Law Badge'), findsNothing);
-    },
-  );
+    expect(find.text('home'), findsOneWidget);
+    expect(find.text('Traffic Law Badge'), findsNothing);
+  });
 
   testWidgets('FailScreen shows the failed status with an icon and the score', (
     tester,
