@@ -112,7 +112,7 @@ class _LessonScreenState extends State<LessonScreen> {
                           behind: _stack.length > 1
                               ? LessonCardView(card: _next)
                               : null,
-                          child: LessonCardView(card: _front),
+                          card: _front,
                         ),
                       ),
                     ),
@@ -153,12 +153,12 @@ class _LessonScreenState extends State<LessonScreen> {
 class _SwipeCard extends StatefulWidget {
   const _SwipeCard({
     super.key,
-    required this.child,
+    required this.card,
     required this.onSwiped,
     this.behind,
   });
 
-  final Widget child;
+  final LessonCard card;
   final Widget? behind;
   final void Function(bool isKnown) onSwiped;
 
@@ -171,6 +171,7 @@ class _SwipeCardState extends State<_SwipeCard>
   static const _leaveFraction = 0.4;
   static const _flingSpeed = 700.0;
   static const _maxTilt = 0.2;
+  static const _maxTint = 0.35;
 
   late final _controller = AnimationController(
     vsync: this,
@@ -183,6 +184,13 @@ class _SwipeCardState extends State<_SwipeCard>
   void dispose() {
     _controller.dispose();
     super.dispose();
+  }
+
+  // Green = known (left), red = don't know (right); strongest where letting go counts.
+  Color _cardColor(double progress) {
+    final target = _dx < 0 ? AppTheme.correct : AppTheme.wrong;
+    final strength = (progress / _leaveFraction).clamp(0.0, 1.0);
+    return Color.lerp(AppTheme.surface, target, strength * _maxTint)!;
   }
 
   Future<void> _moveTo(double target) async {
@@ -234,7 +242,10 @@ class _SwipeCardState extends State<_SwipeCard>
                   offset: Offset(_dx, 0),
                   child: Transform.rotate(
                     angle: _dx / width * _maxTilt,
-                    child: widget.child,
+                    child: LessonCardView(
+                      card: widget.card,
+                      color: _cardColor(progress),
+                    ),
                   ),
                 ),
               ),
