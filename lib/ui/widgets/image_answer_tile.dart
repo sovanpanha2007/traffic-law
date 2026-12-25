@@ -9,47 +9,45 @@ import 'asset_image_box.dart';
 class ImageAnswerTile extends StatelessWidget {
   const ImageAnswerTile({
     super.key,
-    required this.number,
     required this.imagePath,
     required this.state,
     required this.onTap,
   });
 
-  final int number;
   final String imagePath;
   final AnswerState state;
   final VoidCallback? onTap; // null = already answered, not tappable
 
   @override
   Widget build(BuildContext context) {
-    Color backgroundColor = AppTheme.background;
     Color borderColor = AppTheme.textSub;
     Widget icon = const SizedBox();
 
     if (state == AnswerState.correct) {
-      backgroundColor = AppTheme.correctBackground;
       borderColor = AppTheme.correct;
       icon = const Icon(Icons.check_circle, color: AppTheme.correct);
     } else if (state == AnswerState.wrong) {
-      backgroundColor = AppTheme.wrongBackground;
       borderColor = AppTheme.wrong;
       icon = const Icon(Icons.cancel, color: AppTheme.wrong);
     }
 
     return InkWell(
       onTap: onTap,
-      borderRadius: BorderRadius.circular(8),
+      borderRadius: BorderRadius.circular(12),
       child: Container(
-        padding: const EdgeInsets.all(8),
         decoration: BoxDecoration(
-          color: backgroundColor,
+          color: AppTheme.background,
           border: Border.all(color: borderColor),
-          borderRadius: BorderRadius.circular(8),
+          borderRadius: BorderRadius.circular(12),
         ),
-        child: Column(
+        child: Stack(
+          fit: StackFit.expand,
           children: [
-            Row(children: [Text('$number'), const Spacer(), icon]),
-            Expanded(child: AssetImageBox(path: imagePath, height: 100)),
+            Padding(
+              padding: const EdgeInsets.all(24),
+              child: AssetImageBox(path: imagePath),
+            ),
+            Positioned(top: 4, right: 4, child: icon),
           ],
         ),
       ),

@@ -8,9 +8,7 @@ class AppTheme {
   static const Color textMain = Color(0xFF1A1A1A);
   static const Color textSub = Color(0xFF5B6573);
   static const Color correct = Color(0xFF1B7F3A);
-  static const Color correctBackground = Color(0xFFE8F5EC);
   static const Color wrong = Color(0xFFC62828);
-  static const Color wrongBackground = Color(0xFFFDECEC);
   static const Color weak = Color(0xFF8A5A00);
   static const Color weakBackground = Color(0xFFFFF4D6);
 }

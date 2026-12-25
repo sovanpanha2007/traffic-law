@@ -4,6 +4,8 @@ import 'package:traffic_law/main.dart';
 import 'package:traffic_law/service/user_progress_service.dart';
 import 'package:traffic_law/ui/screens/quiz/dashboard/quiz_dashboard_screen.dart';
 import 'package:traffic_law/ui/screens/quiz/review/review_screen.dart';
+import 'package:traffic_law/ui/theme/theme.dart';
+import 'package:traffic_law/ui/widgets/wrong_answer_tile.dart';
 
 import '../support/fixtures.dart';
 
@@ -55,6 +57,35 @@ void main() {
     expect(find.text('Traffic Law Quiz'), findsOneWidget);
     expect(find.text('Attempts: 1'), findsOneWidget);
     expect(find.text('Badge earned'), findsNothing);
+  });
+
+  testWidgets('a wrong answer is listed on a white tile with a red border', (
+    tester,
+  ) async {
+    var quiz = buildQuiz();
+    quiz = UserProgressService().recordAttempt(
+      quiz,
+      answerAll(quiz, correct: 3),
+    );
+
+    await tester.pumpWidget(MaterialApp(home: QuizDashboardScreen(quiz: quiz)));
+
+    final tile = find.byType(WrongAnswerTile);
+    final container = tester.widget<Container>(
+      find.descendant(of: tile, matching: find.byType(Container)),
+    );
+    final decoration = container.decoration! as BoxDecoration;
+    expect(decoration.color, AppTheme.background);
+    expect(decoration.border, Border.all(color: AppTheme.wrong));
+    expect(decoration.borderRadius, BorderRadius.circular(12));
+    final inkWell = tester.widget<InkWell>(
+      find.descendant(of: tile, matching: find.byType(InkWell)),
+    );
+    expect(inkWell.borderRadius, BorderRadius.circular(12));
+    expect(
+      find.descendant(of: tile, matching: find.byIcon(Icons.cancel)),
+      findsOneWidget,
+    );
   });
 
   testWidgets('quitting a quiz returns to the dashboard without an attempt', (

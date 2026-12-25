@@ -14,14 +14,14 @@ class WrongAnswerTile extends StatelessWidget {
       padding: const EdgeInsets.only(bottom: 8),
       child: InkWell(
         onTap: onTap,
-        borderRadius: BorderRadius.circular(8),
+        borderRadius: BorderRadius.circular(12),
         child: Container(
           constraints: const BoxConstraints(minHeight: 48),
           padding: const EdgeInsets.all(12),
           decoration: BoxDecoration(
-            color: AppTheme.wrongBackground,
+            color: AppTheme.background,
             border: Border.all(color: AppTheme.wrong),
-            borderRadius: BorderRadius.circular(8),
+            borderRadius: BorderRadius.circular(12),
           ),
           child: Row(
             children: [
