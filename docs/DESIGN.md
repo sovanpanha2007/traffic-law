@@ -22,7 +22,7 @@ All text/background pairs below pass **WCAG AA** (an accessibility rule: contras
 | `primaryLight` | `#1F4E8C` | Links, selected tab, progress bar fill | On white: 8.3 |
 | `background` | `#FFFFFF` | Screen background | – |
 | `surface` | `#F4F6FA` | Lesson cards, list tiles, explanation box | `primary` on it: 13.0 |
-| `line` | `#D5DCE6` | Dividers, empty part of the score bar, badge circle | Decoration only |
+| `line` | `#D5DCE6` | Dividers, empty part of the score bar | Decoration only |
 | `textMain` | `#1A1A1A` | Body text | On white: 17.4 |
 | `textSub` | `#5B6573` | Secondary text, captions | On white: 5.9 |
 | `correct` | `#1B7F3A` | Correct answer: border and icon on white | On white: 5.1 |
@@ -70,7 +70,9 @@ Minimum size: 13.
 | **Secondary button** | White, `primary` border and text | enabled, pressed | My Progress, Reset |
 | **Score summary** | Big "7 of 10", one line about passing, a solid bar with a "Pass" mark at 80%. Works for any number of questions. | passed, not passed | Quiz dashboard |
 | **Review tile** | Question text + › arrow, thin line below. No red. | to review, reviewed (grey with ✓) | Quiz dashboard |
-| **Badge image** | Grey X in a circle until the real badge pictures are ready | – | Pass screen, quiz dashboard |
+| **Badge image** | Dark blue X in a circle until the real badge pictures are ready. Locked: grey circle with a lock. | earned, locked | Pass screen, quiz dashboard, badges |
+| **Badge tile** | Badge image + quiz title below, 3 in a row | earned, locked | Badges |
+| **Certificate card** | Locked: `surface` box, lock, how to get it. Earned: `primary` border, holder name, practice-only text. | locked, earned | Badges |
 | **Empty state** | Icon + short message + one button | – | My Progress (no results), errors |
 | **Confirm dialog** | Title + message + Cancel / Confirm | – | Quit quiz, reset progress |
 
@@ -180,6 +182,32 @@ Minimum size: 13.
 - The badge is given as soon as the learner passes and is never lost. It keeps the attempt that earned it: "Earned on attempt 2 with 9 of 10".
 - Failed retry after the badge: "Attempt 3. Below the 8 needed to pass.", never "Not passed yet".
 - Before the first quiz: number of questions, time, pass score, and "Start quiz".
+
+### 8c. Badges → Badge details
+```
+┌──────────────────────────────┐   ┌──────────────────────────────┐
+│ ←  Badges                    │   │ (badges screen, dimmed)      │
+│ ┌──────────────────────────┐ │   │┌────────────────────────────┐│
+│ │           2625           │ │   ││            (lock)          ││
+│ │         Total XP         │ │   ││      Road signs Badge      ││
+│ └──────────────────────────┘ │   ││  Get 8 of 10 right in this ││
+│ Your badges           3 of 8 │   ││  quiz to earn the badge.   ││
+│   (X)      (X)      (X)      │   ││ [       Go to quiz       ] ││
+│  Speed   Right of  Parking   │   │└────────────────────────────┘│
+│            way               │   └──────────────────────────────┘
+│  (lock)   (lock)   (lock)    │
+│ Certificate                  │
+│ ┌──────────────────────────┐ │
+│ │ (lock) Certificate of    │ │
+│ │ Completion               │ │
+│ │ Pass every quiz, then    │ │
+│ │ the final exam.          │ │
+│ └──────────────────────────┘ │
+└──────────────────────────────┘
+```
+- Opened by the trophy icon on the quiz dashboard until the tab bar exists.
+- One badge for each quiz. XP comes only from quizzes. No streak.
+- Earned badge details: "Earned with 9 of 10 on 25/12/2026" and "Close".
 
 ### 9. My Progress
 ```

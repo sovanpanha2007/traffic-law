@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../../../../model/achievement/user_badge.dart';
+import '../../../../model/learning/learning_point.dart';
 import '../../../../model/quiz/question.dart';
 import '../../../../model/quiz/quiz.dart';
 import '../../../../model/quiz/quiz_attempt.dart';
@@ -11,6 +12,7 @@ import '../../../widgets/app_button.dart';
 import '../../../widgets/badge_image.dart';
 import '../../../widgets/review_tile.dart';
 import '../../../widgets/score_summary.dart';
+import '../../badges/badges_screen.dart';
 import '../question/question_screen.dart';
 import '../review/review_screen.dart';
 
@@ -53,6 +55,20 @@ class _QuizDashboardScreenState extends State<QuizDashboardScreen> {
       MaterialPageRoute(
         builder: (context) =>
             QuestionScreen(quiz: quiz, onFinished: onQuizFinished),
+      ),
+    );
+  }
+
+  void onOpenBadges() {
+    Navigator.push(
+      context,
+      MaterialPageRoute(
+        builder: (context) => BadgesScreen(
+          // The only quiz so far. The roadmap will give the full list.
+          points: [QuizPoint(id: quiz.id, title: 'Traffic Law', quiz: quiz)],
+          badges: badges,
+          onOpenQuiz: (point) => Navigator.pop(context),
+        ),
       ),
     );
   }
@@ -232,6 +248,13 @@ class _QuizDashboardScreenState extends State<QuizDashboardScreen> {
         backgroundColor: AppTheme.primary,
         foregroundColor: Colors.white,
         title: const Text('Traffic Law Quiz'),
+        actions: [
+          IconButton(
+            tooltip: 'Badges',
+            icon: const Icon(Icons.emoji_events_outlined),
+            onPressed: onOpenBadges,
+          ),
+        ],
       ),
       body: Padding(
         padding: const EdgeInsets.fromLTRB(16, 24, 16, 0),
