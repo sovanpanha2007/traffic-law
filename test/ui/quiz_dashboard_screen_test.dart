@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:traffic_law/main.dart';
+import 'package:traffic_law/model/learning/learning_point.dart';
+import 'package:traffic_law/model/learning/learning_progress.dart';
 import 'package:traffic_law/service/user_progress_service.dart';
 import 'package:traffic_law/ui/screens/quiz/dashboard/quiz_dashboard_screen.dart';
 import 'package:traffic_law/ui/screens/quiz/review/review_screen.dart';
@@ -20,6 +22,27 @@ Future<void> openFailedQuiz(
     answerAll(quiz, correct: correct, attemptId: 'attempt_0'),
   );
   return tester.pumpWidget(MaterialApp(home: QuizDashboardScreen(quiz: quiz)));
+}
+
+// Opens a failed quiz on the roadmap, one lesson done; returns every reported list.
+Future<List<List<LearningProgress>>> openQuizPoint(WidgetTester tester) async {
+  var quiz = buildQuiz();
+  quiz = UserProgressService().recordAttempt(
+    quiz,
+    answerAll(quiz, correct: 0, attemptId: 'attempt_0'),
+  );
+  final reports = <List<LearningProgress>>[];
+  await tester.pumpWidget(
+    MaterialApp(
+      home: QuizDashboardScreen(
+        quiz: quiz,
+        point: QuizPoint(id: 'quiz-point', title: 'Quiz', quiz: quiz),
+        progress: [done('lesson-point')],
+        onChanged: reports.add,
+      ),
+    ),
+  );
+  return reports;
 }
 
 Future<void> markReviewed(WidgetTester tester, String question) async {
@@ -304,5 +327,36 @@ void main() {
     expect(find.text('4 of 4'), findsOneWidget);
     expect(find.text('Passed'), findsOneWidget);
     expect(find.text('No mistakes'), findsOneWidget);
+  });
+
+  group('progress', () {
+    testWidgets('a pass adds the quiz point and keeps the older records', (
+      tester,
+    ) async {
+      final reports = await openQuizPoint(tester);
+      await takeQuiz(tester, 'A');
+      expect(reports, hasLength(1));
+      expect(reports.single.map((p) => p.pointId), [
+        'lesson-point',
+        'quiz-point',
+      ]);
+    });
+
+    testWidgets('a fail reports nothing, a later pass reports once', (
+      tester,
+    ) async {
+      final reports = await openQuizPoint(tester);
+      await takeQuiz(tester, 'B');
+      expect(reports, isEmpty);
+      await takeQuiz(tester, 'A');
+      expect(reports, hasLength(1));
+    });
+
+    testWidgets('passing again does not report again', (tester) async {
+      final reports = await openQuizPoint(tester);
+      await takeQuiz(tester, 'A');
+      await takeQuiz(tester, 'A');
+      expect(reports, hasLength(1));
+    });
   });
 }
