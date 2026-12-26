@@ -7,13 +7,13 @@ import 'badge_image.dart';
 class BadgeTile extends StatelessWidget {
   const BadgeTile({
     super.key,
-    required this.quizId,
+    required this.imagePath,
     required this.title,
     required this.score,
     required this.onTap,
   });
 
-  final String quizId;
+  final String? imagePath; // the badge picture
   final String title;
   final String? score; // null while the badge is locked
   final VoidCallback onTap;
@@ -33,7 +33,7 @@ class BadgeTile extends StatelessWidget {
         ),
         child: Column(
           children: [
-            BadgeImage(quizId: quizId, size: 56, earned: earned),
+            BadgeImage(path: imagePath, size: 56, earned: earned),
             const SizedBox(height: 8),
             // Room for 2 lines, so every card has the same height.
             SizedBox(

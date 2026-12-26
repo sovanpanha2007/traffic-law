@@ -217,7 +217,7 @@ class _QuizDashboardScreenState extends State<QuizDashboardScreen> {
                   const SizedBox(height: 24),
                   if (badges.isNotEmpty) ...[
                     _EarnedBadge(
-                      quizId: quiz.id,
+                      imagePath: quiz.imagePath,
                       message: badgeMessage(badges.first),
                     ),
                     const SizedBox(height: 24),
@@ -267,16 +267,16 @@ class _QuizInfo extends StatelessWidget {
 }
 
 class _EarnedBadge extends StatelessWidget {
-  const _EarnedBadge({required this.quizId, required this.message});
+  const _EarnedBadge({required this.imagePath, required this.message});
 
-  final String quizId;
+  final String? imagePath; // the badge picture
   final String message;
 
   @override
   Widget build(BuildContext context) {
     return Row(
       children: [
-        BadgeImage(quizId: quizId, size: 72),
+        BadgeImage(path: imagePath, size: 72),
         const SizedBox(width: 16),
         Expanded(
           child: Column(

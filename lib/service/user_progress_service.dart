@@ -131,6 +131,7 @@ class UserProgressService {
     return Quiz(
       id: quiz.id,
       type: quiz.type,
+      imagePath: quiz.imagePath,
       questions: quiz.questions,
       attempts: [...quiz.attempts, attempt],
     );

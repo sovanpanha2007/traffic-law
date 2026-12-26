@@ -3,6 +3,7 @@
   "source": "github.com/rinn7e/cambodia-law-dataset, Law on Road Traffic (2017); sign pictures and meanings: Wikimedia Commons, see docs/SIGN_CREDITS.md",
   "id": "quiz-law-batch1",
   "type": "topic",
+  "imagePath": "assets/badge/quiz-law-batch1.png",
   "questions": [
     {
       "id": "law-001",

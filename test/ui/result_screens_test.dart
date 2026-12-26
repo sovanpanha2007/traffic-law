@@ -15,7 +15,7 @@ void main() {
               context,
               MaterialPageRoute(
                 builder: (context) => PassScreen(
-                  quizId: 'quiz-law-batch1',
+                  imagePath: 'assets/badge/quiz-law-batch1.png',
                   correct: 8,
                   total: 10,
                 ),

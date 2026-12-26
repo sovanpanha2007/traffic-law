@@ -2,17 +2,17 @@ import 'package:flutter/material.dart';
 
 import '../theme/theme.dart';
 
-// The badge picture of a quiz: assets/badge/<quiz id>.png.
-// A locked badge shows a grey lock. A quiz without a picture shows a trophy.
+// The badge picture of a quiz (quiz.imagePath).
+// A locked badge shows a grey lock. No path or a wrong path shows a trophy.
 class BadgeImage extends StatelessWidget {
   const BadgeImage({
     super.key,
-    required this.quizId,
+    required this.path,
     required this.size,
     this.earned = true,
   });
 
-  final String quizId;
+  final String? path;
   final double size;
   final bool earned;
 
@@ -27,17 +27,24 @@ class BadgeImage extends StatelessWidget {
       );
     }
 
+    final trophy = _RoundBadge(
+      size: size,
+      color: AppTheme.primary,
+      icon: Icons.emoji_events,
+      iconColor: Colors.white,
+    );
+    final imagePath = path;
+    if (imagePath == null) {
+      return trophy;
+    }
+
     return Image.asset(
-      'assets/badge/$quizId.png',
+      imagePath,
       width: size,
       height: size,
       errorBuilder: (context, error, stackTrace) {
-        return _RoundBadge(
-          size: size,
-          color: AppTheme.primary,
-          icon: Icons.emoji_events,
-          iconColor: Colors.white,
-        );
+        debugPrint('Image not found: $imagePath');
+        return trophy;
       },
     );
   }

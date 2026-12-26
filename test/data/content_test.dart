@@ -98,9 +98,9 @@ void main() {
 
   test('every quiz has a badge picture', () async {
     for (final quiz in quizzes) {
-      final path = 'assets/badge/${quiz.id}.png';
-      final data = await rootBundle.load(path);
-      expect(data.lengthInBytes, greaterThan(0), reason: path);
+      expect(quiz.imagePath, isNotNull, reason: quiz.id);
+      final data = await rootBundle.load(quiz.imagePath!);
+      expect(data.lengthInBytes, greaterThan(0), reason: quiz.id);
     }
   });
 

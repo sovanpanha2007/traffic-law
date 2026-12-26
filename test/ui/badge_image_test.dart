@@ -5,12 +5,12 @@ import 'package:traffic_law/ui/widgets/badge_image.dart';
 void main() {
   Future<void> pumpBadge(
     WidgetTester tester,
-    String quizId, {
+    String? path, {
     bool earned = true,
   }) async {
     await tester.pumpWidget(
       MaterialApp(
-        home: BadgeImage(quizId: quizId, size: 56, earned: earned),
+        home: BadgeImage(path: path, size: 56, earned: earned),
       ),
     );
     // Gives the picture real time to load.
@@ -21,7 +21,7 @@ void main() {
   }
 
   testWidgets('an earned badge shows the picture of its quiz', (tester) async {
-    await pumpBadge(tester, 'quiz-penalties');
+    await pumpBadge(tester, 'assets/badge/quiz-penalties.png');
 
     final image = tester.widget<Image>(find.byType(Image));
     expect(
@@ -32,13 +32,19 @@ void main() {
   });
 
   testWidgets('a quiz without a picture shows a trophy', (tester) async {
-    await pumpBadge(tester, 'no-such-quiz');
+    await pumpBadge(tester, null);
+
+    expect(find.byIcon(Icons.emoji_events), findsOneWidget);
+  });
+
+  testWidgets('a wrong path shows a trophy', (tester) async {
+    await pumpBadge(tester, 'assets/badge/missing.png');
 
     expect(find.byIcon(Icons.emoji_events), findsOneWidget);
   });
 
   testWidgets('a locked badge shows a lock, not the picture', (tester) async {
-    await pumpBadge(tester, 'quiz-penalties', earned: false);
+    await pumpBadge(tester, 'assets/badge/quiz-penalties.png', earned: false);
 
     expect(find.byIcon(Icons.lock_outline), findsOneWidget);
     expect(find.byType(Image), findsNothing);

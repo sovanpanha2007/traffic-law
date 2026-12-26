@@ -129,7 +129,7 @@ class _QuestionScreenState extends State<QuestionScreen> {
     Widget resultScreen;
     if (widget.quiz.isPassedBy(result)) {
       resultScreen = PassScreen(
-        quizId: widget.quiz.id,
+        imagePath: widget.quiz.imagePath,
         correct: correct,
         total: total,
       );

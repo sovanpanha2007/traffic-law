@@ -84,6 +84,7 @@
           "quiz": {
             "id": "quiz-general-provisions",
             "type": "topic",
+            "imagePath": "assets/badge/quiz-general-provisions.png",
             "questions": [
               {
                 "id": "general-provisions-q1",
@@ -297,6 +298,7 @@
           "quiz": {
             "id": "quiz-traffic-signs",
             "type": "topic",
+            "imagePath": "assets/badge/quiz-traffic-signs.png",
             "questions": [
               {
                 "id": "traffic-signs-q1",
@@ -518,6 +520,7 @@
           "quiz": {
             "id": "quiz-priority-signs",
             "type": "topic",
+            "imagePath": "assets/badge/quiz-priority-signs.png",
             "questions": [
               {
                 "id": "priority-signs-q1",
@@ -742,6 +745,7 @@
           "quiz": {
             "id": "quiz-no-entry-signs",
             "type": "topic",
+            "imagePath": "assets/badge/quiz-no-entry-signs.png",
             "questions": [
               {
                 "id": "no-entry-signs-q1",
@@ -987,6 +991,7 @@
           "quiz": {
             "id": "quiz-vehicle-ban-signs",
             "type": "topic",
+            "imagePath": "assets/badge/quiz-vehicle-ban-signs.png",
             "questions": [
               {
                 "id": "vehicle-ban-signs-q1",
@@ -1204,6 +1209,7 @@
           "quiz": {
             "id": "quiz-limit-signs",
             "type": "topic",
+            "imagePath": "assets/badge/quiz-limit-signs.png",
             "questions": [
               {
                 "id": "limit-signs-q1",
@@ -1456,6 +1462,7 @@
           "quiz": {
             "id": "quiz-parking-signs",
             "type": "topic",
+            "imagePath": "assets/badge/quiz-parking-signs.png",
             "questions": [
               {
                 "id": "parking-signs-q1",
@@ -1701,6 +1708,7 @@
           "quiz": {
             "id": "quiz-direction-signs",
             "type": "topic",
+            "imagePath": "assets/badge/quiz-direction-signs.png",
             "questions": [
               {
                 "id": "direction-signs-q1",
@@ -1939,6 +1947,7 @@
           "quiz": {
             "id": "quiz-special-way-signs",
             "type": "topic",
+            "imagePath": "assets/badge/quiz-special-way-signs.png",
             "questions": [
               {
                 "id": "special-way-signs-q1",
@@ -2163,6 +2172,7 @@
           "quiz": {
             "id": "quiz-bend-signs",
             "type": "topic",
+            "imagePath": "assets/badge/quiz-bend-signs.png",
             "questions": [
               {
                 "id": "bend-signs-q1",
@@ -2443,6 +2453,7 @@
           "quiz": {
             "id": "quiz-junction-signs",
             "type": "topic",
+            "imagePath": "assets/badge/quiz-junction-signs.png",
             "questions": [
               {
                 "id": "junction-signs-q1",
@@ -2716,6 +2727,7 @@
           "quiz": {
             "id": "quiz-road-condition-signs",
             "type": "topic",
+            "imagePath": "assets/badge/quiz-road-condition-signs.png",
             "questions": [
               {
                 "id": "road-condition-signs-q1",
@@ -2961,6 +2973,7 @@
           "quiz": {
             "id": "quiz-crossing-signs",
             "type": "topic",
+            "imagePath": "assets/badge/quiz-crossing-signs.png",
             "questions": [
               {
                 "id": "crossing-signs-q1",
@@ -3185,6 +3198,7 @@
           "quiz": {
             "id": "quiz-before-driving",
             "type": "topic",
+            "imagePath": "assets/badge/quiz-before-driving.png",
             "questions": [
               {
                 "id": "before-driving-q1",
@@ -3419,6 +3433,7 @@
           "quiz": {
             "id": "quiz-lanes-and-speed",
             "type": "topic",
+            "imagePath": "assets/badge/quiz-lanes-and-speed.png",
             "questions": [
               {
                 "id": "lanes-and-speed-q1",
@@ -3647,6 +3662,7 @@
           "quiz": {
             "id": "quiz-overtaking",
             "type": "topic",
+            "imagePath": "assets/badge/quiz-overtaking.png",
             "questions": [
               {
                 "id": "overtaking-q1",
@@ -3875,6 +3891,7 @@
           "quiz": {
             "id": "quiz-right-of-way",
             "type": "topic",
+            "imagePath": "assets/badge/quiz-right-of-way.png",
             "questions": [
               {
                 "id": "right-of-way-q1",
@@ -4098,6 +4115,7 @@
           "quiz": {
             "id": "quiz-turning-and-parking",
             "type": "topic",
+            "imagePath": "assets/badge/quiz-turning-and-parking.png",
             "questions": [
               {
                 "id": "turning-and-parking-q1",
@@ -4326,6 +4344,7 @@
           "quiz": {
             "id": "quiz-lights-and-horns",
             "type": "topic",
+            "imagePath": "assets/badge/quiz-lights-and-horns.png",
             "questions": [
               {
                 "id": "lights-and-horns-q1",
@@ -4539,6 +4558,7 @@
           "quiz": {
             "id": "quiz-pedestrians",
             "type": "topic",
+            "imagePath": "assets/badge/quiz-pedestrians.png",
             "questions": [
               {
                 "id": "pedestrians-q1",
@@ -4747,6 +4767,7 @@
           "quiz": {
             "id": "quiz-accidents",
             "type": "topic",
+            "imagePath": "assets/badge/quiz-accidents.png",
             "questions": [
               {
                 "id": "accidents-q1",
@@ -4974,6 +4995,7 @@
           "quiz": {
             "id": "quiz-driving-licenses",
             "type": "topic",
+            "imagePath": "assets/badge/quiz-driving-licenses.png",
             "questions": [
               {
                 "id": "driving-licenses-q1",
@@ -5180,6 +5202,7 @@
           "quiz": {
             "id": "quiz-license-points",
             "type": "topic",
+            "imagePath": "assets/badge/quiz-license-points.png",
             "questions": [
               {
                 "id": "license-points-q1",
@@ -5400,6 +5423,7 @@
           "quiz": {
             "id": "quiz-vehicles-and-loads",
             "type": "topic",
+            "imagePath": "assets/badge/quiz-vehicles-and-loads.png",
             "questions": [
               {
                 "id": "vehicles-and-loads-q1",
@@ -5620,6 +5644,7 @@
           "quiz": {
             "id": "quiz-penalties",
             "type": "topic",
+            "imagePath": "assets/badge/quiz-penalties.png",
             "questions": [
               {
                 "id": "penalties-q1",
