@@ -61,7 +61,7 @@ Minimum size: 13.
 | **Top bar** | `primary` background, white title, back arrow | – | All screens except Home |
 | **Feature card** | Big card: icon + title + short line | default, pressed | Home |
 | **List tile** | Number badge + title + › arrow | default, pressed | Chapter list |
-| **Sign card** | Sign image + name below | default, pressed | Sign grid |
+| **Sign card** | `surface` square with the sign image only; the name is for screen readers | default, pressed | Lesson overview (sign lessons) |
 | **Category chip** | Rounded label | selected (`primaryLight`), not selected | Sign categories |
 | **Topic tile** | Topic name + progress bar + % + optional "weak" tag | not started, in progress, weak | Topic list, My Progress |
 | **Answer option** | Full-width white box with text, or a white image card in a 2-column grid. No numbers. After answering, only the border and icon change. | default, **correct ✓** (green border), **wrong ✗** (red border), disabled | Question screen |
@@ -250,6 +250,19 @@ Empty state: "No results yet" + [Start a quiz]
 │ └──────────────────────────┘ │
 └──────────────────────────────┘
 ```
+Sign lesson (every card has a picture): a grid, 3 per row.
+```
+┌──────────────────────────────┐
+│ ←  Lesson title           ✓  │
+│ ┌──────┐ ┌──────┐ ┌──────┐   │
+│ │ sign │ │ sign │ │ sign │   │
+│ └──────┘ └──────┘ └──────┘   │
+│ ┌──────┐ ┌──────┐ ┌──────┐   │
+│ │ sign │ │ sign │ │ sign │   │
+│ └──────┘ └──────┘ └──────┘   │
+└──────────────────────────────┘
+```
+- Pictures on some cards only: the list.
 - All cards in law order. ✓ in the top bar = the lesson is finished. Nothing there before.
 - Tap a card: swiping starts at that card, then all the other cards. Same for a review.
 - Leaving halfway: the round is not kept, it starts again with every card.

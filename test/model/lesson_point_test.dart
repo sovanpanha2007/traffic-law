@@ -31,4 +31,19 @@ void main() {
       expect(point.hasCard('p2-c1'), isFalse);
     });
   });
+
+  group('isSignLesson', () {
+    test('is true when every card has a picture', () {
+      expect(lesson('p1', pictureCount: 3).isSignLesson, isTrue);
+    });
+
+    test('is false when some or no cards have a picture', () {
+      expect(lesson('p1', pictureCount: 2).isSignLesson, isFalse);
+      expect(lesson('p1').isSignLesson, isFalse);
+    });
+
+    test('is false with no cards', () {
+      expect(lesson('p1', cardCount: 0).isSignLesson, isFalse);
+    });
+  });
 }
