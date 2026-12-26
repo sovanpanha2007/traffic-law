@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 
 import '../../../../model/achievement/user_badge.dart';
+import '../../../../model/learning/learning_point.dart';
+import '../../../../model/learning/learning_progress.dart';
 import '../../../../model/quiz/question.dart';
 import '../../../../model/quiz/quiz.dart';
 import '../../../../model/quiz/quiz_attempt.dart';
@@ -15,10 +17,20 @@ import '../../../widgets/section_heading.dart';
 import '../question/question_screen.dart';
 import '../review/review_screen.dart';
 
+// Saving is the caller's job: onChanged reports the progress once the quiz is passed.
 class QuizDashboardScreen extends StatefulWidget {
-  const QuizDashboardScreen({super.key, required this.quiz});
+  const QuizDashboardScreen({
+    super.key,
+    required this.quiz,
+    this.point,
+    this.progress = const [],
+    this.onChanged,
+  });
 
   final Quiz quiz;
+  final QuizPoint? point; // the quiz's place on the roadmap
+  final List<LearningProgress> progress;
+  final void Function(List<LearningProgress> progress)? onChanged;
 
   @override
   State<QuizDashboardScreen> createState() => _QuizDashboardScreenState();
@@ -26,6 +38,7 @@ class QuizDashboardScreen extends StatefulWidget {
 
 class _QuizDashboardScreenState extends State<QuizDashboardScreen> {
   late Quiz quiz = widget.quiz;
+  late List<LearningProgress> progress = widget.progress;
   List<UserBadge> badges = [];
   List<String> reviewedIds = []; // wrong questions already reviewed
   bool showReviewed = false;
@@ -46,6 +59,22 @@ class _QuizDashboardScreenState extends State<QuizDashboardScreen> {
       reviewedIds = [];
       showReviewed = false;
     });
+    reportProgress(attempt);
+  }
+
+  void reportProgress(QuizAttempt attempt) {
+    final point = widget.point;
+    if (point == null) return;
+    final updated = UserProgressService().recordQuizResult(
+      progress: progress,
+      point: point,
+      attempt: attempt,
+      completedAt: attempt.submittedAt!,
+    );
+    // The same list comes back when the quiz failed or was already passed.
+    if (identical(updated, progress)) return;
+    progress = updated;
+    widget.onChanged?.call(updated);
   }
 
   void onAttemptQuiz() {
