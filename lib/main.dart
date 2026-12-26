@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 
 import 'data/lesson_repository.dart';
-import 'ui/screens/roadmap/roadmap_screen.dart';
+import 'ui/screens/shell/app_shell.dart';
 
 void main() => runApp(const MainApp());
 
@@ -12,7 +12,7 @@ class MainApp extends StatelessWidget {
   Widget build(BuildContext context) {
     return MaterialApp(
       debugShowCheckedModeBanner: false,
-      home: RoadmapScreen(loadTopics: LessonRepository().loadTopics),
+      home: AppShell(loadTopics: LessonRepository().loadTopics),
     );
   }
 }
