@@ -35,7 +35,7 @@ class _LessonScreenState extends State<LessonScreen> {
     widget.point,
     startCardId: widget.startCardId,
   );
-  // New key per swipe, so a lone card swiped left can be shown again.
+  // New key per swipe, so a lone card swiped right can be shown again.
   // The buttons also use it to swipe the front card.
   var _cardKey = GlobalKey<_SwipeCardState>();
 
@@ -167,8 +167,10 @@ class _SwipeCardState extends State<_SwipeCard>
   late final _controller = AnimationController(
     vsync: this,
     duration: const Duration(milliseconds: 350),
-  );
+  )..addListener(_step);
   double _dx = 0;
+  double _from = 0;
+  double _target = 0;
   bool _leaving = false;
 
   @override
@@ -184,15 +186,16 @@ class _SwipeCardState extends State<_SwipeCard>
     return Color.lerp(AppTheme.surface, target, strength * _maxTint)!;
   }
 
-  Future<void> _moveTo(double target) async {
-    final from = _dx;
-    void step() => setState(() {
-      _dx =
-          from + (target - from) * Curves.easeOut.transform(_controller.value);
-    });
-    _controller.addListener(step);
-    await _controller.forward(from: 0);
-    _controller.removeListener(step);
+  void _step() => setState(() {
+    _dx =
+        _from + (_target - _from) * Curves.easeOut.transform(_controller.value);
+  });
+
+  // A new move replaces a running one, whose future then never completes.
+  Future<void> _moveTo(double target) {
+    _from = _dx;
+    _target = target;
+    return _controller.forward(from: 0);
   }
 
   // The card leaves to its side: left = known, right = don't know.
@@ -209,9 +212,7 @@ class _SwipeCardState extends State<_SwipeCard>
     if (_dx.abs() > width * _leaveFraction || flung) {
       await swipe(_dx < 0);
     } else {
-      _leaving = true;
       await _moveTo(0);
-      _leaving = false;
     }
   }
 
@@ -228,10 +229,12 @@ class _SwipeCardState extends State<_SwipeCard>
               Transform.scale(scale: 0.95 + 0.05 * progress, child: behind),
             GestureDetector(
               onHorizontalDragUpdate: (d) {
-                if (!_leaving) setState(() => _dx += d.delta.dx);
+                if (!_controller.isAnimating) {
+                  setState(() => _dx += d.delta.dx);
+                }
               },
               onHorizontalDragEnd: (d) {
-                if (!_leaving) _onDragEnd(d, width);
+                if (!_controller.isAnimating) _onDragEnd(d, width);
               },
               child: Opacity(
                 opacity: 1 - progress,

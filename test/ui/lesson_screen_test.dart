@@ -374,10 +374,22 @@ void main() {
 
       await tester.tap(find.text('Know'));
       await tester.pump(const Duration(milliseconds: 50));
+      await tester.tap(find.text("Don't know"));
+      await tester.pumpAndSettle();
+
+      expect(pill(1, 3), findsOneWidget);
+    });
+
+    testWidgets('a tap while the card springs back counts', (tester) async {
+      await pumpLesson(tester, lesson('l1'));
+
+      await tester.drag(find.byType(LessonCardView).last, const Offset(-60, 0));
+      await tester.pump(const Duration(milliseconds: 50));
       await tester.tap(find.text('Know'));
       await tester.pumpAndSettle();
 
       expect(pill(1, 3), findsOneWidget);
+      expect(find.text('Card 1'), findsNothing);
     });
 
     testWidgets('no buttons with 0 cards', (tester) async {
