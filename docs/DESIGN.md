@@ -70,7 +70,7 @@ Minimum size: 13.
 | **Secondary button** | White, `primary` border and text | enabled, pressed | My Progress, Reset |
 | **Score summary** | Big "7 of 10", one line about passing, a solid bar with a "Pass" mark at 80%. Works for any number of questions. | passed, not passed | Quiz dashboard |
 | **Review tile** | Question text + › arrow, thin line below. No red. | to review, reviewed (grey with ✓) | Quiz dashboard |
-| **Badge image** | Round `primary` badge with a white ring, like a road sign. White X until the real badge pictures are ready. Locked: `line` colour with a lock. The screen gives the size. | earned, locked | Pass screen, quiz dashboard, Badges |
+| **Badge image** | One picture for each quiz, from `imagePath` of the quiz in the JSON, files in `assets/badge/`: round badge, one color per topic, one icon per lesson (Material Icons). No picture: `primary` with a trophy. Locked: `line` color with a lock. The screen gives the size. | earned, locked | Pass screen, quiz dashboard, Badges |
 | **Badge tile** | Card with a border: badge image, quiz title, then the score or "Locked". 3 in a row, 8 apart. | earned, locked | Badges |
 | **Certificate card** | Double frame, title, name on a line. Locked: grey, "Your name", and what is left to do. Earned: `primary` frame, holder name, practice-only text. | locked, earned | Badges |
 | **Empty state** | Icon + short message + one button | – | My Progress (no results), errors |

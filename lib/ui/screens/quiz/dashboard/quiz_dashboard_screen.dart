@@ -216,7 +216,10 @@ class _QuizDashboardScreenState extends State<QuizDashboardScreen> {
                   ),
                   const SizedBox(height: 24),
                   if (badges.isNotEmpty) ...[
-                    _EarnedBadge(message: badgeMessage(badges.first)),
+                    _EarnedBadge(
+                      imagePath: quiz.imagePath,
+                      message: badgeMessage(badges.first),
+                    ),
                     const SizedBox(height: 24),
                   ],
                   ...reviewList(left, reviewed),
@@ -264,15 +267,16 @@ class _QuizInfo extends StatelessWidget {
 }
 
 class _EarnedBadge extends StatelessWidget {
-  const _EarnedBadge({required this.message});
+  const _EarnedBadge({required this.imagePath, required this.message});
 
+  final String? imagePath; // the badge picture
   final String message;
 
   @override
   Widget build(BuildContext context) {
     return Row(
       children: [
-        const BadgeImage(size: 72),
+        BadgeImage(path: imagePath, size: 72),
         const SizedBox(width: 16),
         Expanded(
           child: Column(

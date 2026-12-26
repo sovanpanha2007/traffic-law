@@ -10,12 +10,14 @@ class Quiz {
 
   final String id;
   final QuizType type;
+  final String? imagePath; // the badge picture
   final List<Question> questions;
   final List<QuizAttempt> attempts;
 
   const Quiz({
     required this.id,
     this.type = QuizType.topic,
+    this.imagePath,
     required this.questions,
     this.attempts = const [],
   });
@@ -29,6 +31,7 @@ class Quiz {
       type: typeName == null
           ? QuizType.topic
           : QuizType.values.byName(typeName),
+      imagePath: json['imagePath'] as String?,
       questions: questionsJson
           .map((q) => Question.fromJson(q as Map<String, dynamic>))
           .toList(),

@@ -61,7 +61,7 @@ void main() {
 
     expect(find.text('2625'), findsOneWidget); // 3 × 875
     expect(find.text('3 of 8 badges'), findsOneWidget);
-    expect(find.byIcon(Icons.close), findsNWidgets(3));
+    expect(find.byIcon(Icons.emoji_events), findsNWidgets(3));
     expect(find.text('9 of 10'), findsNWidgets(3));
     expect(find.text('Locked'), findsNWidgets(5));
   });
@@ -71,7 +71,7 @@ void main() {
 
     expect(find.text('0'), findsOneWidget);
     expect(find.text('0 of 8 badges'), findsOneWidget);
-    expect(find.byIcon(Icons.close), findsNothing);
+    expect(find.byIcon(Icons.emoji_events), findsNothing);
   });
 
   testWidgets('an earned badge shows its score and closes', (tester) async {

@@ -96,6 +96,14 @@ void main() {
     }
   });
 
+  test('every quiz has a badge picture', () async {
+    for (final quiz in quizzes) {
+      expect(quiz.imagePath, isNotNull, reason: quiz.id);
+      final data = await rootBundle.load(quiz.imagePath!);
+      expect(data.lengthInBytes, greaterThan(0), reason: quiz.id);
+    }
+  });
+
   test('every picture can be loaded', () async {
     List<String?> paths = [];
     for (final lesson in lessons) {

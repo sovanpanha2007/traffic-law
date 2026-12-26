@@ -128,7 +128,11 @@ class _QuestionScreenState extends State<QuestionScreen> {
     final total = widget.quiz.questions.length;
     Widget resultScreen;
     if (widget.quiz.isPassedBy(result)) {
-      resultScreen = PassScreen(correct: correct, total: total);
+      resultScreen = PassScreen(
+        imagePath: widget.quiz.imagePath,
+        correct: correct,
+        total: total,
+      );
     } else {
       resultScreen = FailScreen(correct: correct, total: total);
     }

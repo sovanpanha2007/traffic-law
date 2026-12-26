@@ -424,6 +424,19 @@ void main() {
   });
 
   group('recordAttempt', () {
+    test('keeps the badge picture of the quiz', () {
+      final base = buildQuiz();
+      final quiz = Quiz(
+        id: base.id,
+        imagePath: 'assets/badge/quiz_1.png',
+        questions: base.questions,
+      );
+
+      final updated = service.recordAttempt(quiz, answerAll(quiz, correct: 4));
+
+      expect(updated.imagePath, 'assets/badge/quiz_1.png');
+    });
+
     test('adds the attempt without changing the original quiz', () {
       final quiz = buildQuiz();
       final attempt = answerAll(quiz, correct: 2);
