@@ -44,6 +44,10 @@ class LessonPoint extends LearningPoint {
   void validate() => requireUniqueIds(cards.map((c) => c.id), 'card id');
 
   bool hasCard(String cardId) => cards.any((c) => c.id == cardId);
+
+  // every card has a picture
+  bool get isSignLesson =>
+      cards.isNotEmpty && cards.every((c) => c.imagePath != null);
 }
 
 class QuizPoint extends LearningPoint {

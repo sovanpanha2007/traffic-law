@@ -5,6 +5,7 @@ import 'package:traffic_law/model/learning/learning_progress.dart';
 import 'package:traffic_law/ui/screens/lesson/lesson_overview_screen.dart';
 import 'package:traffic_law/ui/widgets/lesson_card_tile.dart';
 import 'package:traffic_law/ui/widgets/lesson_card_view.dart';
+import 'package:traffic_law/ui/widgets/sign_card_tile.dart';
 
 import '../support/fixtures.dart';
 
@@ -104,5 +105,57 @@ void main() {
 
     expect(check, findsOneWidget);
     expect(progress, hasLength(1));
+  });
+
+  testWidgets('sign lesson shows a grid, 3 per row, without names', (
+    tester,
+  ) async {
+    await pumpOverview(tester, lesson('l1', cardCount: 4, pictureCount: 4));
+
+    final tiles = find.byType(SignCardTile);
+    expect(tiles, findsNWidgets(4));
+    expect(find.byType(LessonCardTile), findsNothing);
+    expect(find.text('Card 1'), findsNothing);
+
+    final first = tester.getTopLeft(tiles.at(0));
+    expect(tester.getTopLeft(tiles.at(2)).dy, first.dy);
+    expect(tester.getTopLeft(tiles.at(3)).dy, greaterThan(first.dy));
+    expect(tester.getTopLeft(tiles.at(3)).dx, first.dx);
+  });
+
+  testWidgets('pictures on some cards only still shows the list', (
+    tester,
+  ) async {
+    await pumpOverview(tester, lesson('l1', pictureCount: 2));
+
+    expect(find.byType(LessonCardTile), findsNWidgets(3));
+    expect(find.byType(SignCardTile), findsNothing);
+  });
+
+  testWidgets('sign lesson starts at the tapped sign and shows the check', (
+    tester,
+  ) async {
+    await pumpOverview(tester, lesson('l1', cardCount: 2, pictureCount: 2));
+
+    await tap(tester, find.byType(SignCardTile).at(1));
+    expect(frontCard(tester), 'Card 2');
+    await tap(tester, find.text('Know'));
+    expect(frontCard(tester), 'Card 1');
+    await tap(tester, find.text('Know'));
+    await tap(tester, find.text('Back'));
+
+    expect(check, findsOneWidget);
+    expect(progress.single.pointId, 'l1');
+  });
+
+  testWidgets('screen reader reads the sign name as a button', (tester) async {
+    final semantics = tester.ensureSemantics();
+    await pumpOverview(tester, lesson('l1', pictureCount: 3));
+
+    expect(
+      tester.getSemantics(find.bySemanticsLabel('Card 1')),
+      isSemantics(label: 'Card 1', isButton: true, hasTapAction: true),
+    );
+    semantics.dispose();
   });
 }

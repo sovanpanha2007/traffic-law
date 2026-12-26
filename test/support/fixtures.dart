@@ -63,19 +63,24 @@ QuizAttempt answerAll(
 }
 
 // Card ids are '<point id>-c1', '<point id>-c2', ...
-LessonPoint lesson(String id, {int cardCount = 3}) => LessonPoint(
-  id: id,
-  title: 'Lesson $id',
-  cards: [
-    for (var i = 1; i <= cardCount; i++)
-      LessonCard(
-        id: '$id-c$i',
-        title: 'Card $i',
-        body: 'Body $i',
-        article: 'Article $i',
-      ),
-  ],
-);
+// The first [pictureCount] cards have a picture.
+LessonPoint lesson(String id, {int cardCount = 3, int pictureCount = 0}) =>
+    LessonPoint(
+      id: id,
+      title: 'Lesson $id',
+      cards: [
+        for (var i = 1; i <= cardCount; i++)
+          LessonCard(
+            id: '$id-c$i',
+            title: 'Card $i',
+            body: 'Body $i',
+            imagePath: i <= pictureCount
+                ? 'assets/images/signs/r3-01.png'
+                : null,
+            article: 'Article $i',
+          ),
+      ],
+    );
 
 LearningProgress done(String pointId) =>
     LearningProgress(pointId: pointId, completedAt: completedAt);
