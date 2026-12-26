@@ -310,6 +310,7 @@ void main() {
       expect(pill(0, 3), findsOneWidget);
       expect(find.text('Card 2'), findsOneWidget);
       await tester.tap(find.text("Don't know"));
+      await tester.pumpAndSettle();
       await tester.tap(find.text("Don't know"));
       await tester.pumpAndSettle();
       expect(find.text('Card 1'), findsOneWidget);
@@ -333,6 +334,50 @@ void main() {
       expect(find.text('Know'), findsNothing);
       expect(find.text("Don't know"), findsNothing);
       expect(progress, hasLength(1));
+    });
+
+    testWidgets('Know is on the left, the side of its swipe', (tester) async {
+      await pumpLesson(tester, lesson('l1'));
+
+      expect(
+        tester.getCenter(find.text('Know')).dx,
+        lessThan(tester.getCenter(find.text("Don't know")).dx),
+      );
+    });
+
+    testWidgets('a tap moves the card to its side before it counts', (
+      tester,
+    ) async {
+      await pumpLesson(tester, lesson('l1'));
+      final start = tester.getCenter(find.text('Card 1')).dx;
+
+      await tester.tap(find.text('Know'));
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 50));
+      expect(tester.getCenter(find.text('Card 1')).dx, lessThan(start));
+      expect(pill(0, 3), findsOneWidget);
+      await tester.pumpAndSettle();
+      expect(pill(1, 3), findsOneWidget);
+
+      await tester.tap(find.text("Don't know"));
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 50));
+      expect(tester.getCenter(find.text('Card 2')).dx, greaterThan(start));
+      await tester.pumpAndSettle();
+      expect(pill(1, 3), findsOneWidget);
+    });
+
+    testWidgets('a second tap while the card is leaving is ignored', (
+      tester,
+    ) async {
+      await pumpLesson(tester, lesson('l1'));
+
+      await tester.tap(find.text('Know'));
+      await tester.pump(const Duration(milliseconds: 50));
+      await tester.tap(find.text('Know'));
+      await tester.pumpAndSettle();
+
+      expect(pill(1, 3), findsOneWidget);
     });
 
     testWidgets('no buttons with 0 cards', (tester) async {
