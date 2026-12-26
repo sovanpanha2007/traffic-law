@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:traffic_law/main.dart';
 import 'package:traffic_law/model/learning/learning_point.dart';
 import 'package:traffic_law/model/learning/learning_progress.dart';
 import 'package:traffic_law/service/user_progress_service.dart';
@@ -76,7 +75,9 @@ void main() {
   testWidgets('finishing a quiz adds an attempt on the dashboard', (
     tester,
   ) async {
-    await tester.pumpWidget(MainApp(quiz: buildQuiz(questionCount: 2)));
+    await tester.pumpWidget(
+      MaterialApp(home: QuizDashboardScreen(quiz: buildQuiz(questionCount: 2))),
+    );
     expect(find.text('2 questions'), findsOneWidget);
 
     await tester.tap(find.text('Start quiz'));
@@ -103,7 +104,9 @@ void main() {
   testWidgets('failing a quiz returns to the dashboard without a badge', (
     tester,
   ) async {
-    await tester.pumpWidget(MainApp(quiz: buildQuiz(questionCount: 2)));
+    await tester.pumpWidget(
+      MaterialApp(home: QuizDashboardScreen(quiz: buildQuiz(questionCount: 2))),
+    );
 
     await tester.tap(find.text('Start quiz'));
     await tester.pumpAndSettle();
@@ -127,7 +130,9 @@ void main() {
   testWidgets('quitting a quiz returns to the dashboard without an attempt', (
     tester,
   ) async {
-    await tester.pumpWidget(MainApp(quiz: buildQuiz(questionCount: 2)));
+    await tester.pumpWidget(
+      MaterialApp(home: QuizDashboardScreen(quiz: buildQuiz(questionCount: 2))),
+    );
 
     await tester.tap(find.text('Start quiz'));
     await tester.pumpAndSettle();
@@ -177,7 +182,11 @@ void main() {
   });
 
   testWidgets('before any attempt it explains the quiz', (tester) async {
-    await tester.pumpWidget(MainApp(quiz: buildQuiz(questionCount: 10)));
+    await tester.pumpWidget(
+      MaterialApp(
+        home: QuizDashboardScreen(quiz: buildQuiz(questionCount: 10)),
+      ),
+    );
 
     expect(find.text('10 questions'), findsOneWidget);
     expect(
