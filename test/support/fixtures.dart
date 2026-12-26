@@ -1,7 +1,6 @@
 import 'package:traffic_law/service/user_progress_service.dart';
 import 'package:traffic_law/model/learning/learning_point.dart';
 import 'package:traffic_law/model/learning/learning_progress.dart';
-import 'package:traffic_law/model/learning/known_card.dart';
 import 'package:traffic_law/model/learning/lesson_card.dart';
 import 'package:traffic_law/model/quiz/question.dart';
 import 'package:traffic_law/model/quiz/quiz.dart';
@@ -77,14 +76,6 @@ LessonPoint lesson(String id, {int cardCount = 3}) => LessonPoint(
       ),
   ],
 );
-
-KnownCard knownCard(String pointId, String cardId) =>
-    KnownCard(pointId: pointId, cardId: cardId, knownAt: completedAt);
-
-// Every card of the point, known.
-List<KnownCard> allKnown(LessonPoint point) => [
-  for (final card in point.cards) knownCard(point.id, card.id),
-];
 
 LearningProgress done(String pointId) =>
     LearningProgress(pointId: pointId, completedAt: completedAt);

@@ -70,6 +70,7 @@ Minimum size: 13.
 | **Secondary button** | White, `primary` border and text | enabled, pressed | My Progress, Reset |
 | **Score summary** | Big "7 of 10", one line about passing, a solid bar with a "Pass" mark at 80%. Works for any number of questions. | passed, not passed | Quiz dashboard |
 | **Review tile** | Question text + › arrow, thin line below. No red. | to review, reviewed (grey with ✓) | Quiz dashboard |
+| **Lesson card tile** | `surface` box: card title and a 2-line preview. | default, pressed | Lesson overview |
 | **Badge image** | One picture for each quiz, from `imagePath` of the quiz in the JSON, files in `assets/badge/`: round badge, one color per topic, one icon per lesson (Material Icons). No picture: `primary` with a trophy. Locked: `line` color with a lock. The screen gives the size. | earned, locked | Pass screen, quiz dashboard, Badges |
 | **Badge tile** | Card with a border: badge image, quiz title, then the score or "Locked". 3 in a row, 8 apart. | earned, locked | Badges |
 | **Certificate card** | Double frame, title, name on a line. Locked: grey, "Your name", and what is left to do. Earned: `primary` frame, holder name, practice-only text. | locked, earned | Badges |
@@ -235,6 +236,25 @@ Minimum size: 13.
 Empty state: "No results yet" + [Start a quiz]
 ```
 
+### 10a. Lesson overview → Lesson card stack
+```
+┌──────────────────────────────┐
+│ ←  Lesson title           ✓  │
+│ ┌──────────────────────────┐ │
+│ │ Card title               │ │
+│ │ Preview, 2 lines at most │ │
+│ └──────────────────────────┘ │
+│ ┌──────────────────────────┐ │
+│ │ Card title               │ │
+│ │ Preview, 2 lines at most │ │
+│ └──────────────────────────┘ │
+└──────────────────────────────┘
+```
+- All cards in law order. ✓ in the top bar = the lesson is finished. Nothing there before.
+- Tap a card: swiping starts at that card, then all the other cards. Same for a review.
+- Leaving halfway: the round is not kept, it starts again with every card.
+- 0 cards: "No cards yet".
+
 ### 10. Lesson card stack
 ```
 ┌──────────────────────────────┐
@@ -255,9 +275,9 @@ Card: centered box, max width 360, 60% of screen height.
 Swipe: the card follows the finger, tilts and fades; the next card shows behind it.
 Let go before 40% of the width (and no fling): the card springs back.
 Buttons: Don't know (left), Know (right). Know = swipe left, Don't know = swipe right. Hidden when the stack is empty.
-Last card known (swipe or button): lesson is done, then "All cards known" + [Back]
-Reopen: only cards not yet known, in law order
-Empty (0 cards, or all known): "All cards known" + [Back]
+No card left (last card swiped left or Know): lesson is done, once, then "All cards known" + [Back]
+Opened from the overview (10a): the tapped card first, then the rest in law order
+Empty (0 cards, or no card left): "All cards known" + [Back]
 Missing image: grey icon placeholder
 ```
 

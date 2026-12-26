@@ -17,13 +17,11 @@ void main() {
   );
 
   group('completeLesson', () {
-    test('adds progress when every card is known', () {
-      final point = lesson('p1');
-
+    test('adds progress when no card is left', () {
       final progress = service.completeLesson(
         const [],
-        point,
-        allKnown(point),
+        lesson('p1'),
+        const [],
         completedAt,
       );
 
@@ -32,55 +30,29 @@ void main() {
       expect(progress.single.completedAt, completedAt);
     });
 
-    test('does not complete while one card is not known', () {
-      final point = lesson('p1');
-      final known = allKnown(point).sublist(1);
-
-      final progress = service.completeLesson(
-        const [],
-        point,
-        known,
-        completedAt,
-      );
+    test('does not complete while a card is left', () {
+      final progress = service.completeLesson(const [], lesson('p1'), const [
+        'p1-c1',
+      ], completedAt);
 
       expect(progress, isEmpty);
-    });
-
-    test('cards known in another lesson do not count', () {
-      final point = lesson('p1');
-      final known = [
-        for (final card in point.cards) knownCard('other', card.id),
-      ];
-
-      final progress = service.completeLesson(
-        const [],
-        point,
-        known,
-        completedAt,
-      );
-
-      expect(progress, isEmpty);
-    });
-
-    test('a lesson with no cards is done at once', () {
-      final point = lesson('p1', cardCount: 0);
-
-      final progress = service.completeLesson(
-        const [],
-        point,
-        const [],
-        completedAt,
-      );
-
-      expect(progress.single.pointId, 'p1');
     });
 
     test('does not add the same lesson twice', () {
       final point = lesson('p1');
-      final known = allKnown(point);
-      final first = service.completeLesson(const [], point, known, completedAt);
+      final first = service.completeLesson(
+        const [],
+        point,
+        const [],
+        completedAt,
+      );
 
-      final second = service.completeLesson(first, point, known, completedAt);
+      final second = service.completeLesson(
+        first,
+        point,
+        const [],
+        completedAt,
+      );
 
       expect(second, hasLength(1));
     });

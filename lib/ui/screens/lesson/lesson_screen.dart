@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 
-import '../../../model/learning/known_card.dart';
 import '../../../model/learning/learning_point.dart';
 import '../../../model/learning/learning_progress.dart';
 import '../../../model/learning/lesson_card.dart';
@@ -9,23 +8,22 @@ import '../../theme/theme.dart';
 import '../../widgets/app_button.dart';
 import '../../widgets/lesson_card_view.dart';
 
-// Shows the cards of a lesson not yet known, front card first.
+// Shows every card of a lesson, the tapped one first.
 // Swipe left or tap Know = known; swipe right or tap Don't know = back of the stack.
-// Saving is the caller's job: onChanged reports the lists after each known card.
+// Saving is the caller's job: onChanged reports the progress once no card is left.
 class LessonScreen extends StatefulWidget {
   const LessonScreen({
     super.key,
     required this.point,
-    required this.known,
     this.progress = const [],
+    this.startCardId,
     this.onChanged,
   });
 
   final LessonPoint point;
-  final List<KnownCard> known;
   final List<LearningProgress> progress;
-  final void Function(List<KnownCard> known, List<LearningProgress> progress)?
-  onChanged;
+  final String? startCardId;
+  final void Function(List<LearningProgress> progress)? onChanged;
 
   @override
   State<LessonScreen> createState() => _LessonScreenState();
@@ -33,11 +31,9 @@ class LessonScreen extends StatefulWidget {
 
 class _LessonScreenState extends State<LessonScreen> {
   final _service = UserProgressService();
-  late List<KnownCard> _known = widget.known;
-  late List<LearningProgress> _progress = widget.progress;
   late List<String> _stack = _service.startLessonRound(
     widget.point,
-    widget.known,
+    startCardId: widget.startCardId,
   );
   // New key per swipe, so a lone card swiped left can be shown again.
   int _swipes = 0;
@@ -50,27 +46,21 @@ class _LessonScreenState extends State<LessonScreen> {
 
   void _onSwiped(bool isKnown) {
     setState(() {
-      if (isKnown) {
-        final now = DateTime.now();
-        _known = _service.markCardKnown(
-          known: _known,
-          point: widget.point,
-          cardId: _stack.first,
-          knownAt: now,
-        );
-        _progress = _service.completeLesson(
-          _progress,
-          widget.point,
-          _known,
-          now,
-        );
-        _stack = _service.swipeKnow(_stack);
-        widget.onChanged?.call(_known, _progress);
-      } else {
-        _stack = _service.swipeDontKnow(_stack);
-      }
+      _stack = isKnown
+          ? _service.swipeKnow(_stack)
+          : _service.swipeDontKnow(_stack);
       _swipes++;
     });
+    if (_stack.isEmpty) {
+      widget.onChanged?.call(
+        _service.completeLesson(
+          widget.progress,
+          widget.point,
+          _stack,
+          DateTime.now(),
+        ),
+      );
+    }
   }
 
   @override
@@ -86,7 +76,7 @@ class _LessonScreenState extends State<LessonScreen> {
             child: Padding(
               padding: const EdgeInsets.only(right: 16),
               child: _KnownPill(
-                known: widget.point.knownCardCount(_known),
+                known: widget.point.cards.length - _stack.length,
                 total: widget.point.cards.length,
               ),
             ),
