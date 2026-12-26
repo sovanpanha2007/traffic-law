@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:traffic_law/model/learning/known_card.dart';
 import 'package:traffic_law/model/learning/learning_point.dart';
 import 'package:traffic_law/model/learning/learning_progress.dart';
 import 'package:traffic_law/model/learning/lesson_card.dart';
@@ -13,15 +12,13 @@ import '../support/fixtures.dart';
 Future<void> pumpLesson(
   WidgetTester tester,
   LessonPoint point, [
-  List<KnownCard> known = const [],
   List<LearningProgress> progress = const [],
-  void Function(List<KnownCard>, List<LearningProgress>)? onChanged,
+  void Function(List<LearningProgress>)? onChanged,
 ]) {
   return tester.pumpWidget(
     MaterialApp(
       home: LessonScreen(
         point: point,
-        known: known,
         progress: progress,
         onChanged: onChanged,
       ),
@@ -47,15 +44,6 @@ void main() {
     await pumpLesson(tester, lesson('l1'));
 
     expect(pill(0, 3), findsOneWidget);
-  });
-
-  testWidgets('Known N / M with some cards known, front is the first unknown', (
-    tester,
-  ) async {
-    await pumpLesson(tester, lesson('l1'), [knownCard('l1', 'l1-c1')]);
-
-    expect(pill(1, 3), findsOneWidget);
-    expect(find.text('Card 2'), findsOneWidget);
   });
 
   testWidgets('a missing image shows the placeholder', (tester) async {
@@ -86,15 +74,6 @@ void main() {
     expect(pill(0, 0), findsOneWidget);
   });
 
-  testWidgets('all cards known shows the message', (tester) async {
-    final point = lesson('l1');
-    await pumpLesson(tester, point, allKnown(point));
-
-    expect(find.text('All cards known'), findsOneWidget);
-    expect(pill(3, 3), findsOneWidget);
-    expect(find.text('Card 1'), findsNothing);
-  });
-
   testWidgets('Back pops the screen', (tester) async {
     final point = lesson('l1', cardCount: 0);
     await tester.pumpWidget(
@@ -103,9 +82,7 @@ void main() {
           builder: (context) => TextButton(
             onPressed: () => Navigator.push(
               context,
-              MaterialPageRoute(
-                builder: (_) => LessonScreen(point: point, known: const []),
-              ),
+              MaterialPageRoute(builder: (_) => LessonScreen(point: point)),
             ),
             child: const Text('open'),
           ),
@@ -189,78 +166,35 @@ void main() {
     expect(pill(1, 1), findsOneWidget);
   });
 
-  group('known cards and lesson done', () {
-    testWidgets('reopening shows unknown cards only, in law order', (
+  group('lesson done', () {
+    testWidgets('reported once, only when the last card is swiped left', (
       tester,
     ) async {
-      await pumpLesson(tester, lesson('l1'), [knownCard('l1', 'l1-c2')]);
-
-      expect(find.text('Card 1'), findsOneWidget);
-      await swipe(tester, dontKnow);
-      expect(find.text('Card 3'), findsOneWidget);
-      await swipe(tester, dontKnow);
-      expect(find.text('Card 1'), findsOneWidget);
-      expect(find.text('Card 2'), findsNothing);
-    });
-
-    testWidgets('a known card is reported, lesson not done yet', (
-      tester,
-    ) async {
-      List<KnownCard>? known;
-      List<LearningProgress>? progress;
-      await pumpLesson(tester, lesson('l1'), const [], const [], (k, p) {
-        known = k;
-        progress = p;
-      });
-
-      await swipe(tester, know);
-
-      expect(known, hasLength(1));
-      expect(progress, isEmpty);
-    });
-
-    testWidgets('the last card swiped left records the lesson done', (
-      tester,
-    ) async {
-      List<LearningProgress>? progress;
+      final reports = <List<LearningProgress>>[];
       await pumpLesson(
         tester,
         lesson('l1', cardCount: 2),
-        [knownCard('l1', 'l1-c1')],
         const [],
-        (_, p) => progress = p,
+        reports.add,
       );
+
+      await swipe(tester, know);
+      await swipe(tester, dontKnow);
+      expect(reports, isEmpty);
+
+      await swipe(tester, know);
+      expect(reports.single.single.pointId, 'l1');
+    });
+
+    testWidgets('a lesson already done keeps one record', (tester) async {
+      List<LearningProgress>? progress;
+      await pumpLesson(tester, lesson('l1', cardCount: 1), [
+        done('l1'),
+      ], (p) => progress = p);
 
       await swipe(tester, know);
 
       expect(progress, hasLength(1));
-      expect(progress!.single.pointId, 'l1');
-    });
-
-    testWidgets('a lesson already done is not recorded again', (tester) async {
-      var calls = 0;
-      final point = lesson('l1');
-      await pumpLesson(tester, point, allKnown(point), [
-        done('l1'),
-      ], (_, _) => calls++);
-
-      expect(find.text('All cards known'), findsOneWidget);
-      expect(calls, 0);
-    });
-
-    testWidgets('swipe right reports nothing', (tester) async {
-      var calls = 0;
-      await pumpLesson(
-        tester,
-        lesson('l1'),
-        const [],
-        const [],
-        (_, _) => calls++,
-      );
-
-      await swipe(tester, dontKnow);
-
-      expect(calls, 0);
     });
   });
 
@@ -385,12 +319,12 @@ void main() {
       tester,
     ) async {
       List<LearningProgress>? progress;
-      await pumpLesson(tester, lesson('l1', cardCount: 1), const [], const [], (
-        _,
-        p,
-      ) {
-        progress = p;
-      });
+      await pumpLesson(
+        tester,
+        lesson('l1', cardCount: 1),
+        const [],
+        (p) => progress = p,
+      );
 
       await tester.tap(find.text('Know'));
       await tester.pumpAndSettle();
@@ -401,14 +335,10 @@ void main() {
       expect(progress, hasLength(1));
     });
 
-    testWidgets('no buttons with 0 cards or all cards known', (tester) async {
+    testWidgets('no buttons with 0 cards', (tester) async {
       await pumpLesson(tester, lesson('l1', cardCount: 0));
       expect(find.text('Know'), findsNothing);
       expect(find.text("Don't know"), findsNothing);
-
-      final point = lesson('l1');
-      await pumpLesson(tester, point, allKnown(point));
-      expect(find.text('Know'), findsNothing);
     });
   });
 }

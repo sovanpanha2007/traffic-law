@@ -9,42 +9,37 @@ void main() {
   final service = UserProgressService();
 
   group('startLessonRound', () {
-    test('gives every card in law order when none are known', () {
-      final stack = service.startLessonRound(lesson('p1'), const []);
+    test('gives every card in law order', () {
+      final stack = service.startLessonRound(lesson('p1'));
 
       expect(stack, ['p1-c1', 'p1-c2', 'p1-c3']);
     });
 
-    test('leaves out known cards', () {
-      final point = lesson('p1');
+    test('puts the tapped card first, then all the others', () {
+      final stack = service.startLessonRound(
+        lesson('p1', cardCount: 5),
+        startCardId: 'p1-c4',
+      );
 
-      final stack = service.startLessonRound(point, [knownCard('p1', 'p1-c2')]);
-
-      expect(stack, ['p1-c1', 'p1-c3']);
+      expect(stack, ['p1-c4', 'p1-c1', 'p1-c2', 'p1-c3', 'p1-c5']);
     });
 
-    test('ignores cards known in another lesson', () {
-      final stack = service.startLessonRound(lesson('p1'), [
-        knownCard('other', 'p1-c1'),
-      ]);
-
-      expect(stack, hasLength(3));
+    test('is empty for a lesson with no cards', () {
+      expect(service.startLessonRound(lesson('p1', cardCount: 0)), isEmpty);
     });
 
-    test('is empty when every card is known', () {
-      final point = lesson('p1');
-
-      expect(service.startLessonRound(point, allKnown(point)), isEmpty);
+    test('throws for a start card not in the lesson', () {
+      expect(
+        () => service.startLessonRound(lesson('p1'), startCardId: 'p2-c1'),
+        throwsArgumentError,
+      );
     });
 
     test('throws on a duplicate card id', () {
       const card = LessonCard(id: 'c1', title: 'T', body: 'B', article: 'A');
       const point = LessonPoint(id: 'p1', title: 'L', cards: [card, card]);
 
-      expect(
-        () => service.startLessonRound(point, const []),
-        throwsArgumentError,
-      );
+      expect(() => service.startLessonRound(point), throwsArgumentError);
     });
   });
 
@@ -89,77 +84,6 @@ void main() {
       service.swipeDontKnow(stack);
 
       expect(stack, ['a', 'b']);
-    });
-  });
-
-  group('markCardKnown', () {
-    test('adds a known card with its point and time', () {
-      final known = service.markCardKnown(
-        known: const [],
-        point: lesson('p1'),
-        cardId: 'p1-c2',
-        knownAt: completedAt,
-      );
-
-      expect(known, hasLength(1));
-      expect(known.single.pointId, 'p1');
-      expect(known.single.cardId, 'p1-c2');
-      expect(known.single.knownAt, completedAt);
-    });
-
-    test('does not add the same card twice', () {
-      final point = lesson('p1');
-      final first = service.markCardKnown(
-        known: const [],
-        point: point,
-        cardId: 'p1-c1',
-        knownAt: completedAt,
-      );
-
-      final second = service.markCardKnown(
-        known: first,
-        point: point,
-        cardId: 'p1-c1',
-        knownAt: completedAt,
-      );
-
-      expect(second, hasLength(1));
-    });
-
-    test('the same card id in another lesson is a new record', () {
-      final known = service.markCardKnown(
-        known: [knownCard('other', 'p1-c1')],
-        point: lesson('p1'),
-        cardId: 'p1-c1',
-        knownAt: completedAt,
-      );
-
-      expect(known, hasLength(2));
-    });
-
-    test('throws for a card not in the lesson', () {
-      expect(
-        () => service.markCardKnown(
-          known: const [],
-          point: lesson('p1'),
-          cardId: 'p2-c1',
-          knownAt: completedAt,
-        ),
-        throwsArgumentError,
-      );
-    });
-
-    test('does not change the input list', () {
-      final known = [knownCard('p1', 'p1-c1')];
-
-      service.markCardKnown(
-        known: known,
-        point: lesson('p1'),
-        cardId: 'p1-c2',
-        knownAt: completedAt,
-      );
-
-      expect(known, hasLength(1));
     });
   });
 }

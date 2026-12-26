@@ -32,7 +32,6 @@ LearningTopic          "Traffic signs"
 
 The learner's side:
  QuizAttempt (one try) ─ UserAnswer (one answer per question)
- KnownCard (one lesson card the learner knows)
  LearningProgress      (one record: "I finished this step")
 ```
 
@@ -48,14 +47,14 @@ The learner's side:
 
 | Content (the same for everyone) | User data (different for each learner) |
 |---|---|
-| `LearningTopic`, `LearningPoint`, `LessonCard`, `Quiz`, `Question`, `AnswerOption` | `QuizAttempt`, `UserAnswer`, `KnownCard`, `LearningProgress` |
+| `LearningTopic`, `LearningPoint`, `LessonCard`, `Quiz`, `Question`, `AnswerOption` | `QuizAttempt`, `UserAnswer`, `LearningProgress` |
 
 ### Folders
 
 ```
 lib/model/
 ├── common/    app_settings
-├── learning/  learning_topic, learning_point, lesson_card, known_card, learning_progress
+├── learning/  learning_topic, learning_point, lesson_card, learning_progress
 ├── quiz/      quiz, question, quiz_attempt, user_answer
 └── achievement/  user_badge, certificate
 ```
@@ -97,10 +96,9 @@ One service per job. `UserProgressService` holds everything about where the lear
 | Method | In simple words |
 |---|---|
 | `isPointCompleted` | Is this step done? |
-| `startLessonRound` | Cards still to learn, in law order |
+| `startLessonRound` | Every card in law order, the tapped card first |
 | `swipeKnow`, `swipeDontKnow` | Card leaves the stack / goes to the back |
-| `markCardKnown` | Record one card as known, never twice |
-| `completeLesson` | Mark a lesson as done, only when every card is known, never twice |
+| `completeLesson` | Mark a lesson as done, only when no card is left in the round, never twice |
 | `recordQuizResult` | Mark a quiz as done, but only if passed |
 | `completedPoints`, `totalPoints` | How many steps are done, and how many in total? |
 | `roadmapPercent` | Overall progress in % |
