@@ -36,7 +36,8 @@ class _LessonScreenState extends State<LessonScreen> {
     startCardId: widget.startCardId,
   );
   // New key per swipe, so a lone card swiped left can be shown again.
-  int _swipes = 0;
+  // The buttons also use it to swipe the front card.
+  var _cardKey = GlobalKey<_SwipeCardState>();
 
   LessonCard _card(String id) =>
       widget.point.cards.firstWhere((c) => c.id == id);
@@ -49,7 +50,7 @@ class _LessonScreenState extends State<LessonScreen> {
       _stack = isKnown
           ? _service.swipeKnow(_stack)
           : _service.swipeDontKnow(_stack);
-      _swipes++;
+      _cardKey = GlobalKey();
     });
     if (_stack.isEmpty) {
       widget.onChanged?.call(
@@ -97,7 +98,7 @@ class _LessonScreenState extends State<LessonScreen> {
                           maxHeight: MediaQuery.sizeOf(context).height * 0.6,
                         ),
                         child: _SwipeCard(
-                          key: ValueKey('$_swipes-${_front.id}'),
+                          key: _cardKey,
                           onSwiped: _onSwiped,
                           behind: _stack.length > 1
                               ? LessonCardView(card: _next)
@@ -115,16 +116,16 @@ class _LessonScreenState extends State<LessonScreen> {
                         children: [
                           Expanded(
                             child: AppButton(
-                              "Don't know",
-                              outlined: true,
-                              onTap: () => _onSwiped(false),
+                              'Know',
+                              onTap: () => _cardKey.currentState?.swipe(true),
                             ),
                           ),
                           const SizedBox(width: 12),
                           Expanded(
                             child: AppButton(
-                              'Know',
-                              onTap: () => _onSwiped(true),
+                              "Don't know",
+                              outlined: true,
+                              onTap: () => _cardKey.currentState?.swipe(false),
                             ),
                           ),
                         ],
@@ -165,7 +166,7 @@ class _SwipeCardState extends State<_SwipeCard>
 
   late final _controller = AnimationController(
     vsync: this,
-    duration: const Duration(milliseconds: 200),
+    duration: const Duration(milliseconds: 350),
   );
   double _dx = 0;
   bool _leaving = false;
@@ -194,13 +195,19 @@ class _SwipeCardState extends State<_SwipeCard>
     _controller.removeListener(step);
   }
 
+  // The card leaves to its side: left = known, right = don't know.
+  Future<void> swipe(bool isKnown) async {
+    if (_leaving) return;
+    _leaving = true;
+    await _moveTo((isKnown ? -1 : 1) * context.size!.width * 1.5);
+    widget.onSwiped(isKnown);
+  }
+
   Future<void> _onDragEnd(DragEndDetails details, double width) async {
     final speed = details.velocity.pixelsPerSecond.dx;
     final flung = speed.abs() > _flingSpeed && speed.sign == _dx.sign;
     if (_dx.abs() > width * _leaveFraction || flung) {
-      _leaving = true;
-      await _moveTo(_dx.sign * width * 1.5);
-      widget.onSwiped(_dx < 0);
+      await swipe(_dx < 0);
     } else {
       _leaving = true;
       await _moveTo(0);

@@ -280,14 +280,14 @@ Sign lesson (every card has a picture): a grid, 3 per row.
 │   │ Card body text …     │   │
 │   │ (scrolls if long)    │   │
 │   └──────────────────────┘   │
-│ [ Don't know ]  [  Know  ]   │
+│ [  Know  ]  [ Don't know ]   │
 │  swipe left = known          │
 │  swipe right = back of stack │
 └──────────────────────────────┘
 Card: centered box, max width 360, 60% of screen height.
 Swipe: the card follows the finger, tilts and fades; the next card shows behind it.
 Let go before 40% of the width (and no fling): the card springs back.
-Buttons: Don't know (left), Know (right). Know = swipe left, Don't know = swipe right. Hidden when the stack is empty.
+Buttons: Know (left), Don't know (right). A tap moves the card like a swipe to that side. Hidden when the stack is empty.
 No card left (last card swiped left or Know): lesson is done, once, then "All cards known" + [Back]
 Opened from the overview (10a): the tapped card first, then the rest in law order
 Empty (0 cards, or no card left): "All cards known" + [Back]
