@@ -1,25 +1,18 @@
 import 'package:flutter/material.dart';
 
-import 'data/quiz_repository.dart';
-import 'model/quiz/quiz.dart';
-import 'ui/screens/quiz/dashboard/quiz_dashboard_screen.dart';
+import 'data/lesson_repository.dart';
+import 'ui/screens/roadmap/roadmap_screen.dart';
 
-Future<void> main() async {
-  WidgetsFlutterBinding.ensureInitialized();
-  final quiz = await QuizRepository().loadQuiz();
-  runApp(MainApp(quiz: quiz));
-}
+void main() => runApp(const MainApp());
 
 class MainApp extends StatelessWidget {
-  const MainApp({super.key, required this.quiz});
-
-  final Quiz quiz;
+  const MainApp({super.key});
 
   @override
   Widget build(BuildContext context) {
     return MaterialApp(
       debugShowCheckedModeBanner: false,
-      home: QuizDashboardScreen(quiz: quiz),
+      home: RoadmapScreen(loadTopics: LessonRepository().loadTopics),
     );
   }
 }
