@@ -1,12 +1,12 @@
 import 'package:flutter_test/flutter_test.dart';
 
 import 'package:traffic_law/main.dart';
-import 'package:traffic_law/ui/screens/roadmap/roadmap_screen.dart';
+import 'package:traffic_law/ui/screens/shell/app_shell.dart';
 
 void main() {
-  testWidgets('MainApp opens the roadmap', (WidgetTester tester) async {
+  testWidgets('MainApp opens the app shell', (WidgetTester tester) async {
     await tester.pumpWidget(const MainApp());
 
-    expect(find.byType(RoadmapScreen), findsOneWidget);
+    expect(find.byType(AppShell), findsOneWidget);
   });
 }
