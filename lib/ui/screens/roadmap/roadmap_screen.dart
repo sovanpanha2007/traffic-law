@@ -10,17 +10,22 @@ import '../../theme/theme.dart';
 import '../../widgets/app_button.dart';
 import '../../widgets/roadmap_point_circle.dart';
 import '../../widgets/topic_divider.dart';
+import '../lesson/lesson_overview_screen.dart';
+import '../quiz/dashboard/quiz_dashboard_screen.dart';
 
 // Home: every topic with its lessons and quizzes, the final certificate last.
+// onChanged passes on the progress that the lesson and quiz screens report.
 class RoadmapScreen extends StatefulWidget {
   const RoadmapScreen({
     super.key,
     required this.loadTopics,
     this.progress = const [],
+    this.onChanged,
   });
 
   final Future<List<LearningTopic>> Function() loadTopics;
   final List<LearningProgress> progress;
+  final void Function(List<LearningProgress> progress)? onChanged;
 
   @override
   State<RoadmapScreen> createState() => _RoadmapScreenState();
@@ -44,6 +49,30 @@ class _RoadmapScreenState extends State<RoadmapScreen> {
     });
   }
 
+  void _openPoint(LearningPoint point) {
+    Navigator.push(
+      context,
+      MaterialPageRoute<void>(builder: (_) => _screenOf(point)),
+    );
+  }
+
+  Widget _screenOf(LearningPoint point) {
+    return switch (point) {
+      LessonPoint() => LessonOverviewScreen(
+        point: point,
+        progress: widget.progress,
+        onChanged: widget.onChanged,
+      ),
+      QuizPoint() => QuizDashboardScreen(
+        quiz: point.quiz,
+        point: point,
+        progress: widget.progress,
+        onChanged: widget.onChanged,
+      ),
+      _ => throw ArgumentError('No screen for point ${point.id}'),
+    };
+  }
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -57,7 +86,11 @@ class _RoadmapScreenState extends State<RoadmapScreen> {
             }
             final topics = snapshot.data;
             if (topics == null) return _LoadError(onRetry: _retry);
-            return _Roadmap(topics: topics, progress: widget.progress);
+            return _Roadmap(
+              topics: topics,
+              progress: widget.progress,
+              onOpen: _openPoint,
+            );
           },
         ),
       ),
@@ -66,10 +99,15 @@ class _RoadmapScreenState extends State<RoadmapScreen> {
 }
 
 class _Roadmap extends StatelessWidget {
-  const _Roadmap({required this.topics, required this.progress});
+  const _Roadmap({
+    required this.topics,
+    required this.progress,
+    required this.onOpen,
+  });
 
   final List<LearningTopic> topics;
   final List<LearningProgress> progress;
+  final ValueChanged<LearningPoint> onOpen;
 
   @override
   Widget build(BuildContext context) {
@@ -140,14 +178,16 @@ class _Roadmap extends StatelessWidget {
   }
 
   Widget _pathPoint(LearningPoint point, int index) {
+    final state = _stateOf(point);
     return _onPath(
       Align(
         alignment: Alignment(_turn(index), 0),
         child: RoadmapPointCircle(
           icon: _iconOf(point),
           title: point.title,
-          state: _stateOf(point),
+          state: state,
           type: point is QuizPoint ? 'Quiz' : 'Lesson',
+          onTap: state == PointState.locked ? null : () => onOpen(point),
         ),
       ),
     );
