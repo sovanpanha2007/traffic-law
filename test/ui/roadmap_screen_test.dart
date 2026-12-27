@@ -98,39 +98,6 @@ void main() {
     expect(x('Final certificate'), 200);
   });
 
-  testWidgets('an arrow joins each point to the next one in its topic', (
-    tester,
-  ) async {
-    await pumpRoadmap(
-      tester,
-      () async => [
-        LearningTopic(
-          id: 't1',
-          title: 'Topic 1',
-          points: [lesson('p1'), lesson('p2')],
-        ),
-        LearningTopic(id: 't2', title: 'Topic 2', points: [lesson('p3')]),
-      ],
-    );
-    final arrow = find.byWidgetPredicate(
-      (w) => w is CustomPaint && '${w.painter.runtimeType}' == '_ArrowPainter',
-    );
-    expect(arrow, findsOneWidget); // none between the topics
-
-    final left = tester.getTopLeft(arrow).dx;
-    double x(String title) => tester.getCenter(find.text(title)).dx - left;
-    expect(
-      arrow,
-      paints
-        ..line(p1: Offset(x('Lesson p1'), 4), p2: Offset(x('Lesson p2'), 36)),
-    );
-    final box = tester.getRect(arrow);
-    expect(
-      box.top,
-      greaterThanOrEqualTo(tester.getRect(find.text('Lesson p1')).bottom),
-    );
-  });
-
   testWidgets('the topic name stays at the top until the next one comes', (
     tester,
   ) async {

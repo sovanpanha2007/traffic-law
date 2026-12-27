@@ -1,5 +1,3 @@
-import 'dart:math';
-
 import 'package:flutter/material.dart';
 
 import '../../../model/learning/learning_point.dart';
@@ -138,9 +136,8 @@ class _Roadmap extends StatelessWidget {
               PinnedHeaderSliver(child: TopicDivider(topic.title)),
               SliverPadding(
                 padding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
-                sliver: SliverList.separated(
+                sliver: SliverList.builder(
                   itemCount: topic.points.length,
-                  separatorBuilder: (_, i) => _pathArrow(i),
                   itemBuilder: (_, i) => _pathPoint(topic.points[i], i),
                 ),
               ),
@@ -193,16 +190,6 @@ class _Roadmap extends StatelessWidget {
     );
   }
 
-  // From the point at [index] to the next one.
-  Widget _pathArrow(int index) {
-    return _onPath(
-      CustomPaint(
-        size: const Size(double.infinity, 40),
-        painter: _ArrowPainter(from: _turn(index), to: _turn(index + 1)),
-      ),
-    );
-  }
-
   PointState _stateOf(LearningPoint point) {
     final service = UserProgressService();
     if (service.isPointCompleted(point.id, progress)) return PointState.done;
@@ -218,44 +205,6 @@ class _Roadmap extends StatelessWidget {
     }
     return Icons.menu_book_outlined;
   }
-}
-
-// Draws an arrow down from one turn of the path to the next.
-class _ArrowPainter extends CustomPainter {
-  const _ArrowPainter({required this.from, required this.to});
-
-  static const _gap = 4.0;
-  static const _headLength = 10.0;
-
-  final double from;
-  final double to;
-
-  @override
-  void paint(Canvas canvas, Size size) {
-    // The middle of a circle, placed the same way as Align places it.
-    double x(double turn) =>
-        size.width / 2 + turn * (size.width - RoadmapPointCircle.width) / 2;
-
-    final start = Offset(x(from), _gap);
-    final end = Offset(x(to), size.height - _gap);
-    final paint = Paint()
-      ..color = AppTheme.textSub
-      ..strokeWidth = 2
-      ..strokeCap = StrokeCap.round;
-
-    canvas.drawLine(start, end, paint);
-    final direction = (end - start).direction;
-    for (final side in [-pi / 6, pi / 6]) {
-      canvas.drawLine(
-        end,
-        end - Offset.fromDirection(direction + side, _headLength),
-        paint,
-      );
-    }
-  }
-
-  @override
-  bool shouldRepaint(_ArrowPainter old) => from != old.from || to != old.to;
 }
 
 class _LoadError extends StatelessWidget {
