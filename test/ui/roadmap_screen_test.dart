@@ -8,6 +8,7 @@ import 'package:traffic_law/ui/screens/final_exam/final_exam_screen.dart';
 import 'package:traffic_law/ui/screens/lesson/lesson_overview_screen.dart';
 import 'package:traffic_law/ui/screens/quiz/dashboard/quiz_dashboard_screen.dart';
 import 'package:traffic_law/ui/screens/roadmap/roadmap_screen.dart';
+import 'package:traffic_law/ui/theme/theme.dart';
 import 'package:traffic_law/ui/widgets/roadmap_point_circle.dart';
 import 'package:traffic_law/ui/widgets/topic_divider.dart';
 
@@ -315,6 +316,34 @@ void main() {
         expect(find.byType(RoadmapScreen), findsOneWidget);
       });
     }
+  });
+
+  testWidgets('the locked final circle is blue and keeps its lock', (
+    tester,
+  ) async {
+    await tester.pumpWidget(
+      const MaterialApp(
+        home: Scaffold(
+          body: RoadmapPointCircle(
+            icon: Icons.workspace_premium_outlined,
+            title: 'Final certificate',
+            state: PointState.locked,
+            color: AppTheme.primary,
+          ),
+        ),
+      ),
+    );
+
+    final circle = tester.widget<Container>(
+      find
+          .ancestor(
+            of: find.byIcon(Icons.workspace_premium_outlined),
+            matching: find.byType(Container),
+          )
+          .first,
+    );
+    expect((circle.decoration! as BoxDecoration).color, AppTheme.primary);
+    expect(find.byIcon(Icons.lock), findsOneWidget);
   });
 
   testWidgets('a screen reader reads the type and the title of a point', (

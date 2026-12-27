@@ -153,16 +153,17 @@ class _Roadmap extends StatelessWidget {
     final finalState = _finalState();
     return CustomScrollView(
       slivers: [
-        const SliverPadding(
-          padding: EdgeInsets.all(16),
-          sliver: SliverToBoxAdapter(
-            child: Text(
+        SliverToBoxAdapter(
+          child: Container(
+            color: AppTheme.primary,
+            padding: const EdgeInsets.all(16),
+            child: const Text(
               'Traffic Law KH',
               textAlign: TextAlign.center,
               style: TextStyle(
                 fontSize: 22,
                 fontWeight: FontWeight.w600,
-                color: AppTheme.primary,
+                color: AppTheme.surface,
               ),
             ),
           ),
@@ -186,6 +187,7 @@ class _Roadmap extends StatelessWidget {
           sliver: SliverToBoxAdapter(
             child: Center(
               child: RoadmapPointCircle(
+                color: AppTheme.primary,
                 icon: Icons.workspace_premium_outlined,
                 title: 'Final certificate',
                 state: finalState,
