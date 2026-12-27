@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:traffic_law/data/lesson_repository.dart';
 import 'package:traffic_law/model/learning/learning_point.dart';
+import 'package:traffic_law/model/learning/learning_progress.dart';
 import 'package:traffic_law/model/learning/learning_topic.dart';
 import 'package:traffic_law/ui/screens/roadmap/roadmap_screen.dart';
 import 'package:traffic_law/ui/widgets/roadmap_point_circle.dart';
@@ -28,10 +29,13 @@ void main() {
 
   Future<void> pumpRoadmap(
     WidgetTester tester,
-    Future<List<LearningTopic>> Function() loadTopics,
-  ) async {
+    Future<List<LearningTopic>> Function() loadTopics, [
+    List<LearningProgress> progress = const [],
+  ]) async {
     await tester.pumpWidget(
-      MaterialApp(home: RoadmapScreen(loadTopics: loadTopics)),
+      MaterialApp(
+        home: RoadmapScreen(loadTopics: loadTopics, progress: progress),
+      ),
     );
     await tester.pumpAndSettle();
   }
@@ -195,14 +199,62 @@ void main() {
     });
   }
 
+  group('states', () {
+    // The states of p1 lesson, p2 quiz, p3 lesson and the certificate.
+    Future<void> expectStates(
+      WidgetTester tester,
+      List<LearningProgress> progress,
+      List<PointState> states,
+    ) async {
+      useScreen(tester, const Size(400, 1500));
+      await pumpRoadmap(tester, () async => topics, progress);
+
+      expect(circles(tester).map((c) => c.state), states);
+      int count(PointState state) => states.where((s) => s == state).length;
+      expect(find.byIcon(Icons.check), findsNWidgets(count(PointState.done)));
+      expect(find.byIcon(Icons.lock), findsNWidgets(count(PointState.locked)));
+    }
+
+    const isDone = PointState.done;
+    const isOpen = PointState.open;
+    const isLocked = PointState.locked;
+
+    testWidgets('no progress: only the first point is open', (tester) async {
+      await expectStates(tester, const [], [
+        isOpen,
+        isLocked,
+        isLocked,
+        isLocked,
+      ]);
+    });
+
+    testWidgets('a finished lesson opens its quiz', (tester) async {
+      await expectStates(
+        tester,
+        [done('p1')],
+        [isDone, isOpen, isLocked, isLocked],
+      );
+    });
+
+    testWidgets('the last quiz opens the next topic and the certificate', (
+      tester,
+    ) async {
+      await expectStates(
+        tester,
+        [done('p1'), done('p2')],
+        [isDone, isDone, isOpen, isOpen],
+      );
+    });
+  });
+
   testWidgets('a screen reader reads the type and the title of a point', (
     tester,
   ) async {
     final handle = tester.ensureSemantics();
     await pumpRoadmap(tester, () async => topics);
 
-    expect(find.bySemanticsLabel('Lesson\nLesson p1'), findsOneWidget);
-    expect(find.bySemanticsLabel('Quiz\nQuiz p2'), findsOneWidget);
+    expect(find.bySemanticsLabel('Lesson, open\nLesson p1'), findsOneWidget);
+    expect(find.bySemanticsLabel('Quiz, locked\nQuiz p2'), findsOneWidget);
     handle.dispose();
   });
 }
