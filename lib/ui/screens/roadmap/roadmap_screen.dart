@@ -3,7 +3,9 @@ import 'dart:math';
 import 'package:flutter/material.dart';
 
 import '../../../model/learning/learning_point.dart';
+import '../../../model/learning/learning_progress.dart';
 import '../../../model/learning/learning_topic.dart';
+import '../../../service/user_progress_service.dart';
 import '../../theme/theme.dart';
 import '../../widgets/app_button.dart';
 import '../../widgets/roadmap_point_circle.dart';
@@ -11,9 +13,14 @@ import '../../widgets/topic_divider.dart';
 
 // Home: every topic with its lessons and quizzes, the final certificate last.
 class RoadmapScreen extends StatefulWidget {
-  const RoadmapScreen({super.key, required this.loadTopics});
+  const RoadmapScreen({
+    super.key,
+    required this.loadTopics,
+    this.progress = const [],
+  });
 
   final Future<List<LearningTopic>> Function() loadTopics;
+  final List<LearningProgress> progress;
 
   @override
   State<RoadmapScreen> createState() => _RoadmapScreenState();
@@ -50,7 +57,7 @@ class _RoadmapScreenState extends State<RoadmapScreen> {
             }
             final topics = snapshot.data;
             if (topics == null) return _LoadError(onRetry: _retry);
-            return _Roadmap(topics: topics);
+            return _Roadmap(topics: topics, progress: widget.progress);
           },
         ),
       ),
@@ -59,12 +66,17 @@ class _RoadmapScreenState extends State<RoadmapScreen> {
 }
 
 class _Roadmap extends StatelessWidget {
-  const _Roadmap({required this.topics});
+  const _Roadmap({required this.topics, required this.progress});
 
   final List<LearningTopic> topics;
+  final List<LearningProgress> progress;
 
   @override
   Widget build(BuildContext context) {
+    final isFinalOpen = UserProgressService().isFinalAvailable(
+      topics,
+      progress,
+    );
     return CustomScrollView(
       slivers: [
         const SliverPadding(
@@ -96,13 +108,14 @@ class _Roadmap extends StatelessWidget {
               ),
             ],
           ),
-        const SliverPadding(
-          padding: EdgeInsets.all(16),
+        SliverPadding(
+          padding: const EdgeInsets.all(16),
           sliver: SliverToBoxAdapter(
             child: Center(
               child: RoadmapPointCircle(
                 icon: Icons.workspace_premium_outlined,
                 title: 'Final certificate',
+                state: isFinalOpen ? PointState.open : PointState.locked,
               ),
             ),
           ),
@@ -133,6 +146,7 @@ class _Roadmap extends StatelessWidget {
         child: RoadmapPointCircle(
           icon: _iconOf(point),
           title: point.title,
+          state: _stateOf(point),
           type: point is QuizPoint ? 'Quiz' : 'Lesson',
         ),
       ),
@@ -147,6 +161,14 @@ class _Roadmap extends StatelessWidget {
         painter: _ArrowPainter(from: _turn(index), to: _turn(index + 1)),
       ),
     );
+  }
+
+  PointState _stateOf(LearningPoint point) {
+    final service = UserProgressService();
+    if (service.isPointCompleted(point.id, progress)) return PointState.done;
+    return service.isAvailable(topics, point, progress)
+        ? PointState.open
+        : PointState.locked;
   }
 
   IconData _iconOf(LearningPoint point) {

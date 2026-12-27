@@ -1,5 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:traffic_law/service/user_progress_service.dart';
+import 'package:traffic_law/model/learning/learning_point.dart';
 import 'package:traffic_law/model/learning/learning_topic.dart';
 
 import '../support/fixtures.dart';
@@ -7,76 +8,107 @@ import '../support/fixtures.dart';
 void main() {
   final service = UserProgressService();
 
-  LearningTopic buildTopic() => LearningTopic(
-    id: 'topic_1',
-    title: 'Traffic Signs',
-    points: [lesson('p1'), lesson('p2'), lesson('p3')],
-  );
+  QuizPoint quizPoint(String id) =>
+      QuizPoint(id: id, title: 'Quiz $id', quiz: buildQuiz());
+
+  // topic_1: p1 lesson, p2 quiz, p3 lesson. topic_2: p4 quiz, p5 lesson.
+  final topics = [
+    LearningTopic(
+      id: 'topic_1',
+      title: 'Traffic Signs',
+      points: [lesson('p1'), quizPoint('p2'), lesson('p3')],
+    ),
+    LearningTopic(
+      id: 'topic_2',
+      title: 'Driving Rules',
+      points: [quizPoint('p4'), lesson('p5')],
+    ),
+  ];
+  final first = topics.first.points;
+  final second = topics.last.points;
 
   group('isAvailable', () {
     test('makes the first point available with no progress', () {
-      final topic = buildTopic();
-
-      expect(service.isAvailable(topic, topic.points.first, const []), isTrue);
+      expect(service.isAvailable(topics, first.first, const []), isTrue);
     });
 
     test('locks the next point while the previous one is not completed', () {
-      final topic = buildTopic();
-
-      expect(service.isAvailable(topic, topic.points[1], const []), isFalse);
-      expect(service.isAvailable(topic, topic.points[2], const []), isFalse);
+      expect(service.isAvailable(topics, first[1], const []), isFalse);
+      expect(service.isAvailable(topics, first[2], const []), isFalse);
     });
 
     test('unlocks the next point after the previous one is completed', () {
-      final topic = buildTopic();
       final progress = [done('p1')];
 
-      expect(service.isAvailable(topic, topic.points[1], progress), isTrue);
-      expect(service.isAvailable(topic, topic.points[2], progress), isFalse);
+      expect(service.isAvailable(topics, first[1], progress), isTrue);
+      expect(service.isAvailable(topics, first[2], progress), isFalse);
+    });
+
+    test('locks the first point of a topic until the topic before is done', () {
+      final almost = [done('p1'), done('p2')];
+
+      expect(service.isAvailable(topics, second.first, const []), isFalse);
+      expect(service.isAvailable(topics, second.first, almost), isFalse);
+      expect(
+        service.isAvailable(topics, second.first, [...almost, done('p3')]),
+        isTrue,
+      );
     });
 
     test('keeps a completed point available', () {
-      final topic = buildTopic();
       final progress = [done('p1')];
 
-      expect(service.isAvailable(topic, topic.points[0], progress), isTrue);
+      expect(service.isAvailable(topics, first[0], progress), isTrue);
     });
 
     test('keeps a completed point available after a gap', () {
-      final topic = buildTopic();
-
-      expect(service.isAvailable(topic, topic.points[1], [done('p2')]), isTrue);
+      expect(service.isAvailable(topics, first[1], [done('p2')]), isTrue);
     });
 
-    test('rejects a point that belongs to another topic', () {
-      final topic = buildTopic();
-
+    test('rejects a point that is not on the roadmap', () {
       expect(
-        () => service.isAvailable(topic, lesson('other'), const []),
+        () => service.isAvailable(topics, lesson('other'), const []),
         throwsArgumentError,
       );
     });
   });
 
+  group('isFinalAvailable', () {
+    test('is true only when every quiz is passed', () {
+      expect(service.isFinalAvailable(topics, const []), isFalse);
+      expect(service.isFinalAvailable(topics, [done('p2')]), isFalse);
+      expect(
+        service.isFinalAvailable(topics, [done('p2'), done('p4')]),
+        isTrue,
+      );
+    });
+
+    test('is false on a roadmap with no quiz', () {
+      expect(service.isFinalAvailable(const [], const []), isFalse);
+    });
+  });
+
   group('nextAvailablePoint', () {
     test('returns the first point when nothing is completed', () {
-      final topic = buildTopic();
-
-      expect(service.nextAvailablePoint(topic, const [])?.id, 'p1');
+      expect(service.nextAvailablePoint(topics, const [])?.id, 'p1');
     });
 
     test('skips completed points', () {
-      final topic = buildTopic();
       final progress = [done('p1'), done('p2')];
 
-      expect(service.nextAvailablePoint(topic, progress)?.id, 'p3');
+      expect(service.nextAvailablePoint(topics, progress)?.id, 'p3');
+    });
+
+    test('goes on to the next topic', () {
+      final progress = [done('p1'), done('p2'), done('p3')];
+
+      expect(service.nextAvailablePoint(topics, progress)?.id, 'p4');
     });
 
     test('returns null when every point is completed', () {
-      final topic = buildTopic();
-      final progress = [done('p1'), done('p2'), done('p3')];
+      final progress = [for (var i = 1; i <= 5; i++) done('p$i')];
 
-      expect(service.nextAvailablePoint(topic, progress), isNull);
+      expect(service.nextAvailablePoint(topics, progress), isNull);
     });
   });
 }

@@ -238,8 +238,7 @@ class UserProgressService {
     List<LearningTopic> topics,
     List<LearningProgress> progress,
   ) {
-    return topics
-        .expand((topic) => topic.points)
+    return _points(topics)
         .where((point) => isPointCompleted(point.id, progress))
         .length;
   }
@@ -265,35 +264,50 @@ class UserProgressService {
     return topic.points.every((point) => isPointCompleted(point.id, progress));
   }
 
-  //helper : (can the learner open this step???) for nextAvailable
+  // can the learner open this point? The roadmap is one path through all topics:
+  // the first point, a finished one, or the one right after a finished one
   bool isAvailable(
-    LearningTopic topic,
+    List<LearningTopic> topics,
     LearningPoint point,
     List<LearningProgress> progress,
   ) {
-    final index = topic.points.indexWhere((p) => p.id == point.id);
+    final points = _points(topics);
+    final index = points.indexWhere((p) => p.id == point.id);
     if (index < 0) {
-      throw ArgumentError(
-        'Point ${point.id} does not belong to topic ${topic.id}',
-      );
+      throw ArgumentError('Point ${point.id} is not on the roadmap');
     }
     if (index == 0 || isPointCompleted(point.id, progress)) {
       return true;
     }
-    return isPointCompleted(topic.points[index - 1].id, progress);
+    return isPointCompleted(points[index - 1].id, progress);
+  }
+
+  // the final certificate opens once every quiz is passed
+  bool isFinalAvailable(
+    List<LearningTopic> topics,
+    List<LearningProgress> progress,
+  ) {
+    final quizzes = _points(topics).whereType<QuizPoint>();
+    return quizzes.isNotEmpty &&
+        quizzes.every((quiz) => isPointCompleted(quiz.id, progress));
   }
 
   // check availbality of next point
   LearningPoint? nextAvailablePoint(
-    LearningTopic topic,
+    List<LearningTopic> topics,
     List<LearningProgress> progress,
   ) {
-    for (final point in topic.points) {
+    for (final point in _points(topics)) {
       if (!isPointCompleted(point.id, progress) &&
-          isAvailable(topic, point, progress)) {
+          isAvailable(topics, point, progress)) {
         return point;
       }
     }
     return null;
   }
+
+  // helper : every point of the roadmap in order
+  List<LearningPoint> _points(List<LearningTopic> topics) => [
+    for (final topic in topics) ...topic.points,
+  ];
 }
