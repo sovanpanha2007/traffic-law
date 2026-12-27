@@ -4,6 +4,7 @@ import 'package:traffic_law/data/lesson_repository.dart';
 import 'package:traffic_law/model/learning/learning_point.dart';
 import 'package:traffic_law/model/learning/learning_progress.dart';
 import 'package:traffic_law/model/learning/learning_topic.dart';
+import 'package:traffic_law/ui/screens/final_exam/final_exam_screen.dart';
 import 'package:traffic_law/ui/screens/lesson/lesson_overview_screen.dart';
 import 'package:traffic_law/ui/screens/quiz/dashboard/quiz_dashboard_screen.dart';
 import 'package:traffic_law/ui/screens/roadmap/roadmap_screen.dart';
@@ -302,6 +303,11 @@ void main() {
         expect(find.byType(LessonOverviewScreen), findsOneWidget);
       });
     }
+
+    testWidgets('the final circle opens the exam page', (tester) async {
+      await tapPoint(tester, 'Final certificate', [done('p1'), done('p2')]);
+      expect(find.byType(FinalExamScreen), findsOneWidget);
+    });
 
     for (final title in ['Quiz p2', 'Lesson p3', 'Final certificate']) {
       testWidgets('locked "$title" opens nothing', (tester) async {

@@ -1,4 +1,8 @@
+import 'dart:math';
+
 import 'package:flutter_test/flutter_test.dart';
+import 'package:traffic_law/data/lesson_repository.dart';
+import 'package:traffic_law/model/quiz/quiz.dart';
 import 'package:traffic_law/service/user_progress_service.dart';
 import 'package:traffic_law/model/learning/learning_point.dart';
 import 'package:traffic_law/model/learning/learning_topic.dart';
@@ -109,6 +113,52 @@ void main() {
       final progress = [for (var i = 1; i <= 5; i++) done('p$i')];
 
       expect(service.nextAvailablePoint(topics, progress), isNull);
+    });
+  });
+
+  group('buildExam', () {
+    TestWidgetsFlutterBinding.ensureInitialized();
+
+    List<String> ids(Quiz exam) => [for (final q in exam.questions) q.id];
+
+    test('takes 50 different questions of the real quizzes', () async {
+      final real = await LessonRepository().loadTopics();
+      final all = {
+        for (final topic in real)
+          for (final point in topic.points.whereType<QuizPoint>())
+            for (final question in point.quiz.questions) question.id,
+      };
+      final exam = service.buildExam(real, Random(1));
+
+      expect(ids(exam), hasLength(50));
+      expect(ids(exam).toSet(), hasLength(50));
+      expect(all, containsAll(ids(exam)));
+      expect(exam.type, QuizType.finalExam);
+      expect(exam.timeLimit, const Duration(hours: 1));
+      expect(exam.passCount, 40);
+      service.validateQuiz(exam);
+    });
+
+    test('gives other questions on the next try', () async {
+      final real = await LessonRepository().loadTopics();
+      final random = Random(1);
+      final firstTry = ids(service.buildExam(real, random)).toSet();
+      final secondTry = ids(service.buildExam(real, random)).toSet();
+
+      expect(secondTry, isNot(firstTry));
+    });
+
+    test('uses every question when there are fewer than 50', () {
+      final small = [
+        LearningTopic(
+          id: 't',
+          title: 'T',
+          points: [lesson('p1'), quizPoint('p2')],
+        ),
+      ];
+      final exam = service.buildExam(small, Random(1));
+
+      expect(ids(exam), unorderedEquals(['q1', 'q2', 'q3', 'q4']));
     });
   });
 

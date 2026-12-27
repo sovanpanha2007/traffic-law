@@ -7,6 +7,7 @@ class Quiz {
   static const passPercent = 80;
   static const topicTimeLimit = Duration(minutes: 10);
   static const finalExamTimeLimit = Duration(hours: 1);
+  static const finalExamSize = 50; // questions in the final exam
 
   final String id;
   final QuizType type;
