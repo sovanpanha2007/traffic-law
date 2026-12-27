@@ -25,12 +25,14 @@ class QuizDashboardScreen extends StatefulWidget {
     this.point,
     this.progress = const [],
     this.onChanged,
+    this.onReviewLesson,
   });
 
   final Quiz quiz;
   final QuizPoint? point; // the quiz's place on the roadmap
   final List<LearningProgress> progress;
   final void Function(List<LearningProgress> progress)? onChanged;
+  final VoidCallback? onReviewLesson; // opens the lesson before the quiz
 
   @override
   State<QuizDashboardScreen> createState() => _QuizDashboardScreenState();
@@ -81,8 +83,11 @@ class _QuizDashboardScreenState extends State<QuizDashboardScreen> {
     Navigator.push(
       context,
       MaterialPageRoute(
-        builder: (context) =>
-            QuestionScreen(quiz: quiz, onFinished: onQuizFinished),
+        builder: (context) => QuestionScreen(
+          quiz: quiz,
+          onFinished: onQuizFinished,
+          onReviewLesson: widget.onReviewLesson,
+        ),
       ),
     );
   }

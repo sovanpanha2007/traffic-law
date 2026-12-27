@@ -253,6 +253,56 @@ void main() {
       expect(screen.progress, progress);
     });
 
+    Future<void> failQuiz(WidgetTester tester) async {
+      await tapPoint(tester, 'Quiz p2', [done('p1')]);
+      await tester.tap(find.text('Start quiz'));
+      await tester.pumpAndSettle();
+      for (var i = 1; i <= 4; i++) {
+        await tester.tap(find.text('B'));
+        await tester.pump();
+        await tester.tap(find.text(i == 4 ? 'Finish' : 'Next'));
+        await tester.pump();
+      }
+      await tester.pumpAndSettle();
+    }
+
+    testWidgets('Review content opens the lesson, back shows the quiz', (
+      tester,
+    ) async {
+      await failQuiz(tester);
+      await tester.tap(find.text('Review content'));
+      await tester.pumpAndSettle();
+      expect(overview(tester).point.id, 'p1');
+      expect(find.byIcon(Icons.check_circle), findsOneWidget);
+
+      await tester.tap(find.byType(BackButton));
+      await tester.pumpAndSettle();
+      expect(find.byType(QuizDashboardScreen), findsOneWidget);
+      expect(find.text('Try again'), findsOneWidget);
+    });
+
+    for (final gap in [0, 20, 100, 290]) {
+      testWidgets('Review content tapped twice, $gap ms apart, opens it once', (
+        tester,
+      ) async {
+        await failQuiz(tester);
+        final button = tester.getCenter(find.text('Review content'));
+        await tester.tapAt(button);
+        if (gap > 0) {
+          await tester.pump();
+          await tester.pump(Duration(milliseconds: gap));
+        }
+        await tester.tapAt(button);
+        await tester.pumpAndSettle();
+
+        expect(
+          find.byType(LessonOverviewScreen, skipOffstage: false),
+          findsOneWidget,
+        );
+        expect(find.byType(LessonOverviewScreen), findsOneWidget);
+      });
+    }
+
     for (final title in ['Quiz p2', 'Lesson p3', 'Final certificate']) {
       testWidgets('locked "$title" opens nothing', (tester) async {
         await tapPoint(tester, title, const []);

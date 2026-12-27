@@ -21,10 +21,12 @@ class QuestionScreen extends StatefulWidget {
     super.key,
     required this.quiz,
     required this.onFinished,
+    this.onReviewLesson,
   });
 
   final Quiz quiz;
   final ValueChanged<QuizAttempt> onFinished;
+  final VoidCallback? onReviewLesson;
 
   @override
   State<QuestionScreen> createState() => _QuestionScreenState();
@@ -134,7 +136,11 @@ class _QuestionScreenState extends State<QuestionScreen> {
         total: total,
       );
     } else {
-      resultScreen = FailScreen(correct: correct, total: total);
+      resultScreen = FailScreen(
+        correct: correct,
+        total: total,
+        onReviewLesson: widget.onReviewLesson,
+      );
     }
     Navigator.pushReplacement(
       context,

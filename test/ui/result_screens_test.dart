@@ -56,7 +56,9 @@ void main() {
     tester,
   ) async {
     await tester.pumpWidget(
-      const MaterialApp(home: FailScreen(correct: 3, total: 10)),
+      MaterialApp(
+        home: FailScreen(correct: 3, total: 10, onReviewLesson: () {}),
+      ),
     );
 
     final viewBoard = find.widgetWithText(ElevatedButton, 'View board');
@@ -75,15 +77,13 @@ void main() {
     expect(tester.getSize(viewBoard), tester.getSize(review));
   });
 
-  testWidgets('Review content shows a Coming soon message', (tester) async {
+  testWidgets('no Review content button without a lesson', (tester) async {
     await tester.pumpWidget(
       const MaterialApp(home: FailScreen(correct: 3, total: 10)),
     );
 
-    await tester.tap(find.text('Review content'));
-    await tester.pump();
-
-    expect(find.text('Coming soon'), findsOneWidget);
+    expect(find.text('View board'), findsOneWidget);
+    expect(find.text('Review content'), findsNothing);
   });
 
   testWidgets('View board goes back to the previous screen', (tester) async {

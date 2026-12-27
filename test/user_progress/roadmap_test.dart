@@ -111,4 +111,32 @@ void main() {
       expect(service.nextAvailablePoint(topics, progress), isNull);
     });
   });
+
+  group('lessonBefore', () {
+    List<LearningTopic> path(List<LearningPoint> points) => [
+      LearningTopic(id: 'topic', title: 'Topic', points: points),
+    ];
+
+    test('returns the lesson right before the quiz', () {
+      expect(service.lessonBefore(topics, first[1] as QuizPoint)?.id, 'p1');
+    });
+
+    test('finds the lesson at the end of the topic before', () {
+      expect(service.lessonBefore(topics, second.first as QuizPoint)?.id, 'p3');
+    });
+
+    test('returns null when the quiz is first or follows another quiz', () {
+      final quizzes = path([quizPoint('q1'), quizPoint('q2')]);
+
+      expect(service.lessonBefore(quizzes, quizPoint('q1')), isNull);
+      expect(service.lessonBefore(quizzes, quizPoint('q2')), isNull);
+    });
+
+    test('rejects a quiz that is not on the roadmap', () {
+      expect(
+        () => service.lessonBefore(topics, quizPoint('other')),
+        throwsArgumentError,
+      );
+    });
+  });
 }
