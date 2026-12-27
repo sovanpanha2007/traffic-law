@@ -306,6 +306,18 @@ class UserProgressService {
     return null;
   }
 
+  // the lesson right before a quiz, null when there is none
+  LessonPoint? lessonBefore(List<LearningTopic> topics, QuizPoint quiz) {
+    final points = _points(topics);
+    final index = points.indexWhere((p) => p.id == quiz.id);
+    if (index < 0) {
+      throw ArgumentError('Point ${quiz.id} is not on the roadmap');
+    }
+    if (index == 0) return null;
+    final before = points[index - 1];
+    return before is LessonPoint ? before : null;
+  }
+
   // helper : every point of the roadmap in order
   List<LearningPoint> _points(List<LearningTopic> topics) => [
     for (final topic in topics) ...topic.points,

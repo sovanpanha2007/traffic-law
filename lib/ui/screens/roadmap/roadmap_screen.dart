@@ -47,14 +47,17 @@ class _RoadmapScreenState extends State<RoadmapScreen> {
     });
   }
 
-  void _openPoint(LearningPoint point) {
+  void _openPoint(List<LearningTopic> topics, LearningPoint point) {
     Navigator.push(
       context,
-      MaterialPageRoute<void>(builder: (_) => _screenOf(point)),
+      MaterialPageRoute<void>(builder: (_) => _screenOf(topics, point)),
     );
   }
 
-  Widget _screenOf(LearningPoint point) {
+  Widget _screenOf(List<LearningTopic> topics, LearningPoint point) {
+    final lesson = point is QuizPoint
+        ? UserProgressService().lessonBefore(topics, point)
+        : null;
     return switch (point) {
       LessonPoint() => LessonOverviewScreen(
         point: point,
@@ -66,6 +69,9 @@ class _RoadmapScreenState extends State<RoadmapScreen> {
         point: point,
         progress: widget.progress,
         onChanged: widget.onChanged,
+        onReviewLesson: lesson == null
+            ? null
+            : () => _openPoint(topics, lesson),
       ),
       _ => throw ArgumentError('No screen for point ${point.id}'),
     };
@@ -87,7 +93,7 @@ class _RoadmapScreenState extends State<RoadmapScreen> {
             return _Roadmap(
               topics: topics,
               progress: widget.progress,
-              onOpen: _openPoint,
+              onOpen: (point) => _openPoint(topics, point),
             );
           },
         ),
