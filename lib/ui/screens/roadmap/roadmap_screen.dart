@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../../../model/achievement/certificate.dart';
 import '../../../model/learning/learning_point.dart';
 import '../../../model/learning/learning_progress.dart';
 import '../../../model/learning/learning_topic.dart';
@@ -13,18 +14,23 @@ import '../lesson/lesson_overview_screen.dart';
 import '../quiz/dashboard/quiz_dashboard_screen.dart';
 
 // Home: every topic with its lessons and quizzes, the final certificate last.
-// onChanged passes on the progress that the lesson and quiz screens report.
+// onChanged passes on the progress that the lesson and quiz screens report,
+// onCertificate the certificate of the final exam.
 class RoadmapScreen extends StatefulWidget {
   const RoadmapScreen({
     super.key,
     required this.loadTopics,
     this.progress = const [],
     this.onChanged,
+    this.certificate,
+    this.onCertificate,
   });
 
   final Future<List<LearningTopic>> Function() loadTopics;
   final List<LearningProgress> progress;
   final void Function(List<LearningProgress> progress)? onChanged;
+  final Certificate? certificate; // null = not earned yet
+  final Future<void> Function(Certificate certificate)? onCertificate;
 
   @override
   State<RoadmapScreen> createState() => _RoadmapScreenState();
@@ -58,7 +64,13 @@ class _RoadmapScreenState extends State<RoadmapScreen> {
   void _openFinalExam(List<LearningTopic> topics) {
     Navigator.push(
       context,
-      MaterialPageRoute<void>(builder: (_) => FinalExamScreen(topics: topics)),
+      MaterialPageRoute<void>(
+        builder: (_) => FinalExamScreen(
+          topics: topics,
+          certificate: widget.certificate,
+          onCertificate: widget.onCertificate,
+        ),
+      ),
     );
   }
 
@@ -101,6 +113,7 @@ class _RoadmapScreenState extends State<RoadmapScreen> {
             return _Roadmap(
               topics: topics,
               progress: widget.progress,
+              hasCertificate: widget.certificate != null,
               onOpen: (point) => _openPoint(topics, point),
               onOpenFinal: () => _openFinalExam(topics),
             );
@@ -115,21 +128,20 @@ class _Roadmap extends StatelessWidget {
   const _Roadmap({
     required this.topics,
     required this.progress,
+    required this.hasCertificate,
     required this.onOpen,
     required this.onOpenFinal,
   });
 
   final List<LearningTopic> topics;
   final List<LearningProgress> progress;
+  final bool hasCertificate;
   final ValueChanged<LearningPoint> onOpen;
   final VoidCallback onOpenFinal;
 
   @override
   Widget build(BuildContext context) {
-    final isFinalOpen = UserProgressService().isFinalAvailable(
-      topics,
-      progress,
-    );
+    final finalState = _finalState();
     return CustomScrollView(
       slivers: [
         const SliverPadding(
@@ -167,8 +179,8 @@ class _Roadmap extends StatelessWidget {
               child: RoadmapPointCircle(
                 icon: Icons.workspace_premium_outlined,
                 title: 'Final certificate',
-                state: isFinalOpen ? PointState.open : PointState.locked,
-                onTap: isFinalOpen ? onOpenFinal : null,
+                state: finalState,
+                onTap: finalState == PointState.locked ? null : onOpenFinal,
               ),
             ),
           ),
@@ -206,6 +218,14 @@ class _Roadmap extends StatelessWidget {
         ),
       ),
     );
+  }
+
+  // A certificate is kept, also when new quizzes are added later.
+  PointState _finalState() {
+    if (hasCertificate) return PointState.done;
+    return UserProgressService().isFinalAvailable(topics, progress)
+        ? PointState.open
+        : PointState.locked;
   }
 
   PointState _stateOf(LearningPoint point) {

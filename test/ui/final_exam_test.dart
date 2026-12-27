@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:traffic_law/model/achievement/certificate.dart';
 import 'package:traffic_law/model/learning/learning_point.dart';
 import 'package:traffic_law/model/learning/learning_topic.dart';
 import 'package:traffic_law/model/quiz/question.dart';
@@ -31,8 +32,32 @@ void main() {
       ),
     ];
 
-    Future<void> pumpPage(WidgetTester tester) =>
-        tester.pumpWidget(MaterialApp(home: FinalExamScreen(topics: topics)));
+    late bool broken;
+    Certificate? saved;
+
+    setUp(() {
+      broken = false;
+      saved = null;
+    });
+
+    Future<void> pumpPage(WidgetTester tester, [Certificate? certificate]) =>
+        tester.pumpWidget(
+          MaterialApp(
+            home: FinalExamScreen(
+              topics: topics,
+              certificate: certificate,
+              onCertificate: (earned) async {
+                if (broken) throw StateError('cannot write');
+                saved = earned;
+              },
+            ),
+          ),
+        );
+
+    Future<void> typeName(WidgetTester tester, String name) async {
+      await tester.enterText(find.byType(TextField), name);
+      await tester.pumpAndSettle();
+    }
 
     testWidgets('shows the rules', (tester) async {
       await pumpPage(tester);
@@ -46,6 +71,7 @@ void main() {
 
     testWidgets('Start exam tapped twice opens one exam', (tester) async {
       await pumpPage(tester);
+      await typeName(tester, 'Sok');
       await tester.tap(find.text('Start exam'));
       await tester.tap(find.text('Start exam'));
       await tester.pumpAndSettle();
@@ -57,12 +83,12 @@ void main() {
       expect(find.text('Question 1 of 4'), findsOneWidget);
     });
 
-    testWidgets('after a fail the learner can start again', (tester) async {
-      await pumpPage(tester);
+    // Every question has options A (correct) and B (wrong).
+    Future<void> takeExam(WidgetTester tester, String option) async {
       await tester.tap(find.text('Start exam'));
       await tester.pumpAndSettle();
       for (var i = 1; i <= 4; i++) {
-        await tester.tap(find.text('B'));
+        await tester.tap(find.text(option));
         await tester.pump();
         await tester.tap(find.text(i == 4 ? 'Submit' : 'Next'));
         await tester.pump();
@@ -72,11 +98,119 @@ void main() {
       await tester.pumpAndSettle();
       await tester.tap(find.text('Continue'));
       await tester.pumpAndSettle();
+    }
+
+    testWidgets('after a fail the name stays and the exam can start again', (
+      tester,
+    ) async {
+      await pumpPage(tester);
+      await typeName(tester, 'Sok');
+      await takeExam(tester, 'B');
+      expect(saved, isNull);
+      expect(find.text('Sok'), findsOneWidget);
+
       await tester.tap(find.text('Start exam'));
       await tester.pumpAndSettle();
-
       expect(find.text('Question 1 of 4'), findsOneWidget);
       expect(find.widgetWithText(OutlinedButton, 'Next'), findsOneWidget);
+    });
+
+    testWidgets('the exam does not start without a name', (tester) async {
+      await pumpPage(tester);
+      for (final name in ['', '  ', 'សុខ', '123']) {
+        await typeName(tester, name);
+        await tester.tap(find.text('Start exam'));
+        await tester.pumpAndSettle();
+        expect(find.text('Type your name first.'), findsOneWidget);
+        expect(find.byType(ExamQuestionScreen), findsNothing);
+      }
+
+      await typeName(tester, 'Sok');
+      expect(find.text('Type your name first.'), findsNothing);
+    });
+
+    testWidgets('only allowed characters can be typed, up to 40', (
+      tester,
+    ) async {
+      await pumpPage(tester);
+      final field = tester.widget<TextField>(find.byType(TextField));
+
+      await typeName(tester, "Anne-Marie O'Neil 2 សុខ Jr.");
+      expect(field.controller?.text, "Anne-Marie O'Neil   Jr.");
+      await typeName(tester, 'a' * 50);
+      expect(field.controller?.text, 'a' * 40);
+    });
+
+    testWidgets('a pass shows the certificate with name and date', (
+      tester,
+    ) async {
+      await pumpPage(tester);
+      await typeName(tester, ' Sok Dara ');
+      await takeExam(tester, 'A');
+
+      final date = saved!.issuedAt;
+      expect(find.text('Sok Dara'), findsOneWidget);
+      expect(
+        find.text('${date.day}/${date.month}/${date.year}'),
+        findsOneWidget,
+      );
+      expect(find.text('Start exam'), findsNothing);
+      expect(find.text('Try again'), findsNothing);
+    });
+
+    testWidgets('a failed save keeps the certificate, Try again saves it', (
+      tester,
+    ) async {
+      broken = true;
+      await pumpPage(tester);
+      await typeName(tester, 'Sok');
+      await takeExam(tester, 'A');
+      expect(find.text('Sok'), findsOneWidget);
+
+      await tester.tap(find.text('Try again'));
+      await tester.pumpAndSettle();
+      expect(find.text('Try again'), findsOneWidget);
+
+      broken = false;
+      await tester.tap(find.text('Try again'));
+      await tester.pumpAndSettle();
+      expect(saved?.holderName, 'Sok');
+      expect(find.text('Try again'), findsNothing);
+      expect(find.text('Sok'), findsOneWidget);
+    });
+
+    testWidgets('an earned certificate is shown, without an exam', (
+      tester,
+    ) async {
+      await pumpPage(
+        tester,
+        Certificate(holderName: 'Sok', issuedAt: submittedAt),
+      );
+
+      expect(find.text('Sok'), findsOneWidget);
+      expect(find.text('8/12/2026'), findsOneWidget);
+      expect(find.byType(TextField), findsNothing);
+      expect(find.text('Start exam'), findsNothing);
+    });
+
+    testWidgets('fits a small phone with large text and the keyboard', (
+      tester,
+    ) async {
+      tester.view.physicalSize = const Size(320, 640);
+      tester.view.devicePixelRatio = 1;
+      tester.view.viewInsets = const FakeViewPadding(bottom: 260);
+      tester.platformDispatcher.textScaleFactorTestValue = 2;
+      addTearDown(tester.view.reset);
+      addTearDown(tester.platformDispatcher.clearAllTestValues);
+
+      await pumpPage(tester);
+      await tester.scrollUntilVisible(
+        find.byType(TextField),
+        100,
+        scrollable: find.byType(Scrollable).first,
+      );
+      await typeName(tester, 'Sok');
+      expect(tester.takeException(), isNull);
     });
   });
 
@@ -159,6 +293,7 @@ void main() {
                 MaterialPageRoute<void>(
                   builder: (_) => ExamQuestionScreen(
                     exam: exam ?? examOf(2),
+                    onFinished: (_) {},
                     now: () => clock,
                   ),
                 ),

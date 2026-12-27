@@ -1,4 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
+import 'package:traffic_law/model/achievement/certificate.dart';
 import 'package:traffic_law/model/achievement/user_badge.dart';
 import 'package:traffic_law/model/quiz/quiz.dart';
 import 'package:traffic_law/model/quiz/quiz_attempt.dart';
@@ -168,11 +169,11 @@ void main() {
       );
     });
 
-    test('throws for an empty or blank name', () {
+    test('throws for a name that is empty or not allowed', () {
       final exam = buildExam();
       final attempt = answerAll(exam, correct: 4);
 
-      for (final name in ['', '   ']) {
+      for (final name in ['', '   ', 'Sok1']) {
         expect(
           () => service.issueCertificate(
             exam: exam,
@@ -182,6 +183,16 @@ void main() {
           ),
           throwsArgumentError,
         );
+      }
+    });
+
+    test('allows English names only, up to 40 characters', () {
+      final long = 'a' * Certificate.maxNameLength;
+      for (final name in ["O'Neil", 'Anne-Marie', 'Sok D.', ' Sok ', long]) {
+        expect(Certificate.isNameAllowed(name), isTrue, reason: name);
+      }
+      for (final name in ['', ' ', '.', "-'", 'សុខ', 'Sok1', '${long}a']) {
+        expect(Certificate.isNameAllowed(name), isFalse, reason: name);
       }
     });
 

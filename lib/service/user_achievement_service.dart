@@ -42,8 +42,8 @@ class UserAchievementService {
       throw ArgumentError('Quiz ${exam.id} is not the final exam');
     }
     final name = holderName.trim();
-    if (name.isEmpty) {
-      throw ArgumentError('Holder name must not be empty');
+    if (!Certificate.isNameAllowed(name)) {
+      throw ArgumentError('Holder name is empty or not allowed');
     }
     if (!exam.isPassedBy(attempt)) {
       throw StateError('Attempt ${attempt.id} did not pass the final exam');

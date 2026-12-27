@@ -1,11 +1,13 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:traffic_law/model/achievement/certificate.dart';
 import 'package:traffic_law/model/learning/learning_point.dart';
 import 'package:traffic_law/model/learning/learning_progress.dart';
 import 'package:traffic_law/model/learning/learning_topic.dart';
 import 'package:traffic_law/ui/screens/shell/app_shell.dart';
 import 'package:traffic_law/ui/widgets/roadmap_point_circle.dart';
 
+import '../support/fake_certificate_store.dart';
 import '../support/fake_progress_store.dart';
 import '../support/fixtures.dart';
 
@@ -13,7 +15,12 @@ void main() {
   late int loads;
   late FakeProgressStore store;
 
-  setUp(() => store = FakeProgressStore());
+  late FakeCertificateStore certificates;
+
+  setUp(() {
+    store = FakeProgressStore();
+    certificates = FakeCertificateStore();
+  });
 
   Future<void> pumpShell(WidgetTester tester) async {
     loads = 0;
@@ -21,6 +28,7 @@ void main() {
       MaterialApp(
         home: AppShell(
           store: store,
+          certificateStore: certificates,
           loadTopics: () async {
             loads++;
             return [
@@ -102,12 +110,15 @@ void main() {
     Future<void> pumpPath(
       WidgetTester tester, [
       List<LearningProgress> progress = const [],
+      Certificate? certificate,
     ]) async {
       await tester.pumpWidget(
         MaterialApp(
           home: AppShell(
             store: store,
+            certificateStore: certificates,
             progress: progress,
+            certificate: certificate,
             loadTopics: () async => [
               LearningTopic(
                 id: 't1',
@@ -220,6 +231,82 @@ void main() {
         'Quiz p2': PointState.done,
         'Lesson p3': PointState.open,
       });
+    });
+
+    PointState finalState(WidgetTester tester) => tester
+        .widgetList<RoadmapPointCircle>(
+          find.byType(RoadmapPointCircle, skipOffstage: false),
+        )
+        .last
+        .state;
+
+    // The last circle can be below the screen.
+    Future<void> openFinal(WidgetTester tester) async {
+      await tester.ensureVisible(find.text('Final certificate'));
+      await tester.pumpAndSettle();
+      await tap(tester, find.text('Final certificate'));
+    }
+
+    Future<void> passExam(WidgetTester tester) async {
+      await openFinal(tester);
+      await tester.enterText(find.byType(TextField), 'Sok Dara');
+      await tap(tester, find.text('Start exam'));
+      await tap(tester, find.text('A'));
+      await tap(tester, find.text('Next'));
+      await tap(tester, find.text('A'));
+      await tap(tester, find.text('Submit'));
+      await tap(tester, find.widgetWithText(TextButton, 'Submit'));
+    }
+
+    testWidgets('a passed exam saves the certificate at once', (tester) async {
+      await pumpPath(tester, [done('p1'), done('p2')]);
+      expect(finalState(tester), PointState.open);
+
+      await passExam(tester);
+      expect(find.text('Exam result'), findsOneWidget);
+      expect(certificates.saved?.holderName, 'Sok Dara');
+
+      await tap(tester, find.text('Continue'));
+      expect(find.text('Sok Dara'), findsOneWidget);
+      await tap(tester, find.byType(BackButton));
+      expect(finalState(tester), PointState.done);
+
+      await openFinal(tester);
+      expect(find.text('Sok Dara'), findsOneWidget);
+      expect(find.text('Start exam'), findsNothing);
+      expect(find.text('Try again'), findsNothing);
+    });
+
+    testWidgets('a saved certificate opens, also with a new quiz to do', (
+      tester,
+    ) async {
+      final saved = Certificate(holderName: 'Sok', issuedAt: submittedAt);
+      await pumpPath(tester, [done('p1')], saved);
+      expect(finalState(tester), PointState.done);
+
+      await openFinal(tester);
+      expect(find.text('Sok'), findsOneWidget);
+      expect(find.text('Start exam'), findsNothing);
+      expect(find.text('Try again'), findsNothing);
+    });
+
+    testWidgets('a certificate that was not saved is saved on the next open', (
+      tester,
+    ) async {
+      certificates.broken = true;
+      await pumpPath(tester, [done('p1'), done('p2')]);
+      await passExam(tester);
+      await tap(tester, find.text('Continue'));
+      expect(
+        find.textContaining('Could not save your certificate.'),
+        findsOneWidget,
+      );
+      await tap(tester, find.byType(BackButton));
+
+      certificates.broken = false;
+      await openFinal(tester);
+      expect(certificates.saved?.holderName, 'Sok Dara');
+      expect(find.text('Try again'), findsNothing);
     });
   });
 }

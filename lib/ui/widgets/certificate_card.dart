@@ -70,6 +70,13 @@ class CertificateCard extends StatelessWidget {
               margin: const EdgeInsets.only(top: 4, bottom: 12),
               color: color,
             ),
+            if (earned != null) ...[
+              Text(
+                '${earned.issuedAt.day}/${earned.issuedAt.month}/${earned.issuedAt.year}',
+                style: TextStyle(fontSize: 16, color: color),
+              ),
+              const SizedBox(height: 12),
+            ],
             Text(
               earned == null ? howToEarn : Certificate.description,
               textAlign: TextAlign.center,
