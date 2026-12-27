@@ -1,30 +1,40 @@
 import 'package:flutter/material.dart';
 
+import '../../../data/attempt_store.dart';
 import '../../../data/certificate_store.dart';
 import '../../../data/progress_store.dart';
 import '../../../model/achievement/certificate.dart';
 import '../../../model/learning/learning_progress.dart';
 import '../../../model/learning/learning_topic.dart';
+import '../../../model/quiz/quiz_attempt.dart';
+import '../../../service/user_achievement_service.dart';
+import '../../../service/user_progress_service.dart';
 import '../../theme/theme.dart';
 import '../../widgets/section_heading.dart';
+import '../badges/badges_screen.dart';
 import '../roadmap/roadmap_screen.dart';
 
 // The frame of the app: the open tab, and the bottom bar to switch tabs.
-// Keeps the learner's progress and certificate, and saves them on the phone.
+// Keeps the learner's progress, quiz attempts and certificate, and saves them
+// on the phone.
 class AppShell extends StatefulWidget {
   const AppShell({
     super.key,
     required this.loadTopics,
     required this.store,
+    required this.attemptStore,
     required this.certificateStore,
     this.progress = const [],
+    this.attempts = const {},
     this.certificate,
   });
 
   final Future<List<LearningTopic>> Function() loadTopics;
   final ProgressStore store;
+  final AttemptStore attemptStore;
   final CertificateStore certificateStore;
   final List<LearningProgress> progress; // where the learner starts
+  final Map<String, List<QuizAttempt>> attempts; // by quiz id
   final Certificate? certificate; // null = not earned yet
 
   @override
@@ -34,14 +44,37 @@ class AppShell extends StatefulWidget {
 class _AppShellState extends State<AppShell> {
   int _tab = 0;
   late List<LearningProgress> _progress = widget.progress;
+  late Map<String, List<QuizAttempt>> _attempts = widget.attempts;
   late Certificate? _certificate = widget.certificate;
+  List<LearningTopic>? _topics; // null until the roadmap has loaded them
+  final _roadmap = GlobalKey<RoadmapScreenState>();
+
+  // The roadmap loads the topics; the Badges tab uses the same ones.
+  Future<List<LearningTopic>> _loadTopics() async {
+    final topics = await widget.loadTopics();
+    if (mounted) setState(() => _topics = topics);
+    return topics;
+  }
 
   Future<void> _onProgress(List<LearningProgress> progress) async {
     setState(() => _progress = progress);
+    await _save(() => widget.store.save(progress));
+  }
+
+  Future<void> _onAttempt(String quizId, QuizAttempt attempt) async {
+    final attempts = {
+      ..._attempts,
+      quizId: [...?_attempts[quizId], attempt],
+    };
+    setState(() => _attempts = attempts);
+    await _save(() => widget.attemptStore.save(attempts));
+  }
+
+  Future<void> _save(Future<void> Function() save) async {
     try {
-      await widget.store.save(progress);
+      await save();
     } catch (error, stackTrace) {
-      // The next save writes the whole list again.
+      // The next save writes everything again.
       debugPrint('Could not save the progress: $error\n$stackTrace');
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
@@ -56,6 +89,23 @@ class _AppShellState extends State<AppShell> {
     return widget.certificateStore.save(certificate);
   }
 
+  Widget _badgesTab() {
+    final topics = _topics;
+    if (topics == null) {
+      return const Center(child: Text('Open Home to load your badges.'));
+    }
+    final points = UserProgressService().quizPoints(topics, _attempts);
+    return BadgesScreen(
+      points: points,
+      badges: UserAchievementService().badgesOf(points, _progress),
+      certificate: _certificate,
+      canOpenQuiz: (point) =>
+          UserProgressService().isAvailable(topics, point, _progress),
+      onOpenQuiz: (point) => _roadmap.currentState?.openPoint(topics, point),
+      onOpenRoadmap: () => setState(() => _tab = 0),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -65,13 +115,16 @@ class _AppShellState extends State<AppShell> {
         index: _tab,
         children: [
           RoadmapScreen(
-            loadTopics: widget.loadTopics,
+            key: _roadmap,
+            loadTopics: _loadTopics,
             progress: _progress,
             onChanged: _onProgress,
+            attempts: _attempts,
+            onAttempt: _onAttempt,
             certificate: _certificate,
             onCertificate: _onCertificate,
           ),
-          const Center(child: SectionHeading('Badges')),
+          _badgesTab(),
           const Center(child: SectionHeading('Dashboard')),
         ],
       ),

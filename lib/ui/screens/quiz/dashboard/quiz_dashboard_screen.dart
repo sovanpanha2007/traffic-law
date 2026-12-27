@@ -17,7 +17,8 @@ import '../../../widgets/section_heading.dart';
 import '../question/question_screen.dart';
 import '../review/review_screen.dart';
 
-// Saving is the caller's job: onChanged reports the progress once the quiz is passed.
+// Saving is the caller's job: onAttempt reports every finished attempt,
+// onChanged the progress once the quiz is passed.
 class QuizDashboardScreen extends StatefulWidget {
   const QuizDashboardScreen({
     super.key,
@@ -25,6 +26,7 @@ class QuizDashboardScreen extends StatefulWidget {
     this.point,
     this.progress = const [],
     this.onChanged,
+    this.onAttempt,
     this.onReviewLesson,
   });
 
@@ -32,6 +34,7 @@ class QuizDashboardScreen extends StatefulWidget {
   final QuizPoint? point; // the quiz's place on the roadmap
   final List<LearningProgress> progress;
   final void Function(List<LearningProgress> progress)? onChanged;
+  final ValueChanged<QuizAttempt>? onAttempt;
   final VoidCallback? onReviewLesson; // opens the lesson before the quiz
 
   @override
@@ -41,9 +44,16 @@ class QuizDashboardScreen extends StatefulWidget {
 class _QuizDashboardScreenState extends State<QuizDashboardScreen> {
   late Quiz quiz = widget.quiz;
   late List<LearningProgress> progress = widget.progress;
-  List<UserBadge> badges = [];
+  late List<UserBadge> badges = earnedBefore();
   List<String> reviewedIds = []; // wrong questions already reviewed
   bool showReviewed = false;
+
+  // The badge of an earlier visit.
+  List<UserBadge> earnedBefore() {
+    final point = widget.point;
+    if (point == null) return [];
+    return UserAchievementService().badgesOf([point], widget.progress);
+  }
 
   void onQuizFinished(QuizAttempt attempt) {
     setState(() {
@@ -61,6 +71,7 @@ class _QuizDashboardScreenState extends State<QuizDashboardScreen> {
       reviewedIds = [];
       showReviewed = false;
     });
+    widget.onAttempt?.call(attempt);
     reportProgress(attempt);
   }
 
@@ -161,7 +172,7 @@ class _QuizDashboardScreenState extends State<QuizDashboardScreen> {
             'with ${attempt.correctCount} of ${quiz.questions.length}';
       }
     }
-    return '';
+    return 'Earned'; // passed before the app kept attempts
   }
 
   List<Widget> reviewList(List<Question> left, List<Question> reviewed) {

@@ -19,12 +19,16 @@ class BadgesScreen extends StatelessWidget {
     required this.points,
     required this.badges,
     required this.onOpenQuiz,
+    required this.canOpenQuiz,
+    required this.onOpenRoadmap,
     this.certificate,
   });
 
   final List<QuizPoint> points; // one badge for each quiz
   final List<UserBadge> badges;
   final ValueChanged<QuizPoint> onOpenQuiz;
+  final bool Function(QuizPoint point) canOpenQuiz; // reached on the roadmap
+  final VoidCallback onOpenRoadmap;
   final Certificate? certificate;
 
   int get totalXp {
@@ -58,27 +62,33 @@ class BadgesScreen extends StatelessWidget {
   // "9 of 10" from the attempt that earned the badge, null while locked
   String? scoreOf(QuizPoint point) {
     final badge = badgeOf(point);
+    if (badge == null) return null;
     for (final attempt in point.quiz.attempts) {
-      if (attempt.id == badge?.attemptId) {
+      if (attempt.id == badge.attemptId) {
         return '${attempt.correctCount} of ${point.quiz.questions.length}';
       }
     }
-    return null;
+    return 'Earned'; // passed before the app kept attempts
   }
 
   // "Earned with 9 of 10 on 25/12/2026", or how to earn it
   String messageOf(QuizPoint point) {
     final badge = badgeOf(point);
+    if (badge == null && !canOpenQuiz(point)) {
+      return 'Finish the steps before this quiz on the roadmap first.';
+    }
     if (badge == null) {
       return 'Get ${point.quiz.passCount} of ${point.quiz.questions.length} '
           'right in this quiz to earn the badge.';
     }
     final date = badge.earnedAt;
-    return 'Earned with ${scoreOf(point)} '
-        'on ${date.day}/${date.month}/${date.year}';
+    final day = '${date.day}/${date.month}/${date.year}';
+    if (badge.attemptId == null) return 'Earned on $day';
+    return 'Earned with ${scoreOf(point)} on $day';
   }
 
   void onBadgeTap(BuildContext context, QuizPoint point) {
+    final canOpen = canOpenQuiz(point);
     showModalBottomSheet(
       context: context,
       backgroundColor: AppTheme.background,
@@ -91,9 +101,14 @@ class BadgesScreen extends StatelessWidget {
         onClose: () {
           Navigator.pop(sheetContext);
         },
-        onOpenQuiz: () {
+        buttonLabel: canOpen ? 'Go to quiz' : 'Go to roadmap',
+        onButton: () {
           Navigator.pop(sheetContext);
-          onOpenQuiz(point);
+          if (canOpen) {
+            onOpenQuiz(point);
+          } else {
+            onOpenRoadmap();
+          }
         },
       ),
     );
@@ -237,7 +252,8 @@ class _BadgeDetails extends StatelessWidget {
     required this.message,
     required this.earned,
     required this.onClose,
-    required this.onOpenQuiz,
+    required this.buttonLabel,
+    required this.onButton,
   });
 
   final String? imagePath; // the badge picture
@@ -245,7 +261,8 @@ class _BadgeDetails extends StatelessWidget {
   final String message;
   final bool earned;
   final VoidCallback onClose;
-  final VoidCallback onOpenQuiz;
+  final String buttonLabel; // while the badge is locked
+  final VoidCallback onButton;
 
   @override
   Widget build(BuildContext context) {
@@ -271,7 +288,7 @@ class _BadgeDetails extends StatelessWidget {
             if (earned)
               AppButton('Close', outlined: true, onTap: onClose)
             else
-              AppButton('Go to quiz', onTap: onOpenQuiz),
+              AppButton(buttonLabel, onTap: onButton),
           ],
         ),
       ),

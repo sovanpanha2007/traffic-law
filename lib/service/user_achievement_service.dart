@@ -1,5 +1,7 @@
 import 'package:traffic_law/model/achievement/certificate.dart';
 import 'package:traffic_law/model/achievement/user_badge.dart';
+import 'package:traffic_law/model/learning/learning_point.dart';
+import 'package:traffic_law/model/learning/learning_progress.dart';
 import 'package:traffic_law/model/quiz/quiz.dart';
 import 'package:traffic_law/model/quiz/quiz_attempt.dart';
 
@@ -30,6 +32,31 @@ class UserAchievementService {
       ...earned,
       UserBadge(quizId: quiz.id, attemptId: attempt.id, earnedAt: earnedAt),
     ];
+  }
+
+  // the badge of every quiz that is done on the roadmap
+  List<UserBadge> badgesOf(
+    List<QuizPoint> points,
+    List<LearningProgress> progress,
+  ) {
+    return [
+      for (final point in points)
+        for (final item in progress)
+          if (item.pointId == point.id)
+            UserBadge(
+              quizId: point.quiz.id,
+              attemptId: _firstPass(point.quiz)?.id,
+              earnedAt: item.completedAt,
+            ),
+    ];
+  }
+
+  // helper : the attempt that earned the badge
+  QuizAttempt? _firstPass(Quiz quiz) {
+    for (final attempt in quiz.attempts) {
+      if (quiz.isPassedBy(attempt)) return attempt;
+    }
+    return null;
   }
 
   Certificate issueCertificate({

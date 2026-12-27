@@ -129,12 +129,29 @@ class UserProgressService {
     if (quiz.attempts.any((a) => a.id == attempt.id)) {
       throw ArgumentError('Attempt ${attempt.id} was already recorded');
     }
+    return withAttempts(quiz, [...quiz.attempts, attempt]);
+  }
+
+  // the same quiz with these attempts, e.g. the ones saved on the phone
+  Quiz withAttempts(Quiz quiz, List<QuizAttempt> attempts) {
     return Quiz(
       id: quiz.id,
       type: quiz.type,
       imagePath: quiz.imagePath,
       questions: quiz.questions,
-      attempts: [...quiz.attempts, attempt],
+      attempts: attempts,
+    );
+  }
+
+  // a quiz point whose quiz has its saved attempts (by quiz id)
+  QuizPoint pointWithAttempts(
+    QuizPoint point,
+    Map<String, List<QuizAttempt>> attempts,
+  ) {
+    return QuizPoint(
+      id: point.id,
+      title: point.title,
+      quiz: withAttempts(point.quiz, attempts[point.quiz.id] ?? const []),
     );
   }
 
@@ -331,6 +348,17 @@ class UserProgressService {
     if (index == 0) return null;
     final before = points[index - 1];
     return before is LessonPoint ? before : null;
+  }
+
+  // every quiz of the roadmap in order, with its saved attempts
+  List<QuizPoint> quizPoints(
+    List<LearningTopic> topics,
+    Map<String, List<QuizAttempt>> attempts,
+  ) {
+    return [
+      for (final point in _points(topics).whereType<QuizPoint>())
+        pointWithAttempts(point, attempts),
+    ];
   }
 
   // helper : every point of the roadmap in order

@@ -4,6 +4,7 @@ import '../../../model/achievement/certificate.dart';
 import '../../../model/learning/learning_point.dart';
 import '../../../model/learning/learning_progress.dart';
 import '../../../model/learning/learning_topic.dart';
+import '../../../model/quiz/quiz_attempt.dart';
 import '../../../service/user_progress_service.dart';
 import '../../theme/theme.dart';
 import '../../widgets/app_button.dart';
@@ -15,13 +16,16 @@ import '../quiz/dashboard/quiz_dashboard_screen.dart';
 
 // Home: every topic with its lessons and quizzes, the final certificate last.
 // onChanged passes on the progress that the lesson and quiz screens report,
-// onCertificate the certificate of the final exam.
+// onAttempt every finished quiz attempt, onCertificate the certificate of the
+// final exam.
 class RoadmapScreen extends StatefulWidget {
   const RoadmapScreen({
     super.key,
     required this.loadTopics,
     this.progress = const [],
     this.onChanged,
+    this.attempts = const {},
+    this.onAttempt,
     this.certificate,
     this.onCertificate,
   });
@@ -29,14 +33,17 @@ class RoadmapScreen extends StatefulWidget {
   final Future<List<LearningTopic>> Function() loadTopics;
   final List<LearningProgress> progress;
   final void Function(List<LearningProgress> progress)? onChanged;
+  final Map<String, List<QuizAttempt>> attempts; // by quiz id
+  final void Function(String quizId, QuizAttempt attempt)? onAttempt;
   final Certificate? certificate; // null = not earned yet
   final Future<void> Function(Certificate certificate)? onCertificate;
 
   @override
-  State<RoadmapScreen> createState() => _RoadmapScreenState();
+  State<RoadmapScreen> createState() => RoadmapScreenState();
 }
 
-class _RoadmapScreenState extends State<RoadmapScreen> {
+// Public, so the Badges tab can open a quiz the same way (see AppShell).
+class RoadmapScreenState extends State<RoadmapScreen> {
   late Future<List<LearningTopic>> _topics = _load();
 
   Future<List<LearningTopic>> _load() async {
@@ -54,7 +61,7 @@ class _RoadmapScreenState extends State<RoadmapScreen> {
     });
   }
 
-  void _openPoint(List<LearningTopic> topics, LearningPoint point) {
+  void openPoint(List<LearningTopic> topics, LearningPoint point) {
     Navigator.push(
       context,
       MaterialPageRoute<void>(builder: (_) => _screenOf(topics, point)),
@@ -74,7 +81,10 @@ class _RoadmapScreenState extends State<RoadmapScreen> {
     );
   }
 
-  Widget _screenOf(List<LearningTopic> topics, LearningPoint point) {
+  Widget _screenOf(List<LearningTopic> topics, LearningPoint opened) {
+    final point = opened is QuizPoint
+        ? UserProgressService().pointWithAttempts(opened, widget.attempts)
+        : opened;
     final lesson = point is QuizPoint
         ? UserProgressService().lessonBefore(topics, point)
         : null;
@@ -89,9 +99,8 @@ class _RoadmapScreenState extends State<RoadmapScreen> {
         point: point,
         progress: widget.progress,
         onChanged: widget.onChanged,
-        onReviewLesson: lesson == null
-            ? null
-            : () => _openPoint(topics, lesson),
+        onAttempt: (attempt) => widget.onAttempt?.call(point.quiz.id, attempt),
+        onReviewLesson: lesson == null ? null : () => openPoint(topics, lesson),
       ),
       _ => throw ArgumentError('No screen for point ${point.id}'),
     };
@@ -114,7 +123,7 @@ class _RoadmapScreenState extends State<RoadmapScreen> {
               topics: topics,
               progress: widget.progress,
               hasCertificate: widget.certificate != null,
-              onOpen: (point) => _openPoint(topics, point),
+              onOpen: (point) => openPoint(topics, point),
               onOpenFinal: () => _openFinalExam(topics),
             );
           },

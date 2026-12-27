@@ -213,7 +213,8 @@ Minimum size: 13.
 └──────────────────────────────┘
 ```
 - The top bar goes on into a `primary` header with the XP and a road line: one dash for each badge, white when earned.
-- Will be a tab in the bottom bar. Not linked from the quiz dashboard, so nothing opens it yet.
+- A tab in the bottom bar. Not linked from the quiz dashboard.
+- Locked badge of a quiz not reached yet: "Finish the steps before this quiz on the roadmap first." and "Go to roadmap".
 - One badge for each quiz. XP comes only from quizzes. No streak.
 - Earned badge details: "Earned with 9 of 10 on 25/12/2026" and "Close".
 
