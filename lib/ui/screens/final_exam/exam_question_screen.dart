@@ -20,10 +20,12 @@ class ExamQuestionScreen extends StatefulWidget {
   const ExamQuestionScreen({
     super.key,
     required this.exam,
+    required this.onFinished,
     this.now = DateTime.now,
   });
 
   final Quiz exam;
+  final ValueChanged<QuizAttempt> onFinished;
   final DateTime Function() now; // the clock, replaced in tests
 
   @override
@@ -184,6 +186,7 @@ class _ExamQuestionScreenState extends State<ExamQuestionScreen> {
           ? _attempt.startedAt.add(widget.exam.timeLimit)
           : widget.now(),
     );
+    widget.onFinished(result);
     // Closed first, so the result replaces the question and not the dialog.
     if (_dialogOpen) Navigator.pop(context);
     Navigator.pushReplacement(
