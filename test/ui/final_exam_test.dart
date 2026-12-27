@@ -7,8 +7,10 @@ import 'package:traffic_law/model/quiz/quiz.dart';
 import 'package:traffic_law/ui/screens/final_exam/exam_question_screen.dart';
 import 'package:traffic_law/ui/screens/final_exam/exam_result_screen.dart';
 import 'package:traffic_law/ui/screens/final_exam/final_exam_screen.dart';
+import 'package:traffic_law/ui/screens/quiz/review/review_screen.dart';
 import 'package:traffic_law/ui/widgets/answer_option_tile.dart';
 import 'package:traffic_law/ui/widgets/image_answer_tile.dart';
+import 'package:traffic_law/ui/widgets/review_tile.dart';
 
 import '../support/fixtures.dart';
 
@@ -75,6 +77,70 @@ void main() {
 
       expect(find.text('Question 1 of 4'), findsOneWidget);
       expect(find.widgetWithText(OutlinedButton, 'Next'), findsOneWidget);
+    });
+  });
+
+  group('exam result', () {
+    Future<void> pumpResult(WidgetTester tester, {required int correct}) {
+      final exam = examOf(5);
+      return tester.pumpWidget(
+        MaterialApp(
+          home: ExamResultScreen(
+            exam: exam,
+            attempt: answerAll(exam, correct: correct),
+          ),
+        ),
+      );
+    }
+
+    List<String> mistakes(WidgetTester tester) => [
+      for (final tile in tester.widgetList<ReviewTile>(find.byType(ReviewTile)))
+        tile.text,
+    ];
+
+    testWidgets('a failed exam lists the wrong questions', (tester) async {
+      await pumpResult(tester, correct: 3);
+
+      expect(find.text('Failed'), findsOneWidget);
+      expect(find.text('Your mistakes (2)'), findsOneWidget);
+      expect(mistakes(tester), ['Question 4', 'Question 5']);
+    });
+
+    testWidgets('a passed exam lists them too', (tester) async {
+      await pumpResult(tester, correct: 4);
+
+      expect(find.text('Passed'), findsOneWidget);
+      expect(mistakes(tester), ['Question 5']);
+    });
+
+    testWidgets('everything right: no mistakes', (tester) async {
+      await pumpResult(tester, correct: 5);
+
+      expect(find.text('No mistakes'), findsOneWidget);
+      expect(mistakes(tester), isEmpty);
+    });
+
+    testWidgets('a mistake shows the right answer and the explanation', (
+      tester,
+    ) async {
+      await pumpResult(tester, correct: 4);
+      await tester.ensureVisible(find.text('Question 5'));
+      await tester.tap(find.text('Question 5'));
+      await tester.tap(find.text('Question 5')); // opens only one
+      await tester.pumpAndSettle();
+
+      expect(find.byType(ReviewScreen, skipOffstage: false), findsOneWidget);
+      AnswerState stateOf(String text) => tester
+          .widget<AnswerOptionTile>(find.widgetWithText(AnswerOptionTile, text))
+          .state;
+      expect(stateOf('A'), AnswerState.correct);
+      expect(stateOf('B'), AnswerState.wrong);
+      expect(find.text('Explanation 5'), findsOneWidget);
+      expect(find.text('Mark as reviewed'), findsNothing);
+
+      await tester.tap(find.byType(BackButton));
+      await tester.pumpAndSettle();
+      expect(mistakes(tester), ['Question 5']);
     });
   });
 
@@ -257,6 +323,11 @@ void main() {
 
       expect(find.text('Failed'), findsOneWidget);
       expect(find.text('1 / 2'), findsOneWidget);
+      expect(find.text('Your mistakes (1)'), findsOneWidget);
+
+      await tester.ensureVisible(find.text('Question 2'));
+      await tap(tester, 'Question 2');
+      expect(find.text('Not answered'), findsOneWidget);
     });
 
     testWidgets('an answer after the time is up does not count', (
