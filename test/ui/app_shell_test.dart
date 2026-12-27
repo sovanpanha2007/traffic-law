@@ -70,7 +70,7 @@ void main() {
 
   testWidgets('the roadmap stays scrolled and loads once', (tester) async {
     await pumpShell(tester);
-    await tester.drag(find.byType(ListView), const Offset(0, -900));
+    await tester.drag(find.byType(CustomScrollView), const Offset(0, -900));
     await tester.pumpAndSettle();
     double offset() =>
         tester.state<ScrollableState>(find.byType(Scrollable)).position.pixels;
