@@ -1,11 +1,13 @@
 import 'package:flutter/material.dart';
 
+import '../../../model/learning/learning_progress.dart';
 import '../../../model/learning/learning_topic.dart';
 import '../../theme/theme.dart';
 import '../../widgets/section_heading.dart';
 import '../roadmap/roadmap_screen.dart';
 
 // The frame of the app: the open tab, and the bottom bar to switch tabs.
+// Keeps the learner's progress while the app is open.
 class AppShell extends StatefulWidget {
   const AppShell({super.key, required this.loadTopics});
 
@@ -17,6 +19,7 @@ class AppShell extends StatefulWidget {
 
 class _AppShellState extends State<AppShell> {
   int _tab = 0;
+  List<LearningProgress> _progress = const [];
 
   @override
   Widget build(BuildContext context) {
@@ -26,7 +29,11 @@ class _AppShellState extends State<AppShell> {
       body: IndexedStack(
         index: _tab,
         children: [
-          RoadmapScreen(loadTopics: widget.loadTopics),
+          RoadmapScreen(
+            loadTopics: widget.loadTopics,
+            progress: _progress,
+            onChanged: (progress) => setState(() => _progress = progress),
+          ),
           const Center(child: SectionHeading('Badges')),
           const Center(child: SectionHeading('Dashboard')),
         ],

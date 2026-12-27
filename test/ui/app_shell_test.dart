@@ -1,7 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:traffic_law/model/learning/learning_point.dart';
 import 'package:traffic_law/model/learning/learning_topic.dart';
 import 'package:traffic_law/ui/screens/shell/app_shell.dart';
+import 'package:traffic_law/ui/widgets/roadmap_point_circle.dart';
 
 import '../support/fixtures.dart';
 
@@ -82,5 +84,95 @@ void main() {
 
     expect(offset(), before);
     expect(loads, 1);
+  });
+
+  group('progress on the roadmap', () {
+    Future<void> tap(WidgetTester tester, Finder finder) async {
+      await tester.tap(finder);
+      await tester.pumpAndSettle();
+    }
+
+    // p1 lesson with 2 cards, p2 quiz with 2 questions, p3 lesson.
+    Future<void> pumpPath(WidgetTester tester) async {
+      await tester.pumpWidget(
+        MaterialApp(
+          home: AppShell(
+            loadTopics: () async => [
+              LearningTopic(
+                id: 't1',
+                title: 'Topic 1',
+                points: [
+                  lesson('p1', cardCount: 2),
+                  QuizPoint(
+                    id: 'p2',
+                    title: 'Quiz p2',
+                    quiz: buildQuiz(questionCount: 2),
+                  ),
+                  lesson('p3'),
+                ],
+              ),
+            ],
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+    }
+
+    Future<void> finishLesson(WidgetTester tester) async {
+      await tap(tester, find.text('Lesson p1'));
+      await tap(tester, find.text('Card 1'));
+      await tap(tester, find.text('Know'));
+      await tap(tester, find.text('Know'));
+      await tap(tester, find.text('Back'));
+      await tap(tester, find.byType(BackButton));
+    }
+
+    // Option A is right, B is wrong.
+    Future<void> takeQuiz(WidgetTester tester, String option) async {
+      await tap(tester, find.text('Quiz p2'));
+      await tap(tester, find.text('Start quiz'));
+      await tap(tester, find.text(option));
+      await tap(tester, find.text('Next'));
+      await tap(tester, find.text(option));
+      await tap(tester, find.text('Finish'));
+      await tap(tester, find.text(option == 'A' ? 'Continue' : 'View board'));
+      await tap(tester, find.byType(BackButton));
+    }
+
+    Map<String, PointState> states(WidgetTester tester) => {
+      for (final circle in tester.widgetList<RoadmapPointCircle>(
+        find.byType(RoadmapPointCircle, skipOffstage: false),
+      ))
+        if (circle.type != null) circle.title: circle.state,
+    };
+
+    testWidgets('a finished lesson is done and opens its quiz', (tester) async {
+      await pumpPath(tester);
+      await finishLesson(tester);
+
+      expect(states(tester), {
+        'Lesson p1': PointState.done,
+        'Quiz p2': PointState.open,
+        'Lesson p3': PointState.locked,
+      });
+    });
+
+    testWidgets('a failed quiz keeps the next lesson locked, a pass opens it', (
+      tester,
+    ) async {
+      await pumpPath(tester);
+      await finishLesson(tester);
+
+      await takeQuiz(tester, 'B');
+      expect(states(tester)['Quiz p2'], PointState.open);
+      expect(states(tester)['Lesson p3'], PointState.locked);
+
+      await takeQuiz(tester, 'A');
+      expect(states(tester), {
+        'Lesson p1': PointState.done,
+        'Quiz p2': PointState.done,
+        'Lesson p3': PointState.open,
+      });
+    });
   });
 }

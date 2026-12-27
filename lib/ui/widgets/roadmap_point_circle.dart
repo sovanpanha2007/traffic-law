@@ -13,6 +13,7 @@ class RoadmapPointCircle extends StatelessWidget {
     required this.title,
     required this.state,
     this.type,
+    this.onTap,
   });
 
   static const double width = 140;
@@ -22,6 +23,7 @@ class RoadmapPointCircle extends StatelessWidget {
   final String title;
   final PointState state;
   final String? type; // read by screen readers, the icon shows it
+  final VoidCallback? onTap;
 
   Color get _color => switch (state) {
     PointState.done => AppTheme.correct,
@@ -33,41 +35,49 @@ class RoadmapPointCircle extends StatelessWidget {
   Widget build(BuildContext context) {
     final isLocked = state == PointState.locked;
     return MergeSemantics(
-      child: SizedBox(
-        width: width,
-        child: Column(
-          children: [
-            Stack(
+      child: Semantics(
+        button: onTap != null,
+        child: SizedBox(
+          width: width,
+          child: InkWell(
+            onTap: onTap,
+            borderRadius: BorderRadius.circular(12),
+            child: Column(
               children: [
-                Container(
-                  width: _size,
-                  height: _size,
-                  decoration: BoxDecoration(
-                    color: _color,
-                    shape: BoxShape.circle,
-                  ),
-                  child: Icon(
-                    icon,
-                    size: 32,
-                    color: isLocked ? AppTheme.textSub : Colors.white,
-                    semanticLabel: [?type, state.name].join(', '),
+                Stack(
+                  children: [
+                    Container(
+                      width: _size,
+                      height: _size,
+                      decoration: BoxDecoration(
+                        color: _color,
+                        shape: BoxShape.circle,
+                      ),
+                      child: Icon(
+                        icon,
+                        size: 32,
+                        color: isLocked ? AppTheme.textSub : Colors.white,
+                        semanticLabel: [?type, state.name].join(', '),
+                      ),
+                    ),
+                    if (state == PointState.done)
+                      const _Mark(Icons.check, color: AppTheme.correct),
+                    if (isLocked)
+                      const _Mark(Icons.lock, color: AppTheme.textSub),
+                  ],
+                ),
+                const SizedBox(height: 8),
+                Text(
+                  title,
+                  textAlign: TextAlign.center,
+                  style: TextStyle(
+                    fontSize: 14,
+                    color: isLocked ? AppTheme.textSub : AppTheme.textMain,
                   ),
                 ),
-                if (state == PointState.done)
-                  const _Mark(Icons.check, color: AppTheme.correct),
-                if (isLocked) const _Mark(Icons.lock, color: AppTheme.textSub),
               ],
             ),
-            const SizedBox(height: 8),
-            Text(
-              title,
-              textAlign: TextAlign.center,
-              style: TextStyle(
-                fontSize: 14,
-                color: isLocked ? AppTheme.textSub : AppTheme.textMain,
-              ),
-            ),
-          ],
+          ),
         ),
       ),
     );

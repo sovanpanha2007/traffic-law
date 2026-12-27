@@ -4,6 +4,8 @@ import 'package:traffic_law/data/lesson_repository.dart';
 import 'package:traffic_law/model/learning/learning_point.dart';
 import 'package:traffic_law/model/learning/learning_progress.dart';
 import 'package:traffic_law/model/learning/learning_topic.dart';
+import 'package:traffic_law/ui/screens/lesson/lesson_overview_screen.dart';
+import 'package:traffic_law/ui/screens/quiz/dashboard/quiz_dashboard_screen.dart';
 import 'package:traffic_law/ui/screens/roadmap/roadmap_screen.dart';
 import 'package:traffic_law/ui/widgets/roadmap_point_circle.dart';
 import 'package:traffic_law/ui/widgets/topic_divider.dart';
@@ -247,14 +249,61 @@ void main() {
     });
   });
 
+  group('tapping', () {
+    Future<void> tapPoint(
+      WidgetTester tester,
+      String title,
+      List<LearningProgress> progress,
+    ) async {
+      useScreen(tester, const Size(400, 1500));
+      await pumpRoadmap(tester, () async => topics, progress);
+      await tester.tap(find.text(title));
+      await tester.pumpAndSettle();
+    }
+
+    LessonOverviewScreen overview(WidgetTester tester) =>
+        tester.widget(find.byType(LessonOverviewScreen));
+
+    testWidgets('an open lesson opens its overview', (tester) async {
+      await tapPoint(tester, 'Lesson p1', const []);
+      expect(overview(tester).point.id, 'p1');
+    });
+
+    testWidgets('a done lesson opens again, with its check', (tester) async {
+      await tapPoint(tester, 'Lesson p1', [done('p1')]);
+      expect(overview(tester).point.id, 'p1');
+      expect(find.byIcon(Icons.check_circle), findsOneWidget);
+    });
+
+    testWidgets('an open quiz opens its dashboard', (tester) async {
+      final progress = [done('p1')];
+      await tapPoint(tester, 'Quiz p2', progress);
+      final screen = tester.widget<QuizDashboardScreen>(
+        find.byType(QuizDashboardScreen),
+      );
+      expect(screen.point?.id, 'p2');
+      expect(screen.quiz, same(screen.point?.quiz));
+      expect(screen.progress, progress);
+    });
+
+    for (final title in ['Quiz p2', 'Lesson p3', 'Final certificate']) {
+      testWidgets('locked "$title" opens nothing', (tester) async {
+        await tapPoint(tester, title, const []);
+        expect(find.byType(RoadmapScreen), findsOneWidget);
+      });
+    }
+  });
+
   testWidgets('a screen reader reads the type and the title of a point', (
     tester,
   ) async {
     final handle = tester.ensureSemantics();
     await pumpRoadmap(tester, () async => topics);
 
-    expect(find.bySemanticsLabel('Lesson, open\nLesson p1'), findsOneWidget);
-    expect(find.bySemanticsLabel('Quiz, locked\nQuiz p2'), findsOneWidget);
+    final open = find.bySemanticsLabel('Lesson, open\nLesson p1');
+    final locked = find.bySemanticsLabel('Quiz, locked\nQuiz p2');
+    expect(tester.getSemantics(open), isSemantics(isButton: true));
+    expect(tester.getSemantics(locked), isSemantics(isButton: false));
     handle.dispose();
   });
 }
