@@ -1,20 +1,26 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:traffic_law/model/learning/learning_point.dart';
+import 'package:traffic_law/model/learning/learning_progress.dart';
 import 'package:traffic_law/model/learning/learning_topic.dart';
 import 'package:traffic_law/ui/screens/shell/app_shell.dart';
 import 'package:traffic_law/ui/widgets/roadmap_point_circle.dart';
 
+import '../support/fake_progress_store.dart';
 import '../support/fixtures.dart';
 
 void main() {
   late int loads;
+  late FakeProgressStore store;
+
+  setUp(() => store = FakeProgressStore());
 
   Future<void> pumpShell(WidgetTester tester) async {
     loads = 0;
     await tester.pumpWidget(
       MaterialApp(
         home: AppShell(
+          store: store,
           loadTopics: () async {
             loads++;
             return [
@@ -93,10 +99,15 @@ void main() {
     }
 
     // p1 lesson with 2 cards, p2 quiz with 2 questions, p3 lesson.
-    Future<void> pumpPath(WidgetTester tester) async {
+    Future<void> pumpPath(
+      WidgetTester tester, [
+      List<LearningProgress> progress = const [],
+    ]) async {
       await tester.pumpWidget(
         MaterialApp(
           home: AppShell(
+            store: store,
+            progress: progress,
             loadTopics: () async => [
               LearningTopic(
                 id: 't1',
@@ -155,6 +166,42 @@ void main() {
         'Quiz p2': PointState.open,
         'Lesson p3': PointState.locked,
       });
+    });
+
+    testWidgets('starts with the saved progress', (tester) async {
+      await pumpPath(tester, [done('p1')]);
+
+      expect(states(tester)['Lesson p1'], PointState.done);
+      expect(states(tester)['Quiz p2'], PointState.open);
+    });
+
+    testWidgets('saves a finished lesson, then the passed quiz too', (
+      tester,
+    ) async {
+      await pumpPath(tester);
+      expect(store.saved, isEmpty);
+
+      await finishLesson(tester);
+      expect(store.saved.map((p) => p.pointId), ['p1']);
+
+      await takeQuiz(tester, 'A');
+      expect(store.saved.map((p) => p.pointId), ['p1', 'p2']);
+    });
+
+    testWidgets('a failed save tells the learner, the next one saves all', (
+      tester,
+    ) async {
+      store.broken = true;
+      await pumpPath(tester);
+      await finishLesson(tester);
+
+      expect(find.text('Could not save your progress.'), findsOneWidget);
+      expect(states(tester)['Lesson p1'], PointState.done);
+
+      store.broken = false;
+      await tester.pumpAndSettle(const Duration(seconds: 5));
+      await takeQuiz(tester, 'A');
+      expect(store.saved.map((p) => p.pointId), ['p1', 'p2']);
     });
 
     testWidgets('a failed quiz keeps the next lesson locked, a pass opens it', (

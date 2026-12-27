@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../../../data/progress_store.dart';
 import '../../../model/learning/learning_progress.dart';
 import '../../../model/learning/learning_topic.dart';
 import '../../theme/theme.dart';
@@ -7,11 +8,18 @@ import '../../widgets/section_heading.dart';
 import '../roadmap/roadmap_screen.dart';
 
 // The frame of the app: the open tab, and the bottom bar to switch tabs.
-// Keeps the learner's progress while the app is open.
+// Keeps the learner's progress and saves every change on the phone.
 class AppShell extends StatefulWidget {
-  const AppShell({super.key, required this.loadTopics});
+  const AppShell({
+    super.key,
+    required this.loadTopics,
+    required this.store,
+    this.progress = const [],
+  });
 
   final Future<List<LearningTopic>> Function() loadTopics;
+  final ProgressStore store;
+  final List<LearningProgress> progress; // where the learner starts
 
   @override
   State<AppShell> createState() => _AppShellState();
@@ -19,7 +27,21 @@ class AppShell extends StatefulWidget {
 
 class _AppShellState extends State<AppShell> {
   int _tab = 0;
-  List<LearningProgress> _progress = const [];
+  late List<LearningProgress> _progress = widget.progress;
+
+  Future<void> _onProgress(List<LearningProgress> progress) async {
+    setState(() => _progress = progress);
+    try {
+      await widget.store.save(progress);
+    } catch (error, stackTrace) {
+      // The next save writes the whole list again.
+      debugPrint('Could not save the progress: $error\n$stackTrace');
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('Could not save your progress.')),
+      );
+    }
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -32,7 +54,7 @@ class _AppShellState extends State<AppShell> {
           RoadmapScreen(
             loadTopics: widget.loadTopics,
             progress: _progress,
-            onChanged: (progress) => setState(() => _progress = progress),
+            onChanged: _onProgress,
           ),
           const Center(child: SectionHeading('Badges')),
           const Center(child: SectionHeading('Dashboard')),
