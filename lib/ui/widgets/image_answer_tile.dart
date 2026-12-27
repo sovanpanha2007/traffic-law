@@ -26,7 +26,13 @@ class ImageAnswerTile extends StatelessWidget {
     // Same size as the icon, so nothing moves when the answer is revealed.
     Widget icon = const SizedBox(width: 24, height: 24);
 
-    if (state == AnswerState.correct) {
+    if (state == AnswerState.selected) {
+      borderColor = AppTheme.primaryLight;
+      icon = const Icon(
+        Icons.radio_button_checked,
+        color: AppTheme.primaryLight,
+      );
+    } else if (state == AnswerState.correct) {
       borderColor = AppTheme.correct;
       icon = const Icon(Icons.check_circle, color: AppTheme.correct);
     } else if (state == AnswerState.wrong) {

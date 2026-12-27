@@ -11,7 +11,7 @@ class AppButton extends StatelessWidget {
   });
 
   final String label;
-  final VoidCallback onTap;
+  final VoidCallback? onTap; // null = grey, not tappable
   final bool outlined; // true = secondary button: white with a border
 
   @override
@@ -26,7 +26,9 @@ class AppButton extends StatelessWidget {
           ? OutlinedButton(
               style: OutlinedButton.styleFrom(
                 foregroundColor: AppTheme.primary,
-                side: const BorderSide(color: AppTheme.primary),
+                side: BorderSide(
+                  color: onTap == null ? AppTheme.line : AppTheme.primary,
+                ),
                 shape: shape,
               ),
               onPressed: onTap,

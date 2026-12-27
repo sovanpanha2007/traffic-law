@@ -1,3 +1,5 @@
+import 'dart:math';
+
 import 'package:traffic_law/model/learning/learning_point.dart';
 import 'package:traffic_law/model/learning/learning_progress.dart';
 import 'package:traffic_law/model/learning/learning_topic.dart';
@@ -290,6 +292,19 @@ class UserProgressService {
     final quizzes = _points(topics).whereType<QuizPoint>();
     return quizzes.isNotEmpty &&
         quizzes.every((quiz) => isPointCompleted(quiz.id, progress));
+  }
+
+  // the final exam: random questions from all quizzes, a new set on each call
+  Quiz buildExam(List<LearningTopic> topics, Random random) {
+    final questions = [
+      for (final point in _points(topics).whereType<QuizPoint>())
+        ...point.quiz.questions,
+    ]..shuffle(random);
+    return Quiz(
+      id: 'final-exam',
+      type: QuizType.finalExam,
+      questions: List.unmodifiable(questions.take(Quiz.finalExamSize)),
+    );
   }
 
   // check availbality of next point

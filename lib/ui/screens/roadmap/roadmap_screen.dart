@@ -8,6 +8,7 @@ import '../../theme/theme.dart';
 import '../../widgets/app_button.dart';
 import '../../widgets/roadmap_point_circle.dart';
 import '../../widgets/topic_divider.dart';
+import '../final_exam/final_exam_screen.dart';
 import '../lesson/lesson_overview_screen.dart';
 import '../quiz/dashboard/quiz_dashboard_screen.dart';
 
@@ -54,6 +55,13 @@ class _RoadmapScreenState extends State<RoadmapScreen> {
     );
   }
 
+  void _openFinalExam(List<LearningTopic> topics) {
+    Navigator.push(
+      context,
+      MaterialPageRoute<void>(builder: (_) => FinalExamScreen(topics: topics)),
+    );
+  }
+
   Widget _screenOf(List<LearningTopic> topics, LearningPoint point) {
     final lesson = point is QuizPoint
         ? UserProgressService().lessonBefore(topics, point)
@@ -94,6 +102,7 @@ class _RoadmapScreenState extends State<RoadmapScreen> {
               topics: topics,
               progress: widget.progress,
               onOpen: (point) => _openPoint(topics, point),
+              onOpenFinal: () => _openFinalExam(topics),
             );
           },
         ),
@@ -107,11 +116,13 @@ class _Roadmap extends StatelessWidget {
     required this.topics,
     required this.progress,
     required this.onOpen,
+    required this.onOpenFinal,
   });
 
   final List<LearningTopic> topics;
   final List<LearningProgress> progress;
   final ValueChanged<LearningPoint> onOpen;
+  final VoidCallback onOpenFinal;
 
   @override
   Widget build(BuildContext context) {
@@ -157,6 +168,7 @@ class _Roadmap extends StatelessWidget {
                 icon: Icons.workspace_premium_outlined,
                 title: 'Final certificate',
                 state: isFinalOpen ? PointState.open : PointState.locked,
+                onTap: isFinalOpen ? onOpenFinal : null,
               ),
             ),
           ),
