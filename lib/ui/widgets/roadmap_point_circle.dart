@@ -13,6 +13,7 @@ class RoadmapPointCircle extends StatelessWidget {
     required this.title,
     required this.state,
     this.type,
+    this.color,
     this.onTap,
   });
 
@@ -23,6 +24,7 @@ class RoadmapPointCircle extends StatelessWidget {
   final String title;
   final PointState state;
   final String? type; // read by screen readers, the icon shows it
+  final Color? color; // null = the color of the state
   final VoidCallback? onTap;
 
   Color get _color => switch (state) {
@@ -50,13 +52,15 @@ class RoadmapPointCircle extends StatelessWidget {
                       width: _size,
                       height: _size,
                       decoration: BoxDecoration(
-                        color: _color,
+                        color: color ?? _color,
                         shape: BoxShape.circle,
                       ),
                       child: Icon(
                         icon,
                         size: 32,
-                        color: isLocked ? AppTheme.textSub : Colors.white,
+                        color: isLocked && color == null
+                            ? AppTheme.textSub
+                            : Colors.white,
                         semanticLabel: [?type, state.name].join(', '),
                       ),
                     ),

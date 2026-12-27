@@ -2,7 +2,9 @@ class UserBadge {
   static const imagePath = 'assets/images/badge.png';
 
   final String quizId;
-  final String attemptId; // the attempt that earned it, never changes
+  // The attempt that earned it, never changes.
+  // null = the quiz was passed before the app kept attempts.
+  final String? attemptId;
   final DateTime earnedAt;
 
   const UserBadge({

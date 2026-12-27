@@ -4,9 +4,12 @@ import 'package:traffic_law/model/achievement/certificate.dart';
 import 'package:traffic_law/model/learning/learning_point.dart';
 import 'package:traffic_law/model/learning/learning_progress.dart';
 import 'package:traffic_law/model/learning/learning_topic.dart';
+import 'package:traffic_law/model/quiz/quiz_attempt.dart';
+import 'package:traffic_law/ui/screens/lesson/lesson_overview_screen.dart';
 import 'package:traffic_law/ui/screens/shell/app_shell.dart';
 import 'package:traffic_law/ui/widgets/roadmap_point_circle.dart';
 
+import '../support/fake_attempt_store.dart';
 import '../support/fake_certificate_store.dart';
 import '../support/fake_progress_store.dart';
 import '../support/fixtures.dart';
@@ -14,11 +17,13 @@ import '../support/fixtures.dart';
 void main() {
   late int loads;
   late FakeProgressStore store;
+  late FakeAttemptStore attemptStore;
 
   late FakeCertificateStore certificates;
 
   setUp(() {
     store = FakeProgressStore();
+    attemptStore = FakeAttemptStore();
     certificates = FakeCertificateStore();
   });
 
@@ -28,6 +33,7 @@ void main() {
       MaterialApp(
         home: AppShell(
           store: store,
+          attemptStore: attemptStore,
           certificateStore: certificates,
           loadTopics: () async {
             loads++;
@@ -111,13 +117,16 @@ void main() {
       WidgetTester tester, [
       List<LearningProgress> progress = const [],
       Certificate? certificate,
+      Map<String, List<QuizAttempt>> attempts = const {},
     ]) async {
       await tester.pumpWidget(
         MaterialApp(
           home: AppShell(
             store: store,
+            attemptStore: attemptStore,
             certificateStore: certificates,
             progress: progress,
+            attempts: attempts,
             certificate: certificate,
             loadTopics: () async => [
               LearningTopic(
@@ -152,7 +161,9 @@ void main() {
     // Option A is right, B is wrong.
     Future<void> takeQuiz(WidgetTester tester, String option) async {
       await tap(tester, find.text('Quiz p2'));
-      await tap(tester, find.text('Start quiz'));
+      // A quiz taken before still has its score.
+      final again = find.text('Try again').evaluate().isNotEmpty;
+      await tap(tester, find.text(again ? 'Try again' : 'Start quiz'));
       await tap(tester, find.text(option));
       await tap(tester, find.text('Next'));
       await tap(tester, find.text(option));
@@ -307,6 +318,132 @@ void main() {
       await openFinal(tester);
       expect(certificates.saved?.holderName, 'Sok Dara');
       expect(find.text('Try again'), findsNothing);
+    });
+
+    testWidgets('a passed quiz shows its badge, score and XP', (tester) async {
+      await pumpPath(tester, [done('p1')]);
+      await openTab(tester, 'Badges');
+      expect(find.text('0 of 1 badges'), findsOneWidget);
+      expect(find.text('Locked'), findsOneWidget);
+
+      await openTab(tester, 'Home');
+      await takeQuiz(tester, 'A');
+      await openTab(tester, 'Badges');
+
+      expect(find.text('1 of 1 badges'), findsOneWidget);
+      expect(find.text('2 of 2'), findsOneWidget);
+      expect(find.text('75'), findsOneWidget); // 25 + 50
+      expect(attemptStore.saved['quiz_1'], hasLength(1));
+    });
+
+    testWidgets('saved attempts bring back the badge and the quiz score', (
+      tester,
+    ) async {
+      final quiz = buildQuiz(questionCount: 2);
+      await pumpPath(
+        tester,
+        [done('p1'), done('p2')],
+        null,
+        {
+          'quiz_1': [answerAll(quiz, correct: 2)],
+        },
+      );
+      await openTab(tester, 'Badges');
+      expect(find.text('2 of 2'), findsOneWidget);
+      expect(find.text('75'), findsOneWidget);
+
+      await openTab(tester, 'Home');
+      await tap(tester, find.text('Quiz p2'));
+      expect(find.text('Attempt 1. Passed'), findsOneWidget);
+      expect(find.text('Earned on attempt 1 with 2 of 2'), findsOneWidget);
+    });
+
+    testWidgets('a quiz passed before attempts were kept has its badge', (
+      tester,
+    ) async {
+      await pumpPath(tester, [done('p1'), done('p2')]);
+      await openTab(tester, 'Badges');
+
+      expect(find.text('1 of 1 badges'), findsOneWidget);
+      expect(find.text('Earned'), findsOneWidget);
+      await tap(tester, find.text('Quiz p2'));
+      expect(find.text('Earned on 8/12/2026'), findsOneWidget);
+    });
+
+    testWidgets('a locked badge opens its quiz only once it is reached', (
+      tester,
+    ) async {
+      await pumpPath(tester);
+      await openTab(tester, 'Badges');
+      await tap(tester, find.text('Quiz p2'));
+      await tap(tester, find.text('Go to roadmap'));
+      expect(selectedTab(tester), 0);
+
+      await finishLesson(tester);
+      await openTab(tester, 'Badges');
+      await tap(tester, find.text('Quiz p2'));
+      await tap(tester, find.text('Go to quiz'));
+      expect(find.text('Start quiz'), findsOneWidget);
+    });
+
+    testWidgets('Review content works for a quiz opened from a badge', (
+      tester,
+    ) async {
+      await pumpPath(tester, [done('p1')]);
+      await openTab(tester, 'Badges');
+      await tap(tester, find.text('Quiz p2'));
+      await tap(tester, find.text('Go to quiz'));
+      await tap(tester, find.text('Start quiz'));
+      await tap(tester, find.text('B'));
+      await tap(tester, find.text('Next'));
+      await tap(tester, find.text('B'));
+      await tap(tester, find.text('Finish'));
+      await tap(tester, find.text('Review content'));
+
+      final lessonPage = tester.widget<LessonOverviewScreen>(
+        find.byType(LessonOverviewScreen),
+      );
+      expect(lessonPage.point.id, 'p1');
+
+      await tap(tester, find.byType(BackButton));
+      expect(find.text('Try again'), findsOneWidget);
+      await tap(tester, find.byType(BackButton));
+      expect(selectedTab(tester), 1);
+      expect(find.text('0 of 1 badges'), findsOneWidget);
+    });
+
+    testWidgets('a failed attempt save tells the learner', (tester) async {
+      attemptStore.broken = true;
+      await pumpPath(tester, [done('p1')]);
+      await takeQuiz(tester, 'A');
+
+      expect(find.text('Could not save your progress.'), findsOneWidget);
+    });
+
+    testWidgets('the Badges tab shows the certificate after the exam', (
+      tester,
+    ) async {
+      await pumpPath(tester, [done('p1'), done('p2')]);
+      await openTab(tester, 'Badges');
+      expect(find.text('Your name'), findsOneWidget);
+      expect(find.text('Pass the final exam to get it.'), findsOneWidget);
+
+      await openTab(tester, 'Home');
+      await passExam(tester);
+      await tap(tester, find.text('Continue'));
+      await tap(tester, find.byType(BackButton));
+      await openTab(tester, 'Badges');
+
+      expect(find.text('Sok Dara'), findsOneWidget);
+      expect(find.text('Your name'), findsNothing);
+    });
+
+    testWidgets('the Badges tab shows a saved certificate', (tester) async {
+      final saved = Certificate(holderName: 'Sok', issuedAt: submittedAt);
+      await pumpPath(tester, [done('p1'), done('p2')], saved);
+      await openTab(tester, 'Badges');
+
+      expect(find.text('Sok'), findsOneWidget);
     });
   });
 }

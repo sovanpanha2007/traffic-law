@@ -24,6 +24,8 @@ Widget buildScreen({
   int passed = 0,
   Certificate? certificate,
   ValueChanged<QuizPoint>? onOpenQuiz,
+  bool reached = true,
+  VoidCallback? onOpenRoadmap,
 }) {
   final points = <QuizPoint>[];
   final badges = <UserBadge>[];
@@ -51,6 +53,8 @@ Widget buildScreen({
       badges: badges,
       certificate: certificate,
       onOpenQuiz: onOpenQuiz ?? (_) {},
+      canOpenQuiz: (_) => reached,
+      onOpenRoadmap: onOpenRoadmap ?? () {},
     ),
   );
 }
@@ -107,6 +111,33 @@ void main() {
 
     expect(opened?.title, 'Parking');
     expect(find.text('Parking Badge'), findsNothing);
+  });
+
+  testWidgets('a badge of a quiz not reached yet leads to the roadmap', (
+    tester,
+  ) async {
+    QuizPoint? opened;
+    var roadmapOpened = false;
+    await tester.pumpWidget(
+      buildScreen(
+        reached: false,
+        onOpenQuiz: (point) => opened = point,
+        onOpenRoadmap: () => roadmapOpened = true,
+      ),
+    );
+
+    await tester.tap(find.text('Parking'));
+    await tester.pumpAndSettle();
+    expect(
+      find.text('Finish the steps before this quiz on the roadmap first.'),
+      findsOneWidget,
+    );
+    expect(find.text('Go to quiz'), findsNothing);
+    await tester.tap(find.text('Go to roadmap'));
+    await tester.pumpAndSettle();
+
+    expect(roadmapOpened, isTrue);
+    expect(opened, isNull);
   });
 
   testWidgets('the certificate is locked, then shows the holder', (
