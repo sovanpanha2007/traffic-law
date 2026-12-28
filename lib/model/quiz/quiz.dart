@@ -55,20 +55,21 @@ class Quiz {
     return attempt.correctCount * 100 >= passPercent * total;
   }
 
-  // right answers over every finished attempt
+  // right answers of the latest finished attempt, 0 when there is none
   int get correctCount {
     int count = 0;
     for (final attempt in attempts) {
-      if (attempt.isSubmitted) count += attempt.correctCount;
+      if (attempt.isSubmitted) count = attempt.correctCount; // later ones win
     }
     return count;
   }
 
-  // questions asked over every finished attempt; no answer counts as wrong
+  // questions of the latest finished attempt, 0 when there is none; a question
+  // without an answer counts as wrong
   int get answerCount {
     int count = 0;
     for (final attempt in attempts) {
-      if (attempt.isSubmitted) count += questions.length;
+      if (attempt.isSubmitted) count = questions.length;
     }
     return count;
   }

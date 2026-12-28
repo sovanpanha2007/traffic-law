@@ -103,6 +103,7 @@ class _TopicRow extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final service = UserStatisticsService();
+    final correct = service.topicCorrect(quizzes);
     final total = service.topicTotal(quizzes);
     final hasScore = total > 0;
     return GestureDetector(
@@ -133,7 +134,11 @@ class _TopicRow extends StatelessWidget {
               ],
             ),
             const SizedBox(height: 8),
-            AnswerBar(correct: service.topicCorrect(quizzes), total: total),
+            AnswerBar(
+              correct: correct,
+              wrong: total - correct,
+              undone: service.topicUndone(quizzes),
+            ),
           ],
         ),
       ),
