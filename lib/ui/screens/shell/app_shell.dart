@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:traffic_law/ui/screens/dashboard/dashbaord.dart';
 
 import '../../../data/attempt_store.dart';
 import '../../../data/certificate_store.dart';
@@ -106,6 +107,14 @@ class _AppShellState extends State<AppShell> {
     );
   }
 
+  Widget _dashboardTab() {
+    final topics = _topics;
+    if (topics == null) {
+      return const Center(child: Text('Open Home to load your dashboard.'));
+    }
+    return DashBoard(topics: topics, progress: _progress);
+  }
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -125,7 +134,7 @@ class _AppShellState extends State<AppShell> {
             onCertificate: _onCertificate,
           ),
           _badgesTab(),
-          const Center(child: SectionHeading('Dashboard')),
+          _dashboardTab(),
         ],
       ),
       bottomNavigationBar: NavigationBar(
