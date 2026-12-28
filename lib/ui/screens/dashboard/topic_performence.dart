@@ -14,14 +14,14 @@ class TopicPerformence extends StatelessWidget {
   final List<LearningTopic> topics;
   final List<LearningProgress> progress;
   final Map<String, List<QuizAttempt>> attempts; // by quiz id
-  final ValueChanged<LearningPoint> onOpenPoint;
+  final ValueChanged<LearningPoint> onShowPoint; // on the roadmap
 
   const TopicPerformence({
     super.key,
     required this.topics,
     required this.progress,
     required this.attempts,
-    required this.onOpenPoint,
+    required this.onShowPoint,
   });
 
   // the quizzes of one topic, with their saved attempts
@@ -40,9 +40,9 @@ class TopicPerformence extends StatelessWidget {
         progress: progress,
         canOpen: (quiz) =>
             UserProgressService().isAvailable(topics, quiz, progress),
-        onOpenQuiz: (quiz) {
-          Navigator.pop(sheetContext); // closed first, so back skips it
-          onOpenPoint(quiz);
+        onShowQuiz: (quiz) {
+          Navigator.pop(sheetContext);
+          onShowPoint(quiz);
         },
       ),
     );

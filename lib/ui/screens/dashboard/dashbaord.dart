@@ -14,8 +14,8 @@ class DashBoard extends StatelessWidget {
   final List<LearningTopic> topics;
   final List<LearningProgress> progress;
   final Map<String, List<QuizAttempt>> attempts; // by quiz id
-  final ValueChanged<LearningPoint> onOpenPoint;
-  final VoidCallback onOpenFinal; // the exam, or the certificate once earned
+  final ValueChanged<LearningPoint> onShowPoint; // on the roadmap
+  final VoidCallback onShowFinal; // the last circle of the roadmap
   final Certificate? certificate; // null = not earned yet
 
   const DashBoard({
@@ -23,8 +23,8 @@ class DashBoard extends StatelessWidget {
     required this.topics,
     required this.progress,
     required this.attempts,
-    required this.onOpenPoint,
-    required this.onOpenFinal,
+    required this.onShowPoint,
+    required this.onShowFinal,
     this.certificate,
   });
 
@@ -35,16 +35,16 @@ class DashBoard extends StatelessWidget {
       return UpNext(
         label: next is QuizPoint ? 'Quiz' : 'Lesson',
         title: next.title,
-        button: progress.isEmpty ? 'Start your first lesson' : 'Continue',
-        onTap: () => onOpenPoint(next),
+        button: 'Show on roadmap',
+        onTap: () => onShowPoint(next),
       );
     }
     final earned = certificate != null;
     return UpNext(
       label: earned ? 'All done' : 'Last step',
       title: earned ? 'Certificate' : 'Final exam',
-      button: earned ? 'View certificate' : 'Take the final exam',
-      onTap: onOpenFinal,
+      button: 'Show on roadmap',
+      onTap: onShowFinal,
     );
   }
 
@@ -81,7 +81,7 @@ class DashBoard extends StatelessWidget {
                   topics: topics,
                   progress: progress,
                   attempts: attempts,
-                  onOpenPoint: onOpenPoint,
+                  onShowPoint: onShowPoint,
                 ),
                 const SizedBox(height: 16),
               ],

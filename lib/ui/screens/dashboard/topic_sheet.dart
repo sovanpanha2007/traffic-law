@@ -6,7 +6,8 @@ import '../../../service/user_progress_service.dart';
 import '../../widgets/badge_image.dart';
 import '../../widgets/section_heading.dart';
 
-// The quizzes of one topic: badge, latest score, and a tap to take it again.
+// The quizzes of one topic: badge, latest score, and a tap to show it on the
+// roadmap.
 class TopicSheet extends StatelessWidget {
   const TopicSheet({
     super.key,
@@ -14,26 +15,26 @@ class TopicSheet extends StatelessWidget {
     required this.quizzes,
     required this.progress,
     required this.canOpen,
-    required this.onOpenQuiz,
+    required this.onShowQuiz,
   });
 
   final String title;
   final List<QuizPoint> quizzes; // with their saved attempts
   final List<LearningProgress> progress;
   final bool Function(QuizPoint quiz) canOpen; // reached on the roadmap
-  final ValueChanged<QuizPoint> onOpenQuiz;
+  final ValueChanged<QuizPoint> onShowQuiz;
 
   String messageOf(QuizPoint point) {
     if (!canOpen(point)) return 'Locked';
     final attempt = UserProgressService().latestAttempt(point.quiz);
     if (attempt != null) {
       return 'Last score: ${attempt.correctCount} of '
-          '${point.quiz.questions.length}. Retake quiz';
+          '${point.quiz.questions.length}';
     }
     // Passed before the app kept attempts, or never tried.
     return UserProgressService().isPointCompleted(point.id, progress)
-        ? 'Passed. Retake quiz'
-        : 'Start quiz';
+        ? 'Passed'
+        : 'Not taken yet';
   }
 
   @override
@@ -59,8 +60,9 @@ class TopicSheet extends StatelessWidget {
                 ),
                 title: Text(point.title),
                 subtitle: Text(messageOf(point)),
+                trailing: const Icon(Icons.chevron_right),
                 enabled: canOpen(point),
-                onTap: () => onOpenQuiz(point),
+                onTap: () => onShowQuiz(point),
               ),
           ],
         ),

@@ -97,6 +97,11 @@ class _AppShellState extends State<AppShell> {
     _roadmap.currentState?.travelTo(point);
   }
 
+  void _showFinalOnRoadmap() {
+    setState(() => _tab = 0);
+    _roadmap.currentState?.travelToFinal();
+  }
+
   Widget _badgesTab() {
     final topics = _topics;
     if (topics == null) {
@@ -123,8 +128,8 @@ class _AppShellState extends State<AppShell> {
       progress: _progress,
       attempts: _attempts,
       certificate: _certificate,
-      onOpenPoint: (point) => _roadmap.currentState?.openPoint(topics, point),
-      onOpenFinal: () => _roadmap.currentState?.openFinalExam(topics),
+      onShowPoint: _showOnRoadmap,
+      onShowFinal: _showFinalOnRoadmap,
     );
   }
 
