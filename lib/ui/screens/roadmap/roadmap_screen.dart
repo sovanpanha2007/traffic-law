@@ -42,7 +42,8 @@ class RoadmapScreen extends StatefulWidget {
   State<RoadmapScreen> createState() => RoadmapScreenState();
 }
 
-// Public, so the Badges tab can show a quiz on the path (see AppShell).
+// Public, so the Badges and Dashboard tabs can show a point on the path (see
+// AppShell).
 class RoadmapScreenState extends State<RoadmapScreen> {
   late Future<List<LearningTopic>> _topics = _load();
   final _path = GlobalKey<_RoadmapState>();
@@ -64,6 +65,9 @@ class RoadmapScreenState extends State<RoadmapScreen> {
 
   // Slides to a point, open or locked. The learner taps it to start.
   void travelTo(LearningPoint point) => _path.currentState?._travelTo(point.id);
+
+  // Slides to the last circle: the final exam and its certificate.
+  void travelToFinal() => _path.currentState?._travelTo(_RoadmapState._finalId);
 
   void _openPoint(List<LearningTopic> topics, LearningPoint point) {
     Navigator.push(

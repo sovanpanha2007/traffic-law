@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:traffic_law/ui/screens/dashboard/dashbaord.dart';
 
 import '../../../data/attempt_store.dart';
 import '../../../data/certificate_store.dart';
@@ -11,7 +12,6 @@ import '../../../model/quiz/quiz_attempt.dart';
 import '../../../service/user_achievement_service.dart';
 import '../../../service/user_progress_service.dart';
 import '../../theme/theme.dart';
-import '../../widgets/section_heading.dart';
 import '../badges/badges_screen.dart';
 import '../roadmap/roadmap_screen.dart';
 
@@ -97,6 +97,11 @@ class _AppShellState extends State<AppShell> {
     _roadmap.currentState?.travelTo(point);
   }
 
+  void _showFinalOnRoadmap() {
+    setState(() => _tab = 0);
+    _roadmap.currentState?.travelToFinal();
+  }
+
   Widget _badgesTab() {
     final topics = _topics;
     if (topics == null) {
@@ -110,6 +115,21 @@ class _AppShellState extends State<AppShell> {
       canOpenQuiz: (point) =>
           UserProgressService().isAvailable(topics, point, _progress),
       onShowPoint: _showOnRoadmap,
+    );
+  }
+
+  Widget _dashboardTab() {
+    final topics = _topics;
+    if (topics == null) {
+      return const Center(child: Text('Open Home to load your dashboard.'));
+    }
+    return DashBoard(
+      topics: topics,
+      progress: _progress,
+      attempts: _attempts,
+      certificate: _certificate,
+      onShowPoint: _showOnRoadmap,
+      onShowFinal: _showFinalOnRoadmap,
     );
   }
 
@@ -132,7 +152,7 @@ class _AppShellState extends State<AppShell> {
             onCertificate: _onCertificate,
           ),
           _badgesTab(),
-          const Center(child: SectionHeading('Dashboard')),
+          _dashboardTab(),
         ],
       ),
       bottomNavigationBar: NavigationBar(
