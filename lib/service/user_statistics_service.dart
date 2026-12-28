@@ -44,6 +44,7 @@ class UserStatisticsService {
     return count;
   }
 
+  // questions answered so far, right or wrong
   int topicTotal(List<QuizPoint> quizzes) {
     int count = 0;
     for (final point in quizzes) {
@@ -52,16 +53,26 @@ class UserStatisticsService {
     return count;
   }
 
-  // rounded down, so 100 only appears when every answer is right
-  int topicPercent(List<QuizPoint> quizzes) {
-    final total = topicTotal(quizzes);
-    if (total == 0) return 0;
-    return topicCorrect(quizzes) * 100 ~/ total;
+  // questions of the quizzes not taken yet
+  int topicUndone(List<QuizPoint> quizzes) {
+    int count = 0;
+    for (final point in quizzes) {
+      if (point.quiz.answerCount == 0) count += point.quiz.questions.length;
+    }
+    return count;
   }
 
-  // no answers yet is not weak
+  // right answers out of right + wrong + undone; rounded down, so 100 only
+  // appears when every quiz is taken and every answer is right
+  int topicPercent(List<QuizPoint> quizzes) {
+    final all = topicTotal(quizzes) + topicUndone(quizzes);
+    if (all == 0) return 0;
+    return topicCorrect(quizzes) * 100 ~/ all;
+  }
+
+  // only the answered questions count: a quiz not taken yet is not weak
   bool isTopicWeak(List<QuizPoint> quizzes) {
-    return topicTotal(quizzes) > 0 && topicPercent(quizzes) < Quiz.weakPercent;
+    return topicCorrect(quizzes) * 100 < Quiz.weakPercent * topicTotal(quizzes);
   }
 
   // started = one step done, or one quiz tried
