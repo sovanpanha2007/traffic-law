@@ -191,11 +191,11 @@ Minimum size: 13.
 │ Total XP                     │   │┌────────────────────────────┐│
 │ 2625                         │   ││           (lock)           ││
 │ ▬▬▬ ▬▬▬ ▬▬▬ ─── ─── ───      │   ││      Road signs Badge      ││
-│ 3 of 6 badges                │   ││  Get 8 of 10 right in this ││
-├──────────────────────────────┤   ││  quiz to earn the badge.   ││
-│ Your badges                  │   ││ [       Go to quiz       ] ││
-│ ┌──────┐ ┌────────┐ ┌──────┐ │   │└────────────────────────────┘│
-│ │ (X)  │ │  (X)   │ │ (X)  │ │   └──────────────────────────────┘
+│ 3 of 6 badges                │   ││ [    Show on roadmap     ] ││
+├──────────────────────────────┤   │└────────────────────────────┘│
+│ Your badges                  │   └──────────────────────────────┘
+│ ┌──────┐ ┌────────┐ ┌──────┐ │
+│ │ (X)  │ │  (X)   │ │ (X)  │ │
 │ │Speed │ │Right of│ │Park- │ │
 │ │      │ │  way   │ │ing   │ │
 │ │9of10 │ │ 9of10  │ │9of10 │ │
@@ -214,10 +214,9 @@ Minimum size: 13.
 ```
 - The top bar goes on into a `primary` header with the XP and a road line: one dash for each badge, white when earned.
 - A tab in the bottom bar. Not linked from the quiz dashboard.
-- Locked badge of a quiz not reached yet: "Finish the steps before this quiz on the roadmap first."
 - Every locked badge has the button "Show on roadmap": Home slides to that quiz, open or not. It does not open the quiz.
 - One badge for each quiz. XP comes only from quizzes. No streak.
-- Earned badge details: "Earned with 9 of 10 on 25/12/2026" and "Close".
+- Badge details have no message: only the picture, the title and one button. An earned badge has "Close".
 
 ### 9. My Progress
 ```

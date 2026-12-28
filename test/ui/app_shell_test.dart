@@ -367,8 +367,6 @@ void main() {
 
       expect(find.text('1 of 1 badges'), findsOneWidget);
       expect(find.text('Earned'), findsOneWidget);
-      await tap(tester, find.text('Quiz p2'));
-      expect(find.text('Earned on 8/12/2026'), findsOneWidget);
     });
 
     for (final progress in [
