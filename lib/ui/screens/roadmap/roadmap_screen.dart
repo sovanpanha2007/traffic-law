@@ -42,7 +42,8 @@ class RoadmapScreen extends StatefulWidget {
   State<RoadmapScreen> createState() => RoadmapScreenState();
 }
 
-// Public, so the Badges tab can show a quiz on the path (see AppShell).
+// Public, so the Badges tab can show a quiz on the path, and the Dashboard can
+// open a lesson, a quiz or the final exam (see AppShell).
 class RoadmapScreenState extends State<RoadmapScreen> {
   late Future<List<LearningTopic>> _topics = _load();
   final _path = GlobalKey<_RoadmapState>();
@@ -65,7 +66,7 @@ class RoadmapScreenState extends State<RoadmapScreen> {
   // Slides to a point, open or locked. The learner taps it to start.
   void travelTo(LearningPoint point) => _path.currentState?._travelTo(point.id);
 
-  void _openPoint(List<LearningTopic> topics, LearningPoint point) {
+  void openPoint(List<LearningTopic> topics, LearningPoint point) {
     Navigator.push(
       context,
       MaterialPageRoute<void>(builder: (_) => _screenOf(topics, point)),
@@ -104,9 +105,7 @@ class RoadmapScreenState extends State<RoadmapScreen> {
         progress: widget.progress,
         onChanged: widget.onChanged,
         onAttempt: (attempt) => widget.onAttempt?.call(point.quiz.id, attempt),
-        onReviewLesson: lesson == null
-            ? null
-            : () => _openPoint(topics, lesson),
+        onReviewLesson: lesson == null ? null : () => openPoint(topics, lesson),
       ),
       _ => throw ArgumentError('No screen for point ${point.id}'),
     };
@@ -130,8 +129,8 @@ class RoadmapScreenState extends State<RoadmapScreen> {
               topics: topics,
               progress: widget.progress,
               hasCertificate: widget.certificate != null,
-              onOpen: (point) => _openPoint(topics, point),
-              onOpenFinal: () => _openFinalExam(topics),
+              onOpen: (point) => openPoint(topics, point),
+              onOpenFinal: () => openFinalExam(topics),
             );
           },
         ),
