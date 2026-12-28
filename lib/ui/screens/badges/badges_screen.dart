@@ -19,14 +19,12 @@ class BadgesScreen extends StatelessWidget {
     required this.points,
     required this.badges,
     required this.onShowPoint,
-    required this.canOpenQuiz,
     this.certificate,
   });
 
   final List<QuizPoint> points; // one badge for each quiz
   final List<UserBadge> badges;
   final ValueChanged<QuizPoint> onShowPoint; // on the roadmap
-  final bool Function(QuizPoint point) canOpenQuiz; // reached on the roadmap
   final Certificate? certificate;
 
   int get totalXp {
@@ -69,22 +67,6 @@ class BadgesScreen extends StatelessWidget {
     return 'Earned'; // passed before the app kept attempts
   }
 
-  // "Earned with 9 of 10 on 25/12/2026", or how to earn it
-  String messageOf(QuizPoint point) {
-    final badge = badgeOf(point);
-    if (badge == null && !canOpenQuiz(point)) {
-      return 'Finish the steps before this quiz on the roadmap first.';
-    }
-    if (badge == null) {
-      return 'Get ${point.quiz.passCount} of ${point.quiz.questions.length} '
-          'right in this quiz to earn the badge.';
-    }
-    final date = badge.earnedAt;
-    final day = '${date.day}/${date.month}/${date.year}';
-    if (badge.attemptId == null) return 'Earned on $day';
-    return 'Earned with ${scoreOf(point)} on $day';
-  }
-
   void onBadgeTap(BuildContext context, QuizPoint point) {
     showModalBottomSheet(
       context: context,
@@ -93,7 +75,6 @@ class BadgesScreen extends StatelessWidget {
       builder: (sheetContext) => _BadgeDetails(
         imagePath: point.quiz.imagePath,
         title: '${point.title} Badge',
-        message: messageOf(point),
         earned: badgeOf(point) != null,
         onClose: () {
           Navigator.pop(sheetContext);
@@ -241,7 +222,6 @@ class _BadgeDetails extends StatelessWidget {
   const _BadgeDetails({
     required this.imagePath,
     required this.title,
-    required this.message,
     required this.earned,
     required this.onClose,
     required this.onShowPoint,
@@ -249,7 +229,6 @@ class _BadgeDetails extends StatelessWidget {
 
   final String? imagePath; // the badge picture
   final String title;
-  final String message;
   final bool earned;
   final VoidCallback onClose;
   final VoidCallback onShowPoint; // while the badge is locked
@@ -267,12 +246,6 @@ class _BadgeDetails extends StatelessWidget {
               title,
               textAlign: TextAlign.center,
               style: const TextStyle(fontSize: 22, fontWeight: FontWeight.bold),
-            ),
-            const SizedBox(height: 8),
-            Text(
-              message,
-              textAlign: TextAlign.center,
-              style: const TextStyle(fontSize: 16, color: AppTheme.textSub),
             ),
             const SizedBox(height: 24),
             if (earned)

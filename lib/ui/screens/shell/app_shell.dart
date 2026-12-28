@@ -107,8 +107,6 @@ class _AppShellState extends State<AppShell> {
       points: points,
       badges: UserAchievementService().badgesOf(points, _progress),
       certificate: _certificate,
-      canOpenQuiz: (point) =>
-          UserProgressService().isAvailable(topics, point, _progress),
       onShowPoint: _showOnRoadmap,
     );
   }
