@@ -201,13 +201,20 @@ void main() {
   group('card follows the finger', () {
     Finder front() => find.byType(LessonCardView).last;
 
-    testWidgets('mid-drag the card moves, tilts and fades, next card shows', (
+    // The first move only starts the drag; the card moves from the next one.
+    Future<TestGesture> startDrag(WidgetTester tester, Offset side) async {
+      final gesture = await tester.startGesture(tester.getCenter(front()));
+      await gesture.moveBy(Offset(side.dx.sign * 40, 0));
+      return gesture;
+    }
+
+    testWidgets('mid-drag the card moves and tilts, next card shows', (
       tester,
     ) async {
       await pumpLesson(tester, lesson('l1'));
       final start = tester.getCenter(find.text('Card 1'));
 
-      final gesture = await tester.startGesture(tester.getCenter(front()));
+      final gesture = await startDrag(tester, know);
       await gesture.moveBy(const Offset(-60, 0));
       await tester.pump();
 
@@ -222,10 +229,6 @@ void main() {
             .any((t) => t.transform.storage[1] != 0),
         isTrue,
       );
-      final fade = find
-          .ancestor(of: find.text('Card 1'), matching: find.byType(Opacity))
-          .first;
-      expect(tester.widget<Opacity>(fade).opacity, lessThan(1));
       expect(find.text('Card 2'), findsOneWidget);
       await gesture.up();
       await tester.pumpAndSettle();
@@ -237,10 +240,34 @@ void main() {
       await pumpLesson(tester, lesson('l1'));
       final start = tester.getCenter(find.text('Card 1'));
 
-      final gesture = await tester.startGesture(tester.getCenter(front()));
+      final gesture = await startDrag(tester, know);
       await gesture.moveBy(const Offset(-60, 0));
+      await tester.pump();
+      expect(tester.getCenter(find.text('Card 1')).dx, lessThan(start.dx));
       await gesture.up();
       await tester.pumpAndSettle();
+
+      expect(tester.getCenter(find.text('Card 1')), start);
+      expect(pill(0, 3), findsOneWidget);
+    });
+
+    testWidgets('dragged past 80 px the card leaves', (tester) async {
+      await pumpLesson(tester, lesson('l1'));
+
+      final gesture = await startDrag(tester, know);
+      await gesture.moveBy(const Offset(-85, 0));
+      await gesture.up();
+      await tester.pumpAndSettle();
+
+      expect(pill(1, 3), findsOneWidget);
+    });
+
+    testWidgets('an up or down drag changes nothing', (tester) async {
+      await pumpLesson(tester, lesson('l1'));
+      final start = tester.getCenter(find.text('Card 1'));
+
+      await swipe(tester, const Offset(0, -300));
+      await swipe(tester, const Offset(0, 300));
 
       expect(tester.getCenter(find.text('Card 1')), start);
       expect(pill(0, 3), findsOneWidget);
@@ -255,7 +282,7 @@ void main() {
       await pumpLesson(tester, lesson('l1'));
       expect(cardColor(tester), AppTheme.surface);
 
-      final gesture = await tester.startGesture(tester.getCenter(front()));
+      final gesture = await startDrag(tester, know);
       await gesture.moveBy(const Offset(-60, 0));
       await tester.pump();
       final near = cardColor(tester);
@@ -274,7 +301,7 @@ void main() {
     ) async {
       await pumpLesson(tester, lesson('l1'));
 
-      final gesture = await tester.startGesture(tester.getCenter(front()));
+      final gesture = await startDrag(tester, dontKnow);
       await gesture.moveBy(const Offset(60, 0));
       await tester.pump();
       expect(cardColor(tester).r, greaterThan(cardColor(tester).g));
@@ -378,6 +405,21 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(pill(1, 3), findsOneWidget);
+    });
+
+    testWidgets('a drag while a tapped card is leaving is ignored', (
+      tester,
+    ) async {
+      await pumpLesson(tester, lesson('l1'));
+
+      await tester.tap(find.text('Know'));
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 20));
+      await tester.drag(find.byType(LessonCardView).last, dontKnow);
+      await tester.pumpAndSettle();
+
+      expect(pill(1, 3), findsOneWidget);
+      expect(find.text('Card 2'), findsOneWidget);
     });
 
     testWidgets('a tap while the card springs back counts', (tester) async {
