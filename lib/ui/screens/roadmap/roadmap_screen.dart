@@ -42,9 +42,10 @@ class RoadmapScreen extends StatefulWidget {
   State<RoadmapScreen> createState() => RoadmapScreenState();
 }
 
-// Public, so the Badges tab can open a quiz the same way (see AppShell).
+// Public, so the Badges tab can show a quiz on the path (see AppShell).
 class RoadmapScreenState extends State<RoadmapScreen> {
   late Future<List<LearningTopic>> _topics = _load();
+  final _path = GlobalKey<_RoadmapState>();
 
   Future<List<LearningTopic>> _load() async {
     try {
@@ -61,7 +62,10 @@ class RoadmapScreenState extends State<RoadmapScreen> {
     });
   }
 
-  void openPoint(List<LearningTopic> topics, LearningPoint point) {
+  // Slides to a point, open or locked. The learner taps it to start.
+  void travelTo(LearningPoint point) => _path.currentState?._travelTo(point.id);
+
+  void _openPoint(List<LearningTopic> topics, LearningPoint point) {
     Navigator.push(
       context,
       MaterialPageRoute<void>(builder: (_) => _screenOf(topics, point)),
@@ -100,7 +104,9 @@ class RoadmapScreenState extends State<RoadmapScreen> {
         progress: widget.progress,
         onChanged: widget.onChanged,
         onAttempt: (attempt) => widget.onAttempt?.call(point.quiz.id, attempt),
-        onReviewLesson: lesson == null ? null : () => openPoint(topics, lesson),
+        onReviewLesson: lesson == null
+            ? null
+            : () => _openPoint(topics, lesson),
       ),
       _ => throw ArgumentError('No screen for point ${point.id}'),
     };
@@ -120,11 +126,12 @@ class RoadmapScreenState extends State<RoadmapScreen> {
             final topics = snapshot.data;
             if (topics == null) return _LoadError(onRetry: _retry);
             return _Roadmap(
+              key: _path,
               topics: topics,
               progress: widget.progress,
               hasCertificate: widget.certificate != null,
-              onOpen: (point) => openPoint(topics, point),
-              onOpenFinal: () => openFinalExam(topics),
+              onOpen: (point) => _openPoint(topics, point),
+              onOpenFinal: () => _openFinalExam(topics),
             );
           },
         ),
@@ -133,8 +140,9 @@ class RoadmapScreenState extends State<RoadmapScreen> {
   }
 }
 
-class _Roadmap extends StatelessWidget {
+class _Roadmap extends StatefulWidget {
   const _Roadmap({
+    super.key,
     required this.topics,
     required this.progress,
     required this.hasCertificate,
@@ -149,7 +157,111 @@ class _Roadmap extends StatelessWidget {
   final VoidCallback onOpenFinal;
 
   @override
+  State<_Roadmap> createState() => _RoadmapState();
+}
+
+class _RoadmapState extends State<_Roadmap> {
+  static const _finalId = 'final-certificate';
+
+  final _pointKeys = <String, GlobalKey>{}; // by point id
+  bool _isNextOnScreen = true;
+
+  @override
+  void initState() {
+    super.initState();
+    // Only here, so the page does not move when the learner comes back to it.
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted) _travelToNext();
+    });
+  }
+
+  @override
+  void didUpdateWidget(_Roadmap oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    _checkNextLater();
+  }
+
+  // What to do next: a point, then the final exam; null once that is passed.
+  String? get _nextId {
+    if (widget.hasCertificate) return null;
+    final next = UserProgressService().nextAvailablePoint(
+      widget.topics,
+      widget.progress,
+    );
+    return next?.id ?? _finalId;
+  }
+
+  GlobalKey _keyOf(String id) => _pointKeys.putIfAbsent(id, GlobalKey.new);
+
+  void _travelTo(String id) {
+    final pointContext = _pointKeys[id]?.currentContext;
+    if (pointContext == null) return;
+    Scrollable.ensureVisible(
+      pointContext,
+      alignment: 0.5, // the middle of the screen
+      duration: MediaQuery.disableAnimationsOf(context)
+          ? Duration.zero
+          : const Duration(milliseconds: 600),
+      curve: Curves.easeInOutCubic,
+    );
+  }
+
+  void _travelToNext() {
+    final id = _nextId;
+    if (id != null) _travelTo(id);
+  }
+
+  // Waits for the layout, so the place of the point is the new one.
+  void _checkNextLater() {
+    WidgetsBinding.instance
+      ..addPostFrameCallback((_) {
+        if (mounted) _checkNext();
+      })
+      ..ensureVisualUpdate();
+  }
+
+  void _checkNext() {
+    final page = context.findRenderObject();
+    final point = _pointKeys[_nextId]?.currentContext?.findRenderObject();
+    if (page is! RenderBox || point is! RenderBox) return;
+    final middle = point.localToGlobal(
+      point.size.center(Offset.zero),
+      ancestor: page,
+    );
+    final isOnScreen = middle.dy >= 0 && middle.dy <= page.size.height;
+    if (isOnScreen != _isNextOnScreen) {
+      setState(() => _isNextOnScreen = isOnScreen);
+    }
+  }
+
+  @override
   Widget build(BuildContext context) {
+    return Stack(
+      children: [
+        NotificationListener<Notification>(
+          onNotification: (_) {
+            _checkNextLater();
+            return false;
+          },
+          child: _points(),
+        ),
+        if (_nextId != null && !_isNextOnScreen)
+          Positioned(
+            right: 16,
+            bottom: 16,
+            child: FloatingActionButton.extended(
+              onPressed: _travelToNext,
+              backgroundColor: AppTheme.primary,
+              foregroundColor: Colors.white,
+              icon: const Icon(Icons.my_location),
+              label: const Text('Continue'),
+            ),
+          ),
+      ],
+    );
+  }
+
+  Widget _points() {
     final finalState = _finalState();
     return CustomScrollView(
       slivers: [
@@ -168,30 +280,39 @@ class _Roadmap extends StatelessWidget {
             ),
           ),
         ),
-        for (final topic in topics)
+        for (final topic in widget.topics)
           // The name stays at the top until the next topic pushes it away.
           SliverMainAxisGroup(
             slivers: [
               PinnedHeaderSliver(child: TopicDivider(topic.title)),
               SliverPadding(
                 padding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
-                sliver: SliverList.builder(
-                  itemCount: topic.points.length,
-                  itemBuilder: (_, i) => _pathPoint(topic.points[i], i),
+                // Not a lazy list: only a built point can be travelled to.
+                sliver: SliverToBoxAdapter(
+                  child: Column(
+                    children: [
+                      for (final (i, point) in topic.points.indexed)
+                        _pathPoint(point, i),
+                    ],
+                  ),
                 ),
               ),
             ],
           ),
         SliverPadding(
-          padding: const EdgeInsets.all(16),
+          // Room below, so the Continue button does not cover the last circle.
+          padding: const EdgeInsets.fromLTRB(16, 16, 16, 88),
           sliver: SliverToBoxAdapter(
             child: Center(
               child: RoadmapPointCircle(
+                key: _keyOf(_finalId),
                 color: AppTheme.primary,
                 icon: Icons.workspace_premium_outlined,
                 title: 'Final certificate',
                 state: finalState,
-                onTap: finalState == PointState.locked ? null : onOpenFinal,
+                onTap: finalState == PointState.locked
+                    ? null
+                    : widget.onOpenFinal,
               ),
             ),
           ),
@@ -221,11 +342,12 @@ class _Roadmap extends StatelessWidget {
       Align(
         alignment: Alignment(_turn(index), 0),
         child: RoadmapPointCircle(
+          key: _keyOf(point.id),
           icon: _iconOf(point),
           title: point.title,
           state: state,
           type: point is QuizPoint ? 'Quiz' : 'Lesson',
-          onTap: state == PointState.locked ? null : () => onOpen(point),
+          onTap: state == PointState.locked ? null : () => widget.onOpen(point),
         ),
       ),
     );
@@ -233,16 +355,21 @@ class _Roadmap extends StatelessWidget {
 
   // A certificate is kept, also when new quizzes are added later.
   PointState _finalState() {
-    if (hasCertificate) return PointState.done;
-    return UserProgressService().isFinalAvailable(topics, progress)
+    if (widget.hasCertificate) return PointState.done;
+    return UserProgressService().isFinalAvailable(
+          widget.topics,
+          widget.progress,
+        )
         ? PointState.open
         : PointState.locked;
   }
 
   PointState _stateOf(LearningPoint point) {
     final service = UserProgressService();
-    if (service.isPointCompleted(point.id, progress)) return PointState.done;
-    return service.isAvailable(topics, point, progress)
+    if (service.isPointCompleted(point.id, widget.progress)) {
+      return PointState.done;
+    }
+    return service.isAvailable(widget.topics, point, widget.progress)
         ? PointState.open
         : PointState.locked;
   }

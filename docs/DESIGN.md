@@ -214,7 +214,8 @@ Minimum size: 13.
 ```
 - The top bar goes on into a `primary` header with the XP and a road line: one dash for each badge, white when earned.
 - A tab in the bottom bar. Not linked from the quiz dashboard.
-- Locked badge of a quiz not reached yet: "Finish the steps before this quiz on the roadmap first." and "Go to roadmap".
+- Locked badge of a quiz not reached yet: "Finish the steps before this quiz on the roadmap first."
+- Every locked badge has the button "Show on roadmap": Home slides to that quiz, open or not. It does not open the quiz.
 - One badge for each quiz. XP comes only from quizzes. No streak.
 - Earned badge details: "Earned with 9 of 10 on 25/12/2026" and "Close".
 
@@ -286,9 +287,9 @@ Sign lesson (every card has a picture): a grid, 3 per row.
 │  swipe right = back of stack │
 └──────────────────────────────┘
 Card: centered box, max width 360, 60% of screen height.
-Swipe: the card follows the finger, tilts and fades; the next card shows behind it.
-Let go before 40% of the width (and no fling): the card springs back.
-Buttons: Know (left), Don't know (right). A tap moves the card like a swipe to that side. Hidden when the stack is empty.
+Swipe: the card follows the finger and tilts; the next card shows behind it.
+Let go before the card has moved 80 px (speed does not count): the card springs back.
+Buttons: Know (left), Don't know (right). A tap slides the card to that side. Hidden when the stack is empty.
 No card left (last card swiped left or Know): lesson is done, once, then "All cards known" + [Back]
 Opened from the overview (10a): the tapped card first, then the rest in law order
 Empty (0 cards, or no card left): "All cards known" + [Back]

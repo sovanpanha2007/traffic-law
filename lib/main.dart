@@ -10,6 +10,7 @@ import 'model/quiz/quiz_attempt.dart';
 import 'ui/screens/shell/app_shell.dart';
 
 Future<void> main() async {
+  // binding (dart and flutter's engine since main() load saved data first)
   WidgetsFlutterBinding.ensureInitialized();
   final store = ProgressStore();
   final attemptStore = AttemptStore();
@@ -50,7 +51,7 @@ class MainApp extends StatelessWidget {
       debugShowCheckedModeBanner: false,
       home: AppShell(
         loadTopics: LessonRepository().loadTopics,
-        store: store,
+        progressStore: store,
         progress: progress,
         attemptStore: attemptStore,
         attempts: attempts,

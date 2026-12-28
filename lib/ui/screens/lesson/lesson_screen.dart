@@ -1,4 +1,7 @@
+import 'dart:math';
+
 import 'package:flutter/material.dart';
+import 'package:flutter_card_swiper/flutter_card_swiper.dart';
 
 import '../../../model/learning/learning_point.dart';
 import '../../../model/learning/learning_progress.dart';
@@ -35,22 +38,52 @@ class _LessonScreenState extends State<LessonScreen> {
     widget.point,
     startCardId: widget.startCardId,
   );
-  // New key per swipe, so a lone card swiped right can be shown again.
-  // The buttons also use it to swipe the front card.
-  var _cardKey = GlobalKey<_SwipeCardState>();
+  final _swiper = CardSwiperController();
+  // True while a tapped card leaves: the package would let a second tap change the answer.
+  bool _leaving = false;
+
+  static const _maxTint = 0.2;
+
+  @override
+  void dispose() {
+    _swiper.dispose();
+    super.dispose();
+  }
 
   LessonCard _card(String id) =>
       widget.point.cards.firstWhere((c) => c.id == id);
 
-  LessonCard get _front => _card(_stack.first);
-  LessonCard get _next => _card(_stack[1]);
+  // Green = known (left), red = don't know (right); strongest where letting go counts.
+  Color _cardColor(int dragPercent) {
+    final isKnown = dragPercent < 0;
+    final sideColor = isKnown ? AppTheme.correct : AppTheme.wrong;
+    // opacity: 0 = no, 1 = full colour
+    final strength = min(dragPercent.abs() / 100, 1.0);
+    return Color.lerp(AppTheme.surface, sideColor, strength * _maxTint)!;
+  }
+
+  void _tapSwipe(CardSwiperDirection direction) {
+    if (_leaving) return;
+    setState(() => _leaving = true);
+    _swiper.swipe(direction);
+  }
+
+  // Returns false so the swiper stays on index 0: _stack decides which card is first.
+  bool _onSwipe(
+    int previousIndex,
+    int? currentIndex,
+    CardSwiperDirection direction,
+  ) {
+    _onSwiped(direction == CardSwiperDirection.left);
+    return false;
+  }
 
   void _onSwiped(bool isKnown) {
     setState(() {
       _stack = isKnown
           ? _service.swipeKnow(_stack)
           : _service.swipeDontKnow(_stack);
-      _cardKey = GlobalKey();
+      _leaving = false;
     });
     if (_stack.isEmpty) {
       widget.onChanged?.call(
@@ -97,13 +130,26 @@ class _LessonScreenState extends State<LessonScreen> {
                           maxWidth: 360,
                           maxHeight: MediaQuery.sizeOf(context).height * 0.6,
                         ),
-                        child: _SwipeCard(
-                          key: _cardKey,
-                          onSwiped: _onSwiped,
-                          behind: _stack.length > 1
-                              ? LessonCardView(card: _next)
-                              : null,
-                          card: _front,
+                        child: CardSwiper(
+                          controller: _swiper,
+                          cardsCount: _stack.length,
+                          numberOfCardsDisplayed: min(2, _stack.length),
+                          allowedSwipeDirection:
+                              const AllowedSwipeDirection.symmetric(
+                                horizontal: true,
+                              ),
+                          isDisabled: _leaving,
+                          threshold: 80,
+                          scale: 0.95,
+                          padding: EdgeInsets.zero,
+                          backCardOffset: Offset.zero,
+                          onSwipe: _onSwipe,
+                          cardBuilder: (context, index, dragPercent, _) =>
+                              LessonCardView(
+                                key: ValueKey(_stack[index]),
+                                card: _card(_stack[index]),
+                                color: _cardColor(dragPercent),
+                              ),
                         ),
                       ),
                     ),
@@ -117,7 +163,7 @@ class _LessonScreenState extends State<LessonScreen> {
                           Expanded(
                             child: AppButton(
                               'Know',
-                              onTap: () => _cardKey.currentState?.swipe(true),
+                              onTap: () => _tapSwipe(CardSwiperDirection.left),
                             ),
                           ),
                           const SizedBox(width: 12),
@@ -125,7 +171,7 @@ class _LessonScreenState extends State<LessonScreen> {
                             child: AppButton(
                               "Don't know",
                               outlined: true,
-                              onTap: () => _cardKey.currentState?.swipe(false),
+                              onTap: () => _tapSwipe(CardSwiperDirection.right),
                             ),
                           ),
                         ],
@@ -135,124 +181,6 @@ class _LessonScreenState extends State<LessonScreen> {
                 ],
               ),
       ),
-    );
-  }
-}
-
-// The front card follows the finger, tilts and fades; the next card waits behind.
-// Dragged past 40% of its width (or flung) it leaves, else it springs back.
-class _SwipeCard extends StatefulWidget {
-  const _SwipeCard({
-    super.key,
-    required this.card,
-    required this.onSwiped,
-    this.behind,
-  });
-
-  final LessonCard card;
-  final Widget? behind;
-  final void Function(bool isKnown) onSwiped;
-
-  @override
-  State<_SwipeCard> createState() => _SwipeCardState();
-}
-
-class _SwipeCardState extends State<_SwipeCard>
-    with SingleTickerProviderStateMixin {
-  static const _leaveFraction = 0.4;
-  static const _flingSpeed = 700.0;
-  static const _maxTilt = 0.2;
-  static const _maxTint = 0.35;
-
-  late final _controller = AnimationController(
-    vsync: this,
-    duration: const Duration(milliseconds: 350),
-  )..addListener(_step);
-  double _dx = 0;
-  double _from = 0;
-  double _target = 0;
-  bool _leaving = false;
-
-  @override
-  void dispose() {
-    _controller.dispose();
-    super.dispose();
-  }
-
-  // Green = known (left), red = don't know (right); strongest where letting go counts.
-  Color _cardColor(double progress) {
-    final target = _dx < 0 ? AppTheme.correct : AppTheme.wrong;
-    final strength = (progress / _leaveFraction).clamp(0.0, 1.0);
-    return Color.lerp(AppTheme.surface, target, strength * _maxTint)!;
-  }
-
-  void _step() => setState(() {
-    _dx =
-        _from + (_target - _from) * Curves.easeOut.transform(_controller.value);
-  });
-
-  // A new move replaces a running one, whose future then never completes.
-  Future<void> _moveTo(double target) {
-    _from = _dx;
-    _target = target;
-    return _controller.forward(from: 0);
-  }
-
-  // The card leaves to its side: left = known, right = don't know.
-  Future<void> swipe(bool isKnown) async {
-    if (_leaving) return;
-    _leaving = true;
-    await _moveTo((isKnown ? -1 : 1) * context.size!.width * 1.5);
-    widget.onSwiped(isKnown);
-  }
-
-  Future<void> _onDragEnd(DragEndDetails details, double width) async {
-    final speed = details.velocity.pixelsPerSecond.dx;
-    final flung = speed.abs() > _flingSpeed && speed.sign == _dx.sign;
-    if (_dx.abs() > width * _leaveFraction || flung) {
-      await swipe(_dx < 0);
-    } else {
-      await _moveTo(0);
-    }
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    return LayoutBuilder(
-      builder: (context, constraints) {
-        final width = constraints.maxWidth;
-        final progress = (_dx.abs() / width).clamp(0.0, 1.0);
-        final behind = widget.behind;
-        return Stack(
-          children: [
-            if (behind != null)
-              Transform.scale(scale: 0.95 + 0.05 * progress, child: behind),
-            GestureDetector(
-              onHorizontalDragUpdate: (d) {
-                if (!_controller.isAnimating) {
-                  setState(() => _dx += d.delta.dx);
-                }
-              },
-              onHorizontalDragEnd: (d) {
-                if (!_controller.isAnimating) _onDragEnd(d, width);
-              },
-              child: Opacity(
-                opacity: 1 - progress,
-                child: Transform.translate(
-                  offset: Offset(_dx, 0),
-                  child: Transform.rotate(
-                    angle: _dx / width * _maxTilt,
-                    child: LessonCardView(
-                      card: widget.card,
-                      color: _cardColor(progress),
-                    ),
-                  ),
-                ),
-              ),
-            ),
-          ],
-        );
-      },
     );
   }
 }

@@ -5,7 +5,8 @@ import 'package:traffic_law/model/learning/learning_point.dart';
 import 'package:traffic_law/model/learning/learning_progress.dart';
 import 'package:traffic_law/model/learning/learning_topic.dart';
 import 'package:traffic_law/model/quiz/quiz_attempt.dart';
-import 'package:traffic_law/ui/screens/lesson/lesson_overview_screen.dart';
+import 'package:traffic_law/ui/screens/quiz/dashboard/quiz_dashboard_screen.dart';
+import 'package:traffic_law/ui/screens/roadmap/roadmap_screen.dart';
 import 'package:traffic_law/ui/screens/shell/app_shell.dart';
 import 'package:traffic_law/ui/widgets/roadmap_point_circle.dart';
 
@@ -32,7 +33,7 @@ void main() {
     await tester.pumpWidget(
       MaterialApp(
         home: AppShell(
-          store: store,
+          progressStore: store,
           attemptStore: attemptStore,
           certificateStore: certificates,
           loadTopics: () async {
@@ -122,7 +123,7 @@ void main() {
       await tester.pumpWidget(
         MaterialApp(
           home: AppShell(
-            store: store,
+            progressStore: store,
             attemptStore: attemptStore,
             certificateStore: certificates,
             progress: progress,
@@ -370,47 +371,33 @@ void main() {
       expect(find.text('Earned on 8/12/2026'), findsOneWidget);
     });
 
-    testWidgets('a locked badge opens its quiz only once it is reached', (
-      tester,
-    ) async {
-      await pumpPath(tester);
-      await openTab(tester, 'Badges');
-      await tap(tester, find.text('Quiz p2'));
-      await tap(tester, find.text('Go to roadmap'));
-      expect(selectedTab(tester), 0);
+    for (final progress in [
+      <LearningProgress>[],
+      [done('p1')],
+    ]) {
+      testWidgets('a badge shows its quiz on the roadmap, '
+          '${progress.isEmpty ? 'locked' : 'open'}', (tester) async {
+        tester.view.physicalSize = const Size(400, 400);
+        tester.view.devicePixelRatio = 1;
+        addTearDown(tester.view.reset);
+        await pumpPath(tester, progress);
+        await tester.drag(find.byType(CustomScrollView), const Offset(0, 900));
+        await tester.pumpAndSettle();
+        await openTab(tester, 'Badges');
+        await tester.ensureVisible(find.text('Quiz p2'));
+        await tester.pumpAndSettle();
+        await tap(tester, find.text('Quiz p2'));
+        await tester.ensureVisible(find.text('Show on roadmap'));
+        await tester.pumpAndSettle();
+        await tap(tester, find.text('Show on roadmap'));
 
-      await finishLesson(tester);
-      await openTab(tester, 'Badges');
-      await tap(tester, find.text('Quiz p2'));
-      await tap(tester, find.text('Go to quiz'));
-      expect(find.text('Start quiz'), findsOneWidget);
-    });
-
-    testWidgets('Review content works for a quiz opened from a badge', (
-      tester,
-    ) async {
-      await pumpPath(tester, [done('p1')]);
-      await openTab(tester, 'Badges');
-      await tap(tester, find.text('Quiz p2'));
-      await tap(tester, find.text('Go to quiz'));
-      await tap(tester, find.text('Start quiz'));
-      await tap(tester, find.text('B'));
-      await tap(tester, find.text('Next'));
-      await tap(tester, find.text('B'));
-      await tap(tester, find.text('Finish'));
-      await tap(tester, find.text('Review content'));
-
-      final lessonPage = tester.widget<LessonOverviewScreen>(
-        find.byType(LessonOverviewScreen),
-      );
-      expect(lessonPage.point.id, 'p1');
-
-      await tap(tester, find.byType(BackButton));
-      expect(find.text('Try again'), findsOneWidget);
-      await tap(tester, find.byType(BackButton));
-      expect(selectedTab(tester), 1);
-      expect(find.text('0 of 1 badges'), findsOneWidget);
-    });
+        expect(selectedTab(tester), 0);
+        expect(find.byType(QuizDashboardScreen), findsNothing);
+        final page = tester.getCenter(find.byType(RoadmapScreen)).dy;
+        final quiz = find.widgetWithText(RoadmapPointCircle, 'Quiz p2');
+        expect(tester.getCenter(quiz).dy, closeTo(page, 60));
+      });
+    }
 
     testWidgets('a failed attempt save tells the learner', (tester) async {
       attemptStore.broken = true;

@@ -5,6 +5,7 @@ import '../../../data/attempt_store.dart';
 import '../../../data/certificate_store.dart';
 import '../../../data/progress_store.dart';
 import '../../../model/achievement/certificate.dart';
+import '../../../model/learning/learning_point.dart';
 import '../../../model/learning/learning_progress.dart';
 import '../../../model/learning/learning_topic.dart';
 import '../../../model/quiz/quiz_attempt.dart';
@@ -21,7 +22,7 @@ class AppShell extends StatefulWidget {
   const AppShell({
     super.key,
     required this.loadTopics,
-    required this.store,
+    required this.progressStore,
     required this.attemptStore,
     required this.certificateStore,
     this.progress = const [],
@@ -30,7 +31,7 @@ class AppShell extends StatefulWidget {
   });
 
   final Future<List<LearningTopic>> Function() loadTopics;
-  final ProgressStore store;
+  final ProgressStore progressStore;
   final AttemptStore attemptStore;
   final CertificateStore certificateStore;
   final List<LearningProgress> progress; // where the learner starts
@@ -52,13 +53,14 @@ class _AppShellState extends State<AppShell> {
   // The roadmap loads the topics; the Badges tab uses the same ones.
   Future<List<LearningTopic>> _loadTopics() async {
     final topics = await widget.loadTopics();
+    // if screen still open if so we update screen
     if (mounted) setState(() => _topics = topics);
     return topics;
   }
 
   Future<void> _onProgress(List<LearningProgress> progress) async {
     setState(() => _progress = progress);
-    await _save(() => widget.store.save(progress));
+    await _save(() => widget.progressStore.save(progress));
   }
 
   Future<void> _onAttempt(String quizId, QuizAttempt attempt) async {
@@ -70,6 +72,7 @@ class _AppShellState extends State<AppShell> {
     await _save(() => widget.attemptStore.save(attempts));
   }
 
+  // Runs a save; if it fails, tells the learner instead of crashing (update with data)
   Future<void> _save(Future<void> Function() save) async {
     try {
       await save();
@@ -83,10 +86,15 @@ class _AppShellState extends State<AppShell> {
     }
   }
 
-  // A failed save goes on to the certificate page, which offers Try again.
+  // no save : A failed save goes on to the certificate page, which offers Try again
   Future<void> _onCertificate(Certificate certificate) {
     setState(() => _certificate = certificate);
     return widget.certificateStore.save(certificate);
+  }
+
+  void _showOnRoadmap(LearningPoint point) {
+    setState(() => _tab = 0);
+    _roadmap.currentState?.travelTo(point);
   }
 
   Widget _badgesTab() {
@@ -101,8 +109,7 @@ class _AppShellState extends State<AppShell> {
       certificate: _certificate,
       canOpenQuiz: (point) =>
           UserProgressService().isAvailable(topics, point, _progress),
-      onOpenQuiz: (point) => _roadmap.currentState?.openPoint(topics, point),
-      onOpenRoadmap: () => setState(() => _tab = 0),
+      onShowPoint: _showOnRoadmap,
     );
   }
 

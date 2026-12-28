@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:traffic_law/data/lesson_repository.dart';
+import 'package:traffic_law/model/achievement/certificate.dart';
 import 'package:traffic_law/model/learning/learning_point.dart';
 import 'package:traffic_law/model/learning/learning_progress.dart';
 import 'package:traffic_law/model/learning/learning_topic.dart';
@@ -316,6 +317,150 @@ void main() {
         expect(find.byType(RoadmapScreen), findsOneWidget);
       });
     }
+  });
+
+  group('travelling', () {
+    final path = [
+      for (final t in ['A', 'B'])
+        LearningTopic(
+          id: t,
+          title: 'Topic $t',
+          points: [for (var i = 1; i <= 15; i++) lesson('$t$i')],
+        ),
+    ];
+    final ids = [for (final t in path) ...t.points.map((p) => p.id)];
+    List<LearningProgress> doneFirst(int n) => ids.take(n).map(done).toList();
+
+    Future<void> pumpPath(
+      WidgetTester tester,
+      List<LearningProgress> progress, {
+      Certificate? certificate,
+      bool reduceMotion = false,
+    }) async {
+      await tester.pumpWidget(
+        MaterialApp(
+          home: MediaQuery(
+            data: MediaQueryData(disableAnimations: reduceMotion),
+            child: RoadmapScreen(
+              loadTopics: () async => path,
+              progress: progress,
+              certificate: certificate,
+            ),
+          ),
+        ),
+      );
+    }
+
+    double offset(WidgetTester tester) =>
+        tester.state<ScrollableState>(find.byType(Scrollable)).position.pixels;
+
+    // The screen is 700 high; the middle has room for a point above and below.
+    void expectInMiddle(WidgetTester tester, String title) {
+      final circle = find.widgetWithText(RoadmapPointCircle, title);
+      expect(tester.getCenter(circle).dy, inInclusiveRange(250, 450));
+    }
+
+    final continueButton = find.text('Continue');
+
+    testWidgets('a new learner starts at the top', (tester) async {
+      useScreen(tester, const Size(400, 700));
+      await pumpPath(tester, const []);
+      await tester.pumpAndSettle();
+      expect(offset(tester), 0);
+      expect(continueButton, findsNothing);
+    });
+
+    for (final n in [5, 14, 15, 22, 28]) {
+      testWidgets('with $n done, slides to the next step', (tester) async {
+        useScreen(tester, const Size(400, 700));
+        await pumpPath(tester, doneFirst(n));
+        await tester.pumpAndSettle();
+        expectInMiddle(tester, 'Lesson ${ids[n]}');
+        expect(continueButton, findsNothing);
+      });
+    }
+
+    testWidgets('all done: slides to the final certificate', (tester) async {
+      useScreen(tester, const Size(400, 700));
+      await pumpPath(tester, doneFirst(ids.length));
+      await tester.pumpAndSettle();
+      expect(
+        tester.getCenter(find.text('Final certificate')).dy,
+        lessThan(700),
+      );
+      expect(offset(tester), greaterThan(0));
+    });
+
+    testWidgets('with the certificate: stays at the top, no button', (
+      tester,
+    ) async {
+      useScreen(tester, const Size(400, 700));
+      await pumpPath(
+        tester,
+        doneFirst(ids.length),
+        certificate: Certificate(holderName: 'Dara', issuedAt: submittedAt),
+      );
+      await tester.pumpAndSettle();
+      expect(offset(tester), 0);
+      await tester.drag(find.byType(CustomScrollView), const Offset(0, -900));
+      await tester.pumpAndSettle();
+      expect(continueButton, findsNothing);
+    });
+
+    for (final dy in [900.0, -900.0]) {
+      testWidgets('Continue shows once the next step is off screen, $dy', (
+        tester,
+      ) async {
+        useScreen(tester, const Size(400, 700));
+        await pumpPath(tester, doneFirst(14));
+        await tester.pumpAndSettle();
+
+        await tester.drag(find.byType(CustomScrollView), Offset(0, dy));
+        await tester.pumpAndSettle();
+        expect(continueButton, findsOneWidget);
+
+        await tester.tap(continueButton);
+        await tester.pumpAndSettle();
+        expectInMiddle(tester, 'Lesson A15');
+        expect(continueButton, findsNothing);
+        expect(find.byType(LessonOverviewScreen), findsNothing);
+      });
+    }
+
+    testWidgets('new progress does not move the page', (tester) async {
+      useScreen(tester, const Size(400, 700));
+      await pumpPath(tester, doneFirst(5));
+      await tester.pumpAndSettle();
+      final before = offset(tester);
+
+      await pumpPath(tester, doneFirst(14));
+      await tester.pumpAndSettle();
+      expect(offset(tester), before);
+      expect(continueButton, findsOneWidget);
+    });
+
+    testWidgets('reduce motion: jumps without a slide', (tester) async {
+      useScreen(tester, const Size(400, 700));
+      await pumpPath(tester, doneFirst(14), reduceMotion: true);
+      await tester.pump();
+      await tester.pump();
+      expectInMiddle(tester, 'Lesson A15');
+    });
+
+    testWidgets('Continue does not cover the last circle', (tester) async {
+      useScreen(tester, const Size(320, 700));
+      await pumpPath(tester, const []);
+      await tester.pumpAndSettle();
+      await tester.drag(find.byType(CustomScrollView), const Offset(0, -9000));
+      await tester.pumpAndSettle();
+      final last = find.widgetWithText(RoadmapPointCircle, 'Final certificate');
+      expect(
+        tester.getBottomLeft(last).dy,
+        lessThanOrEqualTo(
+          tester.getTopLeft(find.byType(FloatingActionButton)).dy,
+        ),
+      );
+    });
   });
 
   testWidgets('the locked final circle is blue and keeps its lock', (
