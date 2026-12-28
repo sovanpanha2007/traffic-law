@@ -11,7 +11,6 @@ import '../../../model/quiz/quiz_attempt.dart';
 import '../../../service/user_achievement_service.dart';
 import '../../../service/user_progress_service.dart';
 import '../../theme/theme.dart';
-import '../../widgets/section_heading.dart';
 import '../badges/badges_screen.dart';
 import '../roadmap/roadmap_screen.dart';
 
@@ -112,7 +111,13 @@ class _AppShellState extends State<AppShell> {
     if (topics == null) {
       return const Center(child: Text('Open Home to load your dashboard.'));
     }
-    return DashBoard(topics: topics, progress: _progress);
+    return DashBoard(
+      topics: topics,
+      progress: _progress,
+      certificate: _certificate,
+      onOpenPoint: (point) => _roadmap.currentState?.openPoint(topics, point),
+      onOpenFinal: () => _roadmap.currentState?.openFinalExam(topics),
+    );
   }
 
   @override

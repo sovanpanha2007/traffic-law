@@ -68,7 +68,7 @@ class RoadmapScreenState extends State<RoadmapScreen> {
     );
   }
 
-  void _openFinalExam(List<LearningTopic> topics) {
+  void openFinalExam(List<LearningTopic> topics) {
     Navigator.push(
       context,
       MaterialPageRoute<void>(
@@ -124,7 +124,7 @@ class RoadmapScreenState extends State<RoadmapScreen> {
               progress: widget.progress,
               hasCertificate: widget.certificate != null,
               onOpen: (point) => openPoint(topics, point),
-              onOpenFinal: () => _openFinalExam(topics),
+              onOpenFinal: () => openFinalExam(topics),
             );
           },
         ),
