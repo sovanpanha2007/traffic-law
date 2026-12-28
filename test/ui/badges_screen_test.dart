@@ -23,9 +23,8 @@ const titles = [
 Widget buildScreen({
   int passed = 0,
   Certificate? certificate,
-  ValueChanged<QuizPoint>? onOpenQuiz,
+  ValueChanged<QuizPoint>? onShowPoint,
   bool reached = true,
-  VoidCallback? onOpenRoadmap,
 }) {
   final points = <QuizPoint>[];
   final badges = <UserBadge>[];
@@ -52,9 +51,8 @@ Widget buildScreen({
       points: points,
       badges: badges,
       certificate: certificate,
-      onOpenQuiz: onOpenQuiz ?? (_) {},
+      onShowPoint: onShowPoint ?? (_) {},
       canOpenQuiz: (_) => reached,
-      onOpenRoadmap: onOpenRoadmap ?? () {},
     ),
   );
 }
@@ -85,19 +83,19 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('Speed Badge'), findsOneWidget);
     expect(find.text('Earned with 9 of 10 on 8/12/2026'), findsOneWidget);
-    expect(find.text('Go to quiz'), findsNothing);
+    expect(find.text('Show on roadmap'), findsNothing);
 
     await tester.tap(find.text('Close'));
     await tester.pumpAndSettle();
     expect(find.text('Speed Badge'), findsNothing);
   });
 
-  testWidgets('a locked badge says how to earn it and opens its quiz', (
+  testWidgets('a locked badge says how to earn it and shows its quiz', (
     tester,
   ) async {
-    QuizPoint? opened;
+    QuizPoint? shown;
     await tester.pumpWidget(
-      buildScreen(passed: 1, onOpenQuiz: (point) => opened = point),
+      buildScreen(passed: 1, onShowPoint: (point) => shown = point),
     );
 
     await tester.tap(find.text('Parking'));
@@ -106,24 +104,17 @@ void main() {
       find.text('Get 8 of 10 right in this quiz to earn the badge.'),
       findsOneWidget,
     );
-    await tester.tap(find.text('Go to quiz'));
+    await tester.tap(find.text('Show on roadmap'));
     await tester.pumpAndSettle();
 
-    expect(opened?.title, 'Parking');
+    expect(shown?.title, 'Parking');
     expect(find.text('Parking Badge'), findsNothing);
   });
 
-  testWidgets('a badge of a quiz not reached yet leads to the roadmap', (
-    tester,
-  ) async {
-    QuizPoint? opened;
-    var roadmapOpened = false;
+  testWidgets('a badge of a quiz not reached yet shows it too', (tester) async {
+    QuizPoint? shown;
     await tester.pumpWidget(
-      buildScreen(
-        reached: false,
-        onOpenQuiz: (point) => opened = point,
-        onOpenRoadmap: () => roadmapOpened = true,
-      ),
+      buildScreen(reached: false, onShowPoint: (point) => shown = point),
     );
 
     await tester.tap(find.text('Parking'));
@@ -132,12 +123,10 @@ void main() {
       find.text('Finish the steps before this quiz on the roadmap first.'),
       findsOneWidget,
     );
-    expect(find.text('Go to quiz'), findsNothing);
-    await tester.tap(find.text('Go to roadmap'));
+    await tester.tap(find.text('Show on roadmap'));
     await tester.pumpAndSettle();
 
-    expect(roadmapOpened, isTrue);
-    expect(opened, isNull);
+    expect(shown?.title, 'Parking');
   });
 
   testWidgets('the certificate is locked, then shows the holder', (

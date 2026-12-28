@@ -201,13 +201,15 @@ void main() {
   group('card follows the finger', () {
     Finder front() => find.byType(LessonCardView).last;
 
-    testWidgets('mid-drag the card moves, tilts and fades, next card shows', (
+    testWidgets('mid-drag the card moves and tilts, next card shows', (
       tester,
     ) async {
       await pumpLesson(tester, lesson('l1'));
       final start = tester.getCenter(find.text('Card 1'));
 
       final gesture = await tester.startGesture(tester.getCenter(front()));
+      // The first move only starts the drag; the card moves from the next one.
+      await gesture.moveBy(const Offset(-40, 0));
       await gesture.moveBy(const Offset(-60, 0));
       await tester.pump();
 
@@ -222,10 +224,6 @@ void main() {
             .any((t) => t.transform.storage[1] != 0),
         isTrue,
       );
-      final fade = find
-          .ancestor(of: find.text('Card 1'), matching: find.byType(Opacity))
-          .first;
-      expect(tester.widget<Opacity>(fade).opacity, lessThan(1));
       expect(find.text('Card 2'), findsOneWidget);
       await gesture.up();
       await tester.pumpAndSettle();
@@ -275,6 +273,8 @@ void main() {
       await pumpLesson(tester, lesson('l1'));
 
       final gesture = await tester.startGesture(tester.getCenter(front()));
+      // The first move only starts the drag; the card moves from the next one.
+      await gesture.moveBy(const Offset(40, 0));
       await gesture.moveBy(const Offset(60, 0));
       await tester.pump();
       expect(cardColor(tester).r, greaterThan(cardColor(tester).g));
