@@ -5,6 +5,7 @@ enum QuizType { topic, finalExam }
 
 class Quiz {
   static const passPercent = 80;
+  static const weakPercent = 70; // a topic below this is weak
   static const topicTimeLimit = Duration(minutes: 10);
   static const finalExamTimeLimit = Duration(hours: 1);
   static const finalExamSize = 50; // questions in the final exam
@@ -52,5 +53,23 @@ class Quiz {
     final total = questions.length;
     if (total == 0 || !attempt.isSubmitted) return false;
     return attempt.correctCount * 100 >= passPercent * total;
+  }
+
+  // right answers over every finished attempt
+  int get correctCount {
+    int count = 0;
+    for (final attempt in attempts) {
+      if (attempt.isSubmitted) count += attempt.correctCount;
+    }
+    return count;
+  }
+
+  // questions asked over every finished attempt; no answer counts as wrong
+  int get answerCount {
+    int count = 0;
+    for (final attempt in attempts) {
+      if (attempt.isSubmitted) count += questions.length;
+    }
+    return count;
   }
 }

@@ -114,6 +114,7 @@ class _AppShellState extends State<AppShell> {
     return DashBoard(
       topics: topics,
       progress: _progress,
+      attempts: _attempts,
       certificate: _certificate,
       onOpenPoint: (point) => _roadmap.currentState?.openPoint(topics, point),
       onOpenFinal: () => _roadmap.currentState?.openFinalExam(topics),

@@ -3,14 +3,17 @@ import 'package:traffic_law/model/achievement/certificate.dart';
 import 'package:traffic_law/model/learning/learning_point.dart';
 import 'package:traffic_law/model/learning/learning_topic.dart';
 import 'package:traffic_law/model/learning/learning_progress.dart';
+import 'package:traffic_law/model/quiz/quiz_attempt.dart';
 import 'package:traffic_law/service/user_progress_service.dart';
 import 'package:traffic_law/ui/theme/theme.dart';
 import 'package:traffic_law/ui/screens/dashboard/dash.dart';
+import 'package:traffic_law/ui/screens/dashboard/topic_performence.dart';
 import 'package:traffic_law/ui/screens/dashboard/up_next.dart';
 
 class DashBoard extends StatelessWidget {
   final List<LearningTopic> topics;
   final List<LearningProgress> progress;
+  final Map<String, List<QuizAttempt>> attempts; // by quiz id
   final ValueChanged<LearningPoint> onOpenPoint;
   final VoidCallback onOpenFinal; // the exam, or the certificate once earned
   final Certificate? certificate; // null = not earned yet
@@ -19,6 +22,7 @@ class DashBoard extends StatelessWidget {
     super.key,
     required this.topics,
     required this.progress,
+    required this.attempts,
     required this.onOpenPoint,
     required this.onOpenFinal,
     this.certificate,
@@ -72,6 +76,14 @@ class DashBoard extends StatelessWidget {
                 ),
                 SizedBox(height: 8),
                 _upNext(),
+                const SizedBox(height: 16),
+                TopicPerformence(
+                  topics: topics,
+                  progress: progress,
+                  attempts: attempts,
+                  onOpenPoint: onOpenPoint,
+                ),
+                const SizedBox(height: 16),
               ],
             ),
           ),
