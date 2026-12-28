@@ -18,17 +18,15 @@ class BadgesScreen extends StatelessWidget {
     super.key,
     required this.points,
     required this.badges,
-    required this.onOpenQuiz,
+    required this.onShowPoint,
     required this.canOpenQuiz,
-    required this.onOpenRoadmap,
     this.certificate,
   });
 
   final List<QuizPoint> points; // one badge for each quiz
   final List<UserBadge> badges;
-  final ValueChanged<QuizPoint> onOpenQuiz;
+  final ValueChanged<QuizPoint> onShowPoint; // on the roadmap
   final bool Function(QuizPoint point) canOpenQuiz; // reached on the roadmap
-  final VoidCallback onOpenRoadmap;
   final Certificate? certificate;
 
   int get totalXp {
@@ -88,7 +86,6 @@ class BadgesScreen extends StatelessWidget {
   }
 
   void onBadgeTap(BuildContext context, QuizPoint point) {
-    final canOpen = canOpenQuiz(point);
     showModalBottomSheet(
       context: context,
       backgroundColor: AppTheme.background,
@@ -101,14 +98,9 @@ class BadgesScreen extends StatelessWidget {
         onClose: () {
           Navigator.pop(sheetContext);
         },
-        buttonLabel: canOpen ? 'Go to quiz' : 'Go to roadmap',
-        onButton: () {
+        onShowPoint: () {
           Navigator.pop(sheetContext);
-          if (canOpen) {
-            onOpenQuiz(point);
-          } else {
-            onOpenRoadmap();
-          }
+          onShowPoint(point);
         },
       ),
     );
@@ -252,8 +244,7 @@ class _BadgeDetails extends StatelessWidget {
     required this.message,
     required this.earned,
     required this.onClose,
-    required this.buttonLabel,
-    required this.onButton,
+    required this.onShowPoint,
   });
 
   final String? imagePath; // the badge picture
@@ -261,8 +252,7 @@ class _BadgeDetails extends StatelessWidget {
   final String message;
   final bool earned;
   final VoidCallback onClose;
-  final String buttonLabel; // while the badge is locked
-  final VoidCallback onButton;
+  final VoidCallback onShowPoint; // while the badge is locked
 
   @override
   Widget build(BuildContext context) {
@@ -288,7 +278,7 @@ class _BadgeDetails extends StatelessWidget {
             if (earned)
               AppButton('Close', outlined: true, onTap: onClose)
             else
-              AppButton(buttonLabel, onTap: onButton),
+              AppButton('Show on roadmap', onTap: onShowPoint),
           ],
         ),
       ),
